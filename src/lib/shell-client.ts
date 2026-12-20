@@ -42,6 +42,8 @@ if (themeBtn) {
 
 function copyAction(button: HTMLButtonElement, getText: () => string) {
   const original = button.textContent
+  const label = button.getAttribute('aria-label')
+  button.setAttribute('aria-live', 'polite')
   let timer: number | undefined
   button.onclick = async () => {
     try {
@@ -52,9 +54,11 @@ function copyAction(button: HTMLButtonElement, getText: () => string) {
       button.textContent = '请手动复制'
       button.dataset.copyState = 'error'
     }
+    if (label) button.setAttribute('aria-label', label.replace(/^复制/, button.textContent))
     window.clearTimeout(timer)
     timer = window.setTimeout(() => {
       button.textContent = original
+      if (label) button.setAttribute('aria-label', label)
       delete button.dataset.copyState
     }, 1600)
   }
@@ -92,6 +96,13 @@ if (catalogRoot) {
     catalogRoot.querySelectorAll<HTMLButtonElement>(`[data-${axis}-filter]`),
   )
   const active = { category: 'all', tier: 'all', vendor: 'all' }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.isComposing || !(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'k') return
+    e.preventDefault()
+    search.focus()
+    search.select()
+  })
 
   function sortRows() {
     rows.sort((a, b) => {
@@ -172,6 +183,10 @@ function pulseClass(el: HTMLElement, cls = 'is-swapping') {
 }
 
 singleChoice(document.querySelectorAll('[data-protocol-filter]'), (button) => {
+  const rail = button.parentElement!
+  if (rail.scrollWidth > rail.clientWidth) {
+    button.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }
   const protocol = button.dataset.protocolFilter
   for (const row of document.querySelectorAll<HTMLElement>('[data-client-protocol]')) {
     const hide = protocol !== 'all' && row.dataset.clientProtocol !== protocol

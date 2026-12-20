@@ -91,15 +91,17 @@ const tiers = {
         ><input
           type="search"
           data-catalog-search
+          aria-keyshortcuts="Meta+K Control+K"
           placeholder="搜索模型、厂商或通道"
           aria-label="搜索模型、厂商或通道"
         />
+        <kbd class="search-kbd" aria-hidden="true">⌘K</kbd>
       </div>
       <select data-catalog-sort aria-label="排序方式">
         <option value="featured">推荐排序</option>
-        <option value="input_asc">输入 / 单次价 ↑</option>
-        <option value="output_asc">输出 / 单次价 ↑</option>
-        <option value="tps_desc">参考吞吐 ↓</option>
+        <option value="input_asc">输入 / 单次价升序</option>
+        <option value="output_asc">输出 / 单次价升序</option>
+        <option value="tps_desc">参考吞吐降序</option>
       </select>
       <div class="segments" role="group" aria-label="目录视图">
         <button type="button" data-catalog-view="list" aria-pressed="true">列表</button>
@@ -189,7 +191,7 @@ const tiers = {
                       href={setup ? withBase(setup) : 'https://api.capy.top/pricing'}
                       rel="noreferrer"
                     >
-                      {setup ? '接入 →' : '控制台接入 ↗'}
+                      {setup ? '接入' : '控制台 ↗'}
                     </a>
                   </td>
                 </tr>

@@ -32,7 +32,7 @@ if (errors.some((e) => groups.filter((g) => g.entries.includes(e)).length !== 1)
       groups.map((g) => (
         <a href={'#' + g.id}>
           {g.name}
-          <span>{g.entries.length} ↓</span>
+          <span>{g.entries.length}</span>
         </a>
       ))
     }
@@ -47,7 +47,6 @@ if (errors.some((e) => groups.filter((g) => g.entries.includes(e)).length !== 1)
               <IncidentTag slug={e.slug} />
               <strong>{e.title}</strong>
               <span>{e.summary}</span>
-              <span class="accent">→</span>
             </a>
           ))}
         </div>
@@ -56,12 +55,12 @@ if (errors.some((e) => groups.filter((g) => g.entries.includes(e)).length !== 1)
   }
   <div class="ops-links">
     <a href={withBase('/setup/')}
-      ><strong>核对 {pairs.length} 组客户端配置 →</strong><p>
+      ><strong>核对 {pairs.length} 组客户端配置</strong><p>
         检查地址是否需要 /v1，再核对认证方式和模型 ID。
       </p></a
     >
     <a href={withBase('/status/')}
-      ><strong>查看参考吞吐与探针快照 →</strong><p>
+      ><strong>查看参考吞吐与探针快照</strong><p>
         查看 {monitoredCount} 款模型的参考速度和最近一次采样结果。
       </p></a
     >

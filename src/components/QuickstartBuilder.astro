@@ -64,7 +64,6 @@ const initial = buildConfig(client, model)
     </div>
   </div>
   <div class="builder-actions">
-    <p class="fine" id="privacy">密钥仅存于浏览器内存，不上传。预览使用占位符。</p>
     <div class="fields">
       {
         ['Base URL', 'Model ID', 'API Key'].map((name, i) => (
@@ -74,9 +73,12 @@ const initial = buildConfig(client, model)
         ))
       }
     </div>
-    <small id="feedback" role="status"></small>
+    <div class="builder-note">
+      <p class="fine" id="privacy">密钥仅存于浏览器内存，不上传。预览使用占位符。</p>
+      <small id="feedback" role="status"></small>
+    </div>
     <a class="accent" id="guide" href={withBase(`/setup/${client.slug}/${model.slug}/`)}
-      >查看 {client.name} 完整接入步骤 →</a
+      >查看 {client.name} 完整接入步骤</a
     >
   </div>
   <div class="tabs" role="group" aria-label="配置格式">
@@ -123,7 +125,7 @@ const initial = buildConfig(client, model)
     document.querySelector<HTMLElement>('#auth-label')!.hidden = c.slug !== 'claude-code'
     const guide = document.querySelector<HTMLAnchorElement>('#guide')!
     guide.href = withBase('/setup/' + c.slug + '/' + m.slug + '/')
-    guide.textContent = '查看 ' + c.name + ' 完整接入步骤 →'
+    guide.textContent = '查看 ' + c.name + ' 完整接入步骤'
     root.querySelector('#scope')!.textContent = c.scope
     root.querySelector('[data-label]')!.textContent = [
       c.location,

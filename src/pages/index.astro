@@ -56,9 +56,7 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
           href="https://api.capy.top/register?utm_source=capy_token&utm_medium=hero"
           rel="noreferrer">免费获取 API Key <span class="arrow" aria-hidden="true">→</span></a
         >
-        <a class="hero-link" href={withBase('/pricing/')}
-          >查看全部 {catalog.length} 款价格 <span class="arrow" aria-hidden="true">→</span></a
-        >
+        <a class="hero-link" href={withBase('/pricing/')}>查看全部 {catalog.length} 款价格</a>
       </div>
     </div>
   </section>
@@ -81,9 +79,7 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
   <section id="setup">
     <div class="sectionhead">
       <h2>30 秒生成你的接入配置</h2>
-      <a class="accent" href={withBase('/setup/')}
-        >全部 {pairs.length} 组客户端指南 <span class="arrow" aria-hidden="true">→</span></a
-      >
+      <a class="accent" href={withBase('/setup/')}>全部 {pairs.length} 组客户端指南</a>
     </div>
     <QuickstartBuilder />
   </section>
@@ -94,9 +90,7 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
         <h2>热门模型透明价目</h2>
         <p>卡皮公开价按用量计费。对话按百万词元计价，1 Ⓥ = $1.00 为参考换算。</p>
       </div>
-      <a class="accent" href={withBase('/pricing/')}
-        >浏览全部 {catalog.length} 款与月费估算 <span class="arrow" aria-hidden="true">→</span></a
-      >
+      <a class="accent" href={withBase('/pricing/')}>浏览全部 {catalog.length} 款与月费估算</a>
     </div>
     <div class="flagships">
       {
@@ -141,11 +135,8 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
                 {m.comparison && `卡皮${m.comparison.source} · `}
                 {m.throughputTps == null ? '暂无吞吐参考' : `控制台参考吞吐 ${m.throughputTps} t/s`}
               </small>
-              <a class="accent" href={withBase(setupPath(m, pairs)!)} aria-label={m.id + ' 30 秒接入'}>
-                30 秒接入{' '}
-                <span class="arrow" aria-hidden="true">
-                  →
-                </span>
+              <a class="accent" href={withBase(setupPath(m, pairs)!)} aria-label={'配置指南 · ' + m.id}>
+                配置指南
               </a>
             </div>
           </article>
@@ -172,9 +163,7 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
           }
         </dl>
         <div class="flagship-foot">
-          <a class="accent" href={withBase('/pricing/')}
-            >查看生图价目 <span class="arrow" aria-hidden="true">→</span></a
-          >
+          <a class="accent" href={withBase('/pricing/')}>查看生图</a>
         </div>
       </article>
     </div>
@@ -217,12 +206,8 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
         的团队，可以按常用模型和实际用量申请专属报价。工程师会一对一协助压测，确认并发上限和分批上线计划。
       </p>
       <div class="closing-links">
-        <a class="accent" href={withBase('/enterprise/')}
-          >了解企业方案 <span class="arrow" aria-hidden="true">→</span></a
-        >
-        <a class="accent" href={withBase('/aff/')}
-          >开发者返佣合作 <span class="arrow" aria-hidden="true">→</span></a
-        >
+        <a class="accent" href={withBase('/enterprise/')}>了解企业方案</a>
+        <a class="accent" href={withBase('/aff/')}>开发者返佣合作</a>
       </div>
     </div>
     <InquiryForm

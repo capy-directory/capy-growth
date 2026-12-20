@@ -80,10 +80,7 @@ const notes: Record<Client['slug'], string> = {
             {pairs
               .filter((p) => p.client === c)
               .map(({ model, path }) => (
-                <a href={withBase(path)}>
-                  {model.displayName}
-                  <span>→</span>
-                </a>
+                <a href={withBase(path)}>{model.displayName}</a>
               ))}
           </div>
         </section>
@@ -91,7 +88,7 @@ const notes: Record<Client['slug'], string> = {
     }
   </div>
   <div class="ops-links">
-    <a href={withBase('/fix/')}><strong>故障排查手册（{errors.length} 篇） →</strong></a>
-    <a href={withBase('/status/')}><strong>吞吐参考与探针快照 →</strong></a>
+    <a href={withBase('/fix/')}><strong>故障排查手册（{errors.length} 篇）</strong></a>
+    <a href={withBase('/status/')}><strong>吞吐参考与探针快照</strong></a>
   </div>
 </BaseLayout>

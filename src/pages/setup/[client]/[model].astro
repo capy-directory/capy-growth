@@ -69,7 +69,7 @@ const desc = `在 ${c.location} 配置 ${m.id}，使用 ${c.primaryProtocol} 接
         ，输出上限字段为 <code>{m.requestParamProfile[c.primaryProtocol]}</code>。
       </p>
       <p>{c.troubleshooting} {m.troubleshooting}</p>
-      <a class="accent" href={withBase(`/fix/${c.fix}/`)}>查看相关报错排查 →</a>
+      <a class="accent" href={withBase(`/fix/${c.fix}/`)}>查看相关报错排查</a>
     </section>
   </div>
   <details class="panel verify">
@@ -95,7 +95,7 @@ const desc = `在 ${c.location} 配置 ${m.id}，使用 ${c.primaryProtocol} 接
         ? `${shown.group} · ${shown.label} · 输入 ${price(shown.inputMin, shown.inputMax)} / 输出 ${price(shown.outputMin, shown.outputMax)}`
         : m.capyPricing.note
     } · 参考档位 · {m.officialPricing.tierNote} · <a class="accent" href={withBase('/pricing/')}
-      >计算月度成本 →</a
+      >计算月度成本</a
     >
   </p>
 </BaseLayout>
