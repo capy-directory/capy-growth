@@ -12,15 +12,20 @@ import { withBase } from '../lib/url-safety'
 
 const pairs = getCompatibleSetupPairs()
 const chats = catalog.filter((m) => m.category === 'chat')
-const images = catalog.filter((m) => m.category === 'image')
-const officialComparedCount = chats.filter((c) => models.some((m) => m.id === c.id)).length
+const images = catalog.filter((m) => m.category === 'image' && m.billing === 'per_call')
+const officialRefCount = chats.filter((c) => models.some((m) => m.id === c.id)).length
 const sonnet = catalog.find((m) => m.id === 'claude-sonnet-5-5')!
 const opus = catalog.find((m) => m.id === 'claude-opus-5-5')!
 const gptSol = catalog.find((m) => m.id === 'gpt-6.2-sol')!
 const claudeOffer =
   sonnet.discountLabel && sonnet.discountLabel === opus.discountLabel
     ? `Claude Sonnet 5.5 / Opus 5.5 固定 ${sonnet.discountLabel}`
-    : `Claude Sonnet 5.5 ${sonnet.discountLabel ?? '固定价'}`
+    : [
+        sonnet.discountLabel && `Claude Sonnet 5.5 ${sonnet.discountLabel}`,
+        opus.discountLabel && `Claude Opus 5.5 ${opus.discountLabel}`,
+      ]
+        .filter(Boolean)
+        .join('、') || 'Claude 5.5 公开按量计费'
 const jpgImgs = images.filter((m) => m.group.includes('JPG'))
 const pngImgs = images.filter((m) => m.group.includes('PNG'))
 const jpgRange = price(
@@ -36,7 +41,7 @@ const pillars = [
   [
     'MODEL API',
     '价目表与成本估算',
-    `按月度输入/输出词元量估算 ${chats.length} 款对话模型账单（其中 ${officialComparedCount} 款含官方标准档差额对比）。`,
+    `按月度输入/输出词元量估算 ${chats.length} 款对话模型账单（其中 ${officialRefCount} 款同步展示官方标准档参考月费）。`,
     '/pricing/',
     '进入估算器',
   ],
