@@ -28,13 +28,11 @@ const choices =
     </div>
     <div class="runbook">
       <section>
-        <div class="section-kicker">DIAGNOSIS</div>
         <h2>排查步骤</h2>
         <ol class="steps">{e.steps.map((s) => <li>{s}</li>)}</ol>
         <a class="accent" href={e.sourceUrl} rel="noreferrer">查看官方文档 ↗</a>
       </section>
-      <section class="failover panel">
-        <div class="section-kicker">FAILOVER</div>
+      <section class="failover">
         <h2>合规切换与容灾配置</h2>
         <p>
           在符合服务条款与数据处理要求的前提下，可先保留原配置并用低风险短请求验证备用端点，确认流式响应正常后再切换主力工作流。

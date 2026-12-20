@@ -29,9 +29,10 @@ const comparableFixedCount = estimable.filter((c) =>
 >
   <div class="intro split-intro">
     <div>
-      <div class="eyebrow">MODELS / PRICING</div><h1>模型与价格</h1>
+      <h1>模型与价格</h1>
       <p>
-        全目录公开标价（1 Ⓥ = $1.00 参考换算），区分固定价、阶梯价、分时价与按次生图；吞吐为控制台参考值，非实时探针。
+        全目录公开标价（1 Ⓥ = $1.00
+        参考换算），区分固定价、阶梯价、分时价与按次生图；吞吐为控制台参考值，非实时探针。
       </p>
     </div>
     <a class="btn-secondary" href="#calculator">跳至月费估算器 ↓</a>
@@ -44,9 +45,11 @@ const comparableFixedCount = estimable.filter((c) =>
       ['1 Ⓥ = $1.00', '公开参考换算'],
     ]}
   />
-  <section id="models" aria-label="全部模型价目"><ModelCatalog /></section>
+  <section id="models" aria-labelledby="catalog-heading">
+    <h2 id="catalog-heading" class="sr-only">全部模型价目</h2>
+    <ModelCatalog />
+  </section>
   <section id="calculator" class="section-block">
-    <div class="section-kicker">COST CALCULATOR</div>
     <h2>月度成本估算</h2>
     <p>
       支持全部 {estimatorChatCount} 款对话模型估算。其中 {referencePriceCount} 款附官方标准档参考价，{

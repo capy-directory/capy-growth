@@ -24,7 +24,6 @@ const successes = b.results.reduce((total, row) => total + row.succeeded, 0)
   description={`展示 ${monitored.length} 款监测模型的控制台参考吞吐（最高 ${maxTps} t/s）与定时流式探针快照，严格区分参考值与实测延迟。`}
 >
   <div class="intro">
-    <div class="eyebrow">INFRASTRUCTURE / TELEMETRY</div>
     <h1>参考吞吐与探针快照</h1>
     <div class="metadata" data-state={state}>
       <StatusBadge state={state}>{labels[state]}</StatusBadge>
@@ -59,7 +58,7 @@ const successes = b.results.reduce((total, row) => total + row.succeeded, 0)
       [`${successes} / ${attempts}`, '探针成功 / 尝试'],
     ]}
   />
-  <div class="panel scroll telemetry">
+  <div class="scroll telemetry">
     <table aria-label="各模型控制台参考吞吐与流式探针快照">
       <thead>
         <tr>
@@ -108,7 +107,7 @@ const successes = b.results.reduce((total, row) => total + row.succeeded, 0)
     </table>
   </div>
   <section class="methodology">
-    <div><div class="section-kicker">METHODOLOGY</div><h2>采集口径与指标定义</h2></div>
+    <h2>采集口径与指标定义</h2>
     <div>
       <h3>参考吞吐与探针判定</h3>
       <p>
@@ -117,8 +116,8 @@ const successes = b.results.reduce((total, row) => total + row.succeeded, 0)
       </p>
       <h3>延迟与吞吐计算公式</h3>
       <p>
-        TTFT 从发起请求计至首段正文；端到端 TPS 为输出词元数除以请求至终止事件秒数；生成 TPS 为 (输出词元数 -
-        1) 除以首末文本间隔。缺少用量或间隔不足时留空。
+        TTFT 从发起请求计至首段正文；端到端 TPS 为输出词元数除以请求至终止事件秒数；生成 TPS 为
+        (输出词元数 - 1) 除以首末文本间隔。缺少用量或间隔不足时留空。
       </p>
       <h3>调度周期与降级策略</h3>
       <p>

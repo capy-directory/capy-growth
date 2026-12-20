@@ -10,17 +10,17 @@ import InquiryForm from '../components/InquiryForm.astro'
 >
   <section class="commercial backdrop">
     <div class="hero-copy">
-      <div class="eyebrow">ENTERPRISE / PRIVATE GATEWAY</div>
       <h1>团队配额与<br />私有化网关</h1>
       <p>
-        面向高频 Agent 与多人研发团队：按模型组合核算分组费率，压测确认并发边界，提供逐笔可核对的调用明细。
+        面向高频 Agent
+        与多人研发团队：按模型组合核算分组费率，压测确认并发边界，提供逐笔可核对的调用明细。
       </p>
       <div class="hero-actions">
         <a class="button" href="#inquiry">提交需求评估 ↓</a>
-        <a class="btn-secondary" href={withBase('/pricing/')}>先算月度成本 →</a>
+        <a class="hero-link" href={withBase('/pricing/')}>先算月度成本 →</a>
       </div>
     </div>
-    <figure class="stage node">
+    <figure class="visual-bleed node">
       <img
         src={withBase('/brand/hardware-node.webp')}
         width="960"
@@ -28,33 +28,26 @@ import InquiryForm from '../components/InquiryForm.astro'
         fetchpriority="high"
         alt="私有网关算力节点架构示意"
       />
-      <figcaption>CUSTOM TIERS · 3 WIRE PROTOCOLS · DIRECT ENGINEERING</figcaption>
     </figure>
   </section>
   <div class="offerings">
     <section>
-      <div class="section-kicker">01 / PRICING</div><h2>专属分组费率</h2><p>
-        按模型组合、输入输出比例和月度消耗评估分组价格，保留逐笔用量明细。
-      </p>
+      <h2>专属分组费率</h2><p>按模型组合、输入输出比例和月度消耗评估分组价格，保留逐笔用量明细。</p>
     </section>
     <section>
-      <div class="section-kicker">02 / PROTOCOLS</div><h2>三协议透传与校验</h2><p>
+      <h2>三协议透传与校验</h2><p>
         支持 OpenAI Chat、Responses 和 Anthropic Messages，分别验证流式事件与工具调用。
       </p>
     </section>
     <section>
-      <div class="section-kicker">03 / CAPACITY</div><h2>并发配额与压测定界</h2><p>
-        按峰值请求量和任务时长评估独立配额，压测后确认各通道的并发边界。
-      </p>
+      <h2>并发配额与压测定界</h2><p>按峰值请求量和任务时长评估独立配额，压测后确认各通道的并发边界。</p>
     </section>
     <section>
-      <div class="section-kicker">04 / ENGINEERING</div><h2>私有网关与工程联调</h2><p>
-        工程师协助核对网络边界、联调内部网关，并制定灰度上线与回退步骤。
-      </p>
+      <h2>私有网关与工程联调</h2><p>工程师协助核对网络边界、联调内部网关，并制定灰度上线与回退步骤。</p>
     </section>
   </div>
   <section class="section-block">
-    <div class="section-kicker">DELIVERY SCOPE</div><h2>按月度消耗分档接入</h2>
+    <h2>按月度消耗分档接入</h2>
     <div class="scale-matrix">
       <div>
         <h3>研发团队</h3><strong>$500–$2,000 / 月</strong><p>

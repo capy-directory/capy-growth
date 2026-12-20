@@ -11,7 +11,7 @@ const chatModels = catalog.filter(canEstimate)
 
 <section class="panel calculator" aria-label="月度用量成本估算">
   <div class="controls">
-    <div class="section-kicker">USAGE / 月度用量</div><label
+    <label
       >选择模型<select id="plan"
         >{
           chatModels.map((m) => (
@@ -59,7 +59,7 @@ const chatModels = catalog.filter(canEstimate)
     <p id="basis" class="fine"></p>
   </div>
   <div class="estimate" aria-live="polite">
-    <div class="section-kicker">ESTIMATE / 月度预估</div><span id="method">月度预估费用</span>
+    <span id="method">月度预估费用</span>
     <strong id="estimate">—</strong>
     <p id="official"></p>
     <p id="difference"></p>

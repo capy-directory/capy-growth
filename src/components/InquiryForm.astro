@@ -7,38 +7,50 @@ interface Props {
   title: string
   subtitle: string
   showVisual?: boolean
+  hideHeading?: boolean
+  labelledBy?: string
 }
-const { defaultIntent, defaultBudget, title, subtitle, showVisual = false } = Astro.props
+const {
+  defaultIntent,
+  defaultBudget,
+  title,
+  subtitle,
+  showVisual = false,
+  hideHeading = false,
+  labelledBy,
+} = Astro.props
 const partner = defaultIntent === 'aff'
 ---
 
 <section
-  class="inquiry"
+  class:list={['inquiry', { 'inquiry-bare': hideHeading }]}
+  aria-labelledby={labelledBy}
   data-inquiry-root
   data-intent={defaultIntent}
   data-api-url={withBase('/api/inquiry')}
 >
-  <div class="inquiry-copy">
-    <div class="section-kicker">{partner ? 'PARTNER PROGRAM' : 'PRIVATE & TEAM INFRASTRUCTURE'}</div>
-    <h2>{title}</h2>
-    <p>{subtitle}</p>
-    <a class="accent" href={withBase(partner ? '/setup/' : '/aff/')}
-      >{partner ? '浏览接入教程 →' : '开发者返佣合作 →'}</a
-    >
-    {
-      showVisual && (
-        <div class="inquiry-visual" aria-hidden="true">
-          <img
-            src={withBase(partner ? '/brand/capy-editorial.webp' : '/brand/hardware-node.webp')}
-            alt=""
-            width={partner ? '800' : '960'}
-            height={partner ? '600' : '720'}
-            decoding="async"
-          />
-        </div>
-      )
-    }
-  </div>
+  {
+    !hideHeading && (
+      <div class="inquiry-copy">
+        <h2>{title}</h2>
+        <p>{subtitle}</p>
+        <a class="accent" href={withBase(partner ? '/setup/' : '/aff/')}>
+          {partner ? '浏览接入教程 →' : '开发者返佣合作 →'}
+        </a>
+        {showVisual && (
+          <div class="inquiry-visual visual-bleed" aria-hidden="true">
+            <img
+              src={withBase(partner ? '/brand/capy-editorial.webp' : '/brand/hardware-node.webp')}
+              alt=""
+              width={partner ? '800' : '960'}
+              height={partner ? '600' : '720'}
+              decoding="async"
+            />
+          </div>
+        )}
+      </div>
+    )
+  }
   <div class="inquiry-fields">
     <div class="row">
       <label>

@@ -23,8 +23,6 @@ const claudeOffer =
   labelOf(sonnet) === labelOf(opus)
     ? `Claude Sonnet 5.5 与 Opus 5.5 ${labelOf(sonnet)}`
     : `Claude Sonnet 5.5 ${labelOf(sonnet)}，Claude Opus 5.5 ${labelOf(opus)}`
-const published = catalog.flatMap((m) => m.throughputTps ?? [])
-const peak = published.length ? Math.max(...published) : '—'
 const vendors = ['Anthropic', 'OpenAI', 'Google', 'DeepSeek'].filter((v) =>
   catalog.some((m) => m.vendor === v),
 )
@@ -51,11 +49,11 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
 >
   <section class="token-hero backdrop">
     <div class="hero-copy">
-      <div class="eyebrow">{protocols.length} WIRE PROTOCOLS · {catalog.length} MODELS · 1 Ⓥ = $1.00</div>
       <h1>一条网关，<br /><span>调度 <em>{catalog.length} 款</em>模型。</span></h1>
       <p>
-        兼容 OpenAI Chat / Responses 与 Anthropic Messages，覆盖 {chatCount} 款对话与 {images.length} 款按次生图。<br
-        />{claudeOffer}，GPT-6.2 Sol {labelOf(gptSol)}。
+        兼容 OpenAI Chat / Responses 与 Anthropic Messages，覆盖 {chatCount} 款对话与 {images.length} 款按次生图。{
+          claudeOffer
+        }，GPT-6.2 Sol {labelOf(gptSol)}。
       </p>
       <div class="hero-actions">
         <a
@@ -63,10 +61,12 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
           href="https://api.capy.top/register?utm_source=capy_token&utm_medium=hero"
           rel="noreferrer">获取 API Key <span class="arrow" aria-hidden="true">→</span></a
         >
-        <a class="btn-secondary" href={withBase('/pricing/')}>查看 {catalog.length} 款价目表</a>
+        <a class="hero-link" href={withBase('/pricing/')}
+          >查看 {catalog.length} 款价目表 <span class="arrow" aria-hidden="true">→</span></a
+        >
       </div>
     </div>
-    <figure class="stage prism">
+    <figure class="visual-bleed prism">
       <img
         src={withBase('/brand/hero-prism.webp')}
         width="1080"
@@ -74,45 +74,29 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
         fetchpriority="high"
         alt="琥珀色箭头穿过磨砂玻璃棱镜"
       />
-      <figcaption>
-        <span>{catalog.length} MODELS LISTED</span>
-        <span>{peak} t/s MAX CONSOLE REF</span>
-        <span>{protocols.length} WIRE PROTOCOLS</span>
-      </figcaption>
     </figure>
   </section>
   <div class="ecosystem">
-    <div>
-      <h2>主力模型厂商</h2><div class="vendor-wall">
-        {
-          vendors.map((v) => (
-            <span>
-              <VendorMark vendor={v} />
-              {v}
-            </span>
-          ))
-        }
-      </div>
+    <div class="vendor-wall">
+      {
+        vendors.map((v) => (
+          <span>
+            <VendorMark vendor={v} />
+            {v}
+          </span>
+        ))
+      }
     </div>
-    <div>
-      <h2>已适配客户端（{pairs.length} 组配置）</h2><div class="client-wall">
-        {
-          clients.map((c) => (
-            <a href={withBase(pairs.find((p) => p.client === c)!.path)}>{c.name}</a>
-          ))
-        }
-      </div>
-    </div>
+    <nav class="client-wall" aria-label="客户端快速接入">
+      {clients.map((c) => <a href={withBase(pairs.find((p) => p.client === c)!.path)}>{c.name}</a>)}
+    </nav>
   </div>
 
   <section class="section-block" id="setup">
     <div class="sectionhead">
-      <div>
-        <div class="section-kicker">QUICKSTART / CONFIG &amp; CURL</div>
-        <h2>生成客户端配置与验证命令</h2>
-      </div>
+      <h2>生成客户端配置</h2>
       <a class="accent" href={withBase('/setup/')}
-        >全部 {pairs.length} 组兼容配置 <span class="arrow" aria-hidden="true">→</span></a
+        >全部 {pairs.length} 组配置 <span class="arrow" aria-hidden="true">→</span></a
       >
     </div>
     <QuickstartBuilder />
@@ -120,7 +104,7 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
 
   <section class="section-block" id="models">
     <div class="sectionhead">
-      <div><div class="section-kicker">MODEL DIRECTORY</div><h2>主力模型公开价</h2></div>
+      <h2>主力模型公开价</h2>
       <a class="accent" href={withBase('/pricing/')}
         >全部 {catalog.length} 款价目与月费估算 <span class="arrow" aria-hidden="true">→</span></a
       >
@@ -131,18 +115,13 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
           <article data-model-id={m.id}>
             <div>
               <>
-                <span class="vendor-socket">
-                  <VendorMark vendor={m.vendor} />
-                </span>
+                <VendorMark vendor={m.vendor} />
                 <span class={m.billing === 'offpeak' ? 'tag-ok' : 'tag-accent'}>{labelOf(m)}</span>
               </>
             </div>
-            <>
-              <small class="model-channel">{m.vendor} · {m.group}</small>
-              <h3>
-                <code>{m.id}</code>
-              </h3>
-            </>
+            <h3>
+              <code>{m.id}</code>
+            </h3>
             <dl>
               <div>
                 <>
@@ -168,29 +147,35 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
             <div class="flagship-foot">
               <small>控制台参考 {m.throughputTps == null ? '—' : m.throughputTps + ' t/s'}</small>
               <a class="accent" href={withBase(setupPath(m, pairs)!)} aria-label={m.id + ' 接入'}>
-                接入 <span class="arrow" aria-hidden="true">→</span>
+                接入{' '}
+                <span class="arrow" aria-hidden="true">
+                  →
+                </span>
               </a>
             </div>
           </article>
         ))
       }
     </div>
-    <div class="studio">
+    <div class="image-rates">
       <div>
-        <div class="section-kicker">IMAGE GENERATION / PER-CALL</div>
         <h3>{images.length} 款按次生图模型</h3>
-        <p>单次明码计费，不折算词元；按 JPG 与 PNG 格式清晰区分成本与产出。</p>
+        <p>单次明码计费，不折算词元</p>
       </div>
       {
         formats.map(({ format, count, example, range, perCredit }) => (
           <div class="format">
             <>
               <div class="format-head">
-                <strong>{format}</strong>
-                <span class="format-power">{perCredit}</span>
+                <>
+                  <strong>{format}</strong>
+                  <span class="format-price">{range} / 次</span>
+                </>
               </div>
-              <span class="format-price">{range} / 次</span>
-              <code>{example} · 共 {count} 款</code>
+              <span class="format-power">{perCredit}</span>
+              <code>
+                {example} 等 {count} 款
+              </code>
             </>
           </div>
         ))
@@ -198,43 +183,44 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
     </div>
   </section>
 
-  <section class="section-block">
-    <p class="manifesto backdrop">
-      把 {protocols.length} 条协议适配、{catalog.length} 款模型公开计价与客户端排错留在网关层。<strong
-        >代码只对接一次，模型按需切换。</strong
-      >
-    </p>
-    <div class="hardware">
-      <figure class="stage node">
+  <p class="manifesto backdrop">
+    把 {protocols.length} 条协议适配、{catalog.length} 款模型公开计价与客户端排错留在网关层。<strong
+      >代码只对接一次，模型按需切换。</strong
+    >
+  </p>
+  <section class="section-block closing-stage" id="inquiry" aria-labelledby="closing-heading">
+    <div class="closing-copy">
+      <figure class="visual-bleed node">
         <img
           src={withBase('/brand/hardware-node.webp')}
           width="960"
           height="720"
           alt="金属机架与琥珀色算力节点"
         />
-        <figcaption>CUSTOM TIERS · {protocols.length} WIRE PROTOCOLS · PRIVATE GATEWAY</figcaption>
       </figure>
-      <div>
-        <div class="section-kicker">PRIVATE INFRASTRUCTURE</div>
-        <h2>团队配额与私有化网关</h2>
-        <ol class="capabilities">
-          <li>按模型组合与月耗核算分组费率</li>
-          <li>OpenAI Chat / Responses 与 Anthropic Messages 协议透传</li>
-          <li>工程师 1 对 1 联调并发边界与灰度上线</li>
-        </ol>
-        <a class="button" href={withBase('/enterprise/')}
-          >查看企业与私有部署方案 <span class="arrow" aria-hidden="true">→</span></a
+      <h2 id="closing-heading">团队配额与私有化网关</h2>
+      <ul class="capabilities">
+        <li>按模型组合与月耗核算分组费率</li>
+        <li>OpenAI Chat / Responses 与 Anthropic Messages 协议透传</li>
+        <li>工程师 1 对 1 联调并发边界与灰度上线</li>
+      </ul>
+      <div class="closing-links">
+        <a class="accent" href={withBase('/enterprise/')}
+          >了解企业与私有部署方案 <span class="arrow" aria-hidden="true">→</span></a
+        >
+        <a class="accent" href={withBase('/aff/')}
+          >开发者返佣合作 <span class="arrow" aria-hidden="true">→</span></a
         >
       </div>
     </div>
-  </section>
-  <div id="inquiry">
     <InquiryForm
+      hideHeading={true}
+      labelledBy="closing-heading"
       showVisual={false}
       defaultIntent="enterprise"
       defaultBudget="500_2000"
       title="获取团队费率与测试额度"
       subtitle="月耗 $500+ 团队，留下常用模型与预期并发，按实际组合核算分组单价。"
     />
-  </div>
+  </section>
 </BaseLayout>
