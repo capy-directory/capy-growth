@@ -53,11 +53,21 @@ const routerTargets = [
   },
 ]
 
+const sonnetSavePct =
+  typeof cSonnet.inputMin === 'number' &&
+  typeof mSonnet.officialPricing.inputPer1MUsd === 'number' &&
+  mSonnet.officialPricing.inputPer1MUsd > 0
+    ? Math.round((1 - cSonnet.inputMin / mSonnet.officialPricing.inputPer1MUsd) * 100)
+    : null
+
 const flagshipCards = [
   {
     vendor: `${cSonnet.vendor} · ${cSonnet.group}`,
     id: cSonnet.id,
-    badge: `${cSonnet.discountLabel} · 省 58%`,
+    badge:
+      sonnetSavePct && sonnetSavePct > 0
+        ? `${cSonnet.discountLabel} · 省 ${sonnetSavePct}%`
+        : (cSonnet.discountLabel ?? '固定价'),
     official: `官方 $${mSonnet.officialPricing.inputPer1MUsd} / $${mSonnet.officialPricing.outputPer1MUsd}`,
     capy: `Ⓥ ${String(cSonnet.inputMin)} / ${String(cSonnet.outputMin)}`,
     detail: `控制台参考吞吐 ${cSonnet.throughputTps} t/s · 缓存读取 Ⓥ ${String(cSonnet.cachePrice)} / 1M`,

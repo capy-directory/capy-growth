@@ -1127,8 +1127,8 @@ li::marker {
 /* ===== 1. Together AI-inspired Split Hero + Geometric Router ===== */
 .token-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  gap: 2.5rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2.25rem;
   align-items: center;
   padding: 52px 0 28px;
 }
@@ -1256,7 +1256,7 @@ li::marker {
 }
 .router-flow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 36px 66px 36px minmax(0, 1.32fr);
+  grid-template-columns: minmax(0, 0.86fr) 22px 58px 22px minmax(205px, 1.48fr);
   align-items: center;
   padding: 1.1rem 0;
   gap: 0;
@@ -1349,12 +1349,10 @@ li::marker {
 .r-target b {
   display: block;
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
   color: #f7f8f8;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .r-target span {
   display: block;
