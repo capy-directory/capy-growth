@@ -57,6 +57,8 @@ test('catalog range estimator computes exact and tiered monthly totals', () => {
   Object.assign(ref.capyPricing, {
     comparable: true,
     billingMode: 'token',
+    inputPer1MUsd: sonnet.inputMin,
+    outputPer1MUsd: sonnet.outputMin,
     stale: false,
     pricingStatus: 'reference',
   })

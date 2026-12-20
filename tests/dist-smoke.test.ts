@@ -245,7 +245,15 @@ test('built calculator updates fixed and tiered range estimates and rejects inva
     assert.equal(get('difference').textContent, '')
   }
   // Tiered model shows clean min-max range instead of blank dash
-  const tiered = catalog.find((c) => c.billing === 'tiered' && estimateCatalogRange(c, 10, 2)?.isRange)!
+  const tiered = catalog.find(
+    (c) =>
+      c.billing === 'tiered' &&
+      !comparableFixed(
+        c,
+        models.find((m) => m.id === c.id),
+      ) &&
+      estimateCatalogRange(c, 10, 2)?.isRange,
+  )!
   update('plan', tiered.id)
   update('in', '10')
   update('out', '2')
