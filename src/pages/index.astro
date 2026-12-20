@@ -1,16 +1,76 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
+import ApiShowcase from '../components/ApiShowcase.astro'
 import ModelCatalog from '../components/ModelCatalog.astro'
+import ImageShowcase from '../components/ImageShowcase.astro'
 import QuickstartBuilder from '../components/QuickstartBuilder.astro'
 import InquiryForm from '../components/InquiryForm.astro'
-import { clients, getCompatibleSetupPairs } from '../lib/data'
+import { catalog, clients, errors, getCompatibleSetupPairs } from '../lib/data'
 import { withBase } from '../lib/url-safety'
 
 const pairsCount = getCompatibleSetupPairs().length
-const links = [
-  [withBase('/pricing/'), '月度成本估算器', '输入每月词元用量，对比官方原价与卡皮固定/阶梯月费。'],
-  [withBase('/setup/'), '客户端接入指南', `${clients.length} 款主流客户端 × ${pairsCount} 组原生协议配置，复制即用。`],
-  [withBase('/fix/'), '高频报错与迁移', '快速排查 429 限流、529 过载、403 权限与 Roo Code 停运迁移。'],
+const chatCount = catalog.filter((m) => m.category === 'chat').length
+const imageCount = catalog.filter((m) => m.category === 'image').length
+
+const flagshipCards = [
+  {
+    vendor: 'Anthropic · Claude-Kiro',
+    id: 'claude-sonnet-5-5',
+    badge: '约 4.2 折 · 省 58%',
+    official: '$2 / $10',
+    capy: 'Ⓥ 0.84 / 4.20',
+    detail: '149.4 t/s 参考吞吐 · 缓存读取 Ⓥ 0.042/1M',
+    href: withBase('/setup/claude-code/claude-sonnet-5-5/'),
+  },
+  {
+    vendor: 'OpenAI · GPT-Pro 20x',
+    id: 'gpt-6.2-sol',
+    badge: '阶梯 1.5–3 折',
+    official: '$2 / $10',
+    capy: 'Ⓥ 0.30–0.60 起',
+    detail: '原生 Responses 协议 · 缓存读取 Ⓥ 0.015/1M',
+    href: withBase('/setup/codex-cli/gpt-6-2-sol/'),
+  },
+  {
+    vendor: 'DeepSeek · 云厂商通道',
+    id: 'deepseek-v4.1-flash',
+    badge: '谷时约 3 折',
+    official: '高峰 Ⓥ 0.6 / 2.4',
+    capy: 'Ⓥ 0.30 / 1.20',
+    detail: '196.9 t/s 高吞吐 · 缓存读取 Ⓥ 0.006/1M',
+    href: withBase('/setup/cline/deepseek-v4-1-flash/'),
+  },
+]
+
+const archPillars = [
+  {
+    tag: '01 · MODEL API',
+    title: '全量模型与成本估算',
+    desc: `${catalog.length} 款公开价目（${chatCount} 对话 + ${imageCount} 生图），实时输入用量对比官方与卡皮月费。`,
+    href: withBase('/pricing/'),
+    cta: '进入估算器 →',
+  },
+  {
+    tag: '02 · CLIENT SETUP',
+    title: '客户端零侵入接入',
+    desc: `${clients.length} 款主流 AI 编程客户端 × ${pairsCount} 组原生协议配置，不改代码、直接复制即跑。`,
+    href: withBase('/setup/'),
+    cta: '查看接入矩阵 →',
+  },
+  {
+    tag: '03 · TROUBLESHOOT',
+    title: '高频报错与迁移急救',
+    desc: `${errors.length} 类生产报错（429 限流、529 过载、403 权限、Roo Code 迁移）标准排查路径。`,
+    href: withBase('/fix/'),
+    cta: '排查报错 →',
+  },
+  {
+    tag: '04 · ENTERPRISE',
+    title: '企业高并发与返佣合作',
+    desc: '面向月消耗 $500+ 团队提供专属分组倍率、多通道稳态调度与开发者返佣计划。',
+    href: withBase('/enterprise/'),
+    cta: '查看团队方案 →',
+  },
 ]
 ---
 
@@ -18,96 +78,214 @@ const links = [
   title="让 Agent 放开干，统一大模型 API"
   description="卡皮词元（Capy Token）：统一接口直连 Claude 5.5、GPT-6.3、Gemini 4 与 DeepSeek，Claude 约官方 4.2 折，原生兼容 Claude Code、Codex CLI 与 Cline。"
 >
-  <section class="hero">
-    <div class="eyebrow">CAPY TOKEN · 统一大模型词元接口</div>
-    <h1>让 Agent 放开干，<em>成本省一半。</em></h1>
-    <p class="lead">
-      一个 API Key 直连 Claude 5.5、GPT-6.3 Astra、Gemini 4 与 DeepSeek。原生兼容 Claude Code、Codex CLI 与 Cline，无需多头开户与换卡。
-    </p>
-    <div class="savings-bar" aria-label="核心模型价格对比">
-      <div class="savings-chip">
-        <strong>Claude Sonnet 5.5</strong>
-        <del>$2 / $10</del>
-        <b>Ⓥ 0.84 / 4.20</b>
-        <span class="tag-accent">省 58%</span>
+  <!-- 1. Together AI-inspired Split Hero + Capy Brand IP -->
+  <section class="token-hero">
+    <div class="token-hero-copy">
+      <div class="eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        CAPY TOKEN · UNIFIED INFERENCE ROUTER
       </div>
-      <div class="savings-chip">
-        <strong>Claude Opus 5.5</strong>
-        <del>$4 / $20</del>
-        <b>Ⓥ 1.68 / 8.40</b>
-        <span class="tag-accent">省 58%</span>
-      </div>
-      <div class="savings-chip">
-        <strong>GPT-6.2 Sol</strong>
-        <del>$2 / $10</del>
-        <b>Ⓥ 0.30–0.60 起</b>
-        <span class="tag-accent">约 1.5–3 折</span>
-      </div>
-    </div>
-    <div class="hero-actions">
-      <a
-        class="button"
-        href="https://api.capy.top/register?utm_source=capy_token&utm_medium=hero"
-        rel="noreferrer"
-      >
-        进入控制台获取 Key →
-      </a>
-      <a class="btn-secondary" href="#inquiry">团队大额询价</a>
-      <div class="endpoint-pill">
-        <code>https://api.capy.top/v1</code>
-        <button type="button" data-copy-text="https://api.capy.top/v1">复制 Base URL</button>
-      </div>
-    </div>
-  </section>
+      <h1>一个统一接口，<br />直连 <em>45 款</em> 一线大模型。</h1>
+      <p class="lead">
+        一个 API Key 调通 Claude 5.5（约官方 4.2 折）、GPT-6.3 Astra、Gemini 4、DeepSeek 与 10 款按次生图模型。原生兼容 OpenAI / Anthropic 协议与 Claude Code、Codex CLI、Cline，无需多头开户与换卡。
+      </p>
 
-  <section class="kpi-strip" aria-label="核心公开指标">
-    <div class="kpi-cell">
-      <b>77 款</b>
-      <span>控制台在售模型（35 对话 / 10 生图）</span>
-    </div>
-    <div class="kpi-cell">
-      <b>约 4.2 折</b>
-      <span>Claude Sonnet 5.5 / Opus 5.5 固定价</span>
-    </div>
-    <div class="kpi-cell">
-      <b>149.4 t/s</b>
-      <span>Claude Sonnet 5.5 控制台参考吞吐</span>
-    </div>
-    <div class="kpi-cell">
-      <b>1 Ⓥ = $1</b>
-      <span>按实际词元扣费，明细实时可查</span>
-    </div>
-  </section>
-
-  <div class="sectionhead">
-    <h2>在售模型与实时参考价</h2>
-    <span>点击模型 ID 直接复制 · 数据核验自 api.capy.top/pricing</span>
-  </div>
-  <ModelCatalog defaultLimit={12} heading="主力在售模型" />
-
-  <div class="sectionhead mt-10">
-    <h2>10 秒生成客户端配置</h2>
-    <span>OpenAI Chat · Responses · Anthropic Messages 原生协议</span>
-  </div>
-  <QuickstartBuilder />
-
-  <div class="grid md:grid-cols-3 gap-4 mt-8">
-    {
-      links.map(([href, name, text]) => (
-        <a class="card tile" href={href}>
-          <b>
-            {name}
-            <span>→</span>
-          </b>
-          <p>{text}</p>
+      <div class="hero-actions">
+        <a
+          class="button button-lg"
+          href="https://api.capy.top/register?utm_source=capy_token&utm_medium=hero"
+          rel="noreferrer"
+        >
+          获取 API Key →
         </a>
-      ))
-    }
-  </div>
+        <a class="btn-secondary btn-lg" href="#inquiry">联系销售 / 团队询价</a>
+      </div>
 
-  <div id="inquiry" class="mt-10 scroll-mt-20">
+      <div class="hero-endpoint-row">
+        <div class="endpoint-pill">
+          <span class="endpoint-tag">BASE URL</span>
+          <code>https://api.capy.top/v1</code>
+          <button type="button" data-copy-text="https://api.capy.top/v1">复制</button>
+        </div>
+        <span class="hero-note">OpenAI Chat · Responses · Anthropic Messages</span>
+      </div>
+
+      <div class="hero-metrics" aria-label="核心公开指标">
+        <div class="hm-item">
+          <b>45 款</b>
+          <span>公开价目（控制台 77 款）</span>
+        </div>
+        <div class="hm-item">
+          <b>约 4.2 折</b>
+          <span>Claude 5.5 固定费率</span>
+        </div>
+        <div class="hm-item">
+          <b>149.4 t/s</b>
+          <span>Sonnet 5.5 参考吞吐</span>
+        </div>
+        <div class="hm-item">
+          <b>1 Ⓥ = $1</b>
+          <span>按实际词元实时计费</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Together AI-style translucent geometric inference router visual -->
+    <div class="router-stage" aria-label="统一多模型推理路由示意">
+      <div class="router-grid-bg" aria-hidden="true"></div>
+      <div class="router-head">
+        <span class="router-badge">
+          <img src={withBase('/brand/capy-mark.svg')} alt="" width="16" height="16" />
+          api.capy.top/v1
+        </span>
+        <span class="router-proto">1 KEY · MULTI-PROTOCOL</span>
+      </div>
+
+      <div class="router-flow">
+        <div class="router-col router-clients">
+          <div class="r-node"><span>Claude Code</span><small>Messages</small></div>
+          <div class="r-node"><span>Codex CLI</span><small>Responses</small></div>
+          <div class="r-node"><span>OpenAI / Python</span><small>Chat / Image</small></div>
+        </div>
+
+        <svg class="router-lines" viewBox="0 0 100 220" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,36 C46,36 52,110 100,110" class="r-path" />
+          <path d="M0,110 L100,110" class="r-path r-path-hi" />
+          <path d="M0,184 C46,184 52,110 100,110" class="r-path" />
+        </svg>
+
+        <div class="router-hub" aria-hidden="true">
+          <div class="router-hub-ring">
+            <img src={withBase('/brand/capy-mark.svg')} alt="" width="28" height="28" />
+          </div>
+          <span>ROUTER</span>
+        </div>
+
+        <svg class="router-lines" viewBox="0 0 100 220" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,110 C48,110 54,28 100,28" class="r-path r-path-hi" />
+          <path d="M0,110 C48,110 54,84 100,84" class="r-path" />
+          <path d="M0,110 C48,110 54,140 100,140" class="r-path" />
+          <path d="M0,110 C48,110 54,194 100,194" class="r-path" />
+        </svg>
+
+        <div class="router-col router-targets">
+          <div class="r-target r-target-hi">
+            <b>claude-sonnet-5-5</b>
+            <span>Ⓥ 0.84 / 4.20 · 149.4 t/s</span>
+          </div>
+          <div class="r-target">
+            <b>gpt-6.3-astra</b>
+            <span>阶梯 1.5–3 折 · Responses</span>
+          </div>
+          <div class="r-target">
+            <b>deepseek-v4.1-flash</b>
+            <span>196.9 t/s · 谷时约 3 折</span>
+          </div>
+          <div class="r-target">
+            <b>gemini-nano-banana-2.1</b>
+            <span>Ⓥ 0.06–0.12 / 次 · 生图</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="router-foot">
+        <span>原生透传 Prompt Caching 与 SSE 流式响应</span>
+        <a class="accent" href={withBase('/pricing/')}>全部 45 款价目 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Replicate-style Dual-Pane API Call & Streaming Response Workbench -->
+  <section class="section-block" id="playground">
     <div class="sectionhead">
-      <h2>团队大额采购与 1 对 1 接入咨询</h2>
+      <div>
+        <div class="section-kicker">01 · DEVELOPER QUICKRUN</div>
+        <h2>改一行 Base URL，5 秒跑通流式推理</h2>
+      </div>
+      <span>切换 SDK / CLI，实时预览原生协议请求与返回结构</span>
+    </div>
+    <ApiShowcase />
+  </section>
+
+  <!-- 3. OpenRouter-style 45-Model Marketplace -->
+  <section class="section-block" id="models">
+    <div class="sectionhead">
+      <div>
+        <div class="section-kicker">02 · MODEL MARKETPLACE</div>
+        <h2>45 款在售模型与实时公开价目</h2>
+      </div>
+      <span>数据核验自 api.capy.top/pricing · 点击 Model ID 直接复制</span>
+    </div>
+
+    <div class="flagship-grid" aria-label="主力高性价比模型对比">
+      {
+        flagshipCards.map((c) => (
+          <a class="flagship-card card" href={c.href}>
+            <div class="fc-top">
+              <span class="fc-vendor">{c.vendor}</span>
+              <span class="tag-accent">{c.badge}</span>
+            </div>
+            <code class="fc-id">{c.id}</code>
+            <div class="fc-price">
+              <del>{c.official}</del>
+              <strong>{c.capy}</strong>
+            </div>
+            <div class="fc-meta">
+              <span>{c.detail}</span>
+              <span class="fc-arrow">→</span>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+
+    <ModelCatalog defaultLimit={12} heading="主力在售模型" />
+  </section>
+
+  <!-- 4. fal-style Multimodal Image Generation Showcase -->
+  <section class="section-block" id="media">
+    <div class="sectionhead">
+      <div>
+        <div class="section-kicker">03 · MULTIMODAL IMAGE API</div>
+        <h2>10 款按次生图模型，统一接口直接出图</h2>
+      </div>
+      <span>gemini-nano-banana-2.1 · gemini-3-pro-image · gemini-3.1-flash-image（Ⓥ 0.06–0.12 / 次）</span>
+    </div>
+    <ImageShowcase />
+  </section>
+
+  <!-- 5. Client Quickstart Workbench + Baseten-style Architecture Pillars -->
+  <section class="section-block" id="setup">
+    <div class="sectionhead">
+      <div>
+        <div class="section-kicker">04 · CLIENT WORKBENCH</div>
+        <h2>10 秒生成客户端配置（纯本地零上报）</h2>
+      </div>
+      <span>支持 {clients.length} 款客户端 × {pairsCount} 组原生协议配置 · 密钥仅存浏览器内存</span>
+    </div>
+    <QuickstartBuilder />
+
+    <div class="pillars-grid">
+      {
+        archPillars.map((p) => (
+          <a class="pillar-card card" href={p.href}>
+            <span class="pillar-tag">{p.tag}</span>
+            <h3>{p.title}</h3>
+            <p>{p.desc}</p>
+            <span class="accent">{p.cta}</span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- 6. Inline 1-on-1 Enterprise Inquiry (KV Contract 100% Preserved) -->
+  <section id="inquiry" class="section-block scroll-mt-20">
+    <div class="sectionhead">
+      <div>
+        <div class="section-kicker">05 · ENTERPRISE &amp; TEAM ACCESS</div>
+        <h2>团队高并发方案与 1 对 1 专属报价</h2>
+      </div>
       <span>月消耗 $500+ 专属分组折扣 · <a class="accent" href={withBase('/aff/')}>开发者返佣合作 →</a></span>
     </div>
     <InquiryForm
@@ -116,5 +294,5 @@ const links = [
       title="不用跳转，直接留联系方式获取专属报价或测试额度"
       subtitle="提交后立即生成咨询单号，工作日 2 小时内直接联系；个人按量使用可直接点击右上角进入控制台。"
     />
-  </div>
+  </section>
 </BaseLayout>

@@ -1,0 +1,76 @@
+---
+import { catalog } from '../lib/data'
+import { withBase } from '../lib/url-safety'
+
+const imageModels = catalog.filter((m) => m.category === 'image')
+const showcase = [
+  {
+    src: withBase('/gallery/arch-light.webp'),
+    alt: '极简清水混凝土建筑光影与水面反射示例图',
+    modelId: 'gemini-3-pro-image',
+    price: 'Ⓥ 0.10–0.12 / 次',
+    format: 'PNG · 高清材质',
+    prompt: 'Minimalist architectural concrete gallery, warm golden morning beam across steps, dark water reflection, editorial photography',
+  },
+  {
+    src: withBase('/gallery/hardware-node.webp'),
+    alt: '磨砂黑阳极氧化铝 AI 算力硬件工业设计示例图',
+    modelId: 'gemini-nano-banana-2.1-jpg',
+    price: 'Ⓥ 0.06–0.08 / 次',
+    format: 'JPG · 38.1 t/s',
+    prompt: 'CNC anodized matte-black AI compute node with warm tangerine indicator slit on dark volcanic slate, studio rim light',
+  },
+  {
+    src: withBase('/gallery/capy-editorial.webp'),
+    alt: '深色等高线背景与极简几何风西装水豚插画示例图',
+    modelId: 'gemini-3.1-flash-image-jpg',
+    price: 'Ⓥ 0.06–0.08 / 次',
+    format: 'JPG · 极速出图',
+    prompt: 'Swiss-editorial geometric illustration of a composed capybara in a dark tailored blazer with a tangerine on dark topographic contour lines',
+  },
+]
+---
+
+<section class="media-section" aria-label="多模态按次生图模型陈列">
+  <div class="media-grid">
+    {
+      showcase.map((item) => (
+        <article class="media-card card">
+          <div class="media-frame">
+            <img src={item.src} alt={item.alt} width="960" height="720" loading="lazy" decoding="async" />
+            <div class="media-overlay">
+              <span class="media-badge">{item.format}</span>
+              <span class="media-price">{item.price}</span>
+            </div>
+          </div>
+          <div class="media-body">
+            <div class="media-head">
+              <code>{item.modelId}</code>
+              <button type="button" class="copy-mini" data-copy-text={item.modelId}>
+                复制 ID
+              </button>
+            </div>
+            <p class="media-prompt">{item.prompt}</p>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+
+  <div class="media-strip card">
+    <div class="media-strip-head">
+      <span class="media-strip-title">全部 {imageModels.length} 款在售按次生图模型</span>
+      <span class="fine">JPG Ⓥ 0.06–0.08 / 次 · PNG Ⓥ 0.10–0.12 / 次 · 点击直接复制 Model ID</span>
+    </div>
+    <div class="media-pills">
+      {
+        imageModels.map((m) => (
+          <button type="button" class="media-pill" data-copy-text={m.id}>
+            <code>{m.id}</code>
+            <span>Ⓥ {m.callMin}–{m.callMax}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+</section>

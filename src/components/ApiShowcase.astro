@@ -1,0 +1,238 @@
+---
+interface DemoTab {
+  id: string
+  label: string
+  endpoint: string
+  protocol: string
+  code: string
+  response: string
+  meta: string
+}
+
+const tabs: DemoTab[] = [
+  {
+    id: 'node',
+    label: 'Node.js',
+    endpoint: 'POST https://api.capy.top/v1/chat/completions',
+    protocol: 'OpenAI SDK · 流式输出',
+    code: `import OpenAI from "openai";
+
+const client = new OpenAI({
+  baseURL: "https://api.capy.top/v1",
+  apiKey: process.env.CAPY_API_KEY,
+});
+
+const stream = await client.chat.completions.create({
+  model: "claude-sonnet-5-5",
+  stream: true,
+  messages: [
+    { role: "user", content: "用 20 行 TypeScript 写一个带重试的并发池" }
+  ],
+});
+
+for await (const chunk of stream) {
+  process.stdout.write(chunk.choices[0]?.delta?.content ?? "");
+}`,
+    response: `HTTP/1.1 200 OK
+content-type: text/event-stream; charset=utf-8
+x-capy-model: claude-sonnet-5-5
+
+data: {"id":"chatcmpl_capy_9f2a","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"role":"assistant","content":"export async function pool<T, R>("}}]}
+data: {"id":"chatcmpl_capy_9f2a","choices":[{"index":0,"delta":{"content":"items: T[], limit: number, fn: (x: T) => Promise<R>) {"}}]}
+data: {"id":"chatcmpl_capy_9f2a","choices":[{"index":0,"delta":{"content":" ... // 自动退避重试 + 并发上限控制"}}]}
+data: {"id":"chatcmpl_capy_9f2a","choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":28,"completion_tokens":214,"total_tokens":242}}
+data: [DONE]`,
+    meta: '模型 claude-sonnet-5-5 · 输入 Ⓥ 0.84 / 1M · 输出 Ⓥ 4.20 / 1M · 约 4.2 折',
+  },
+  {
+    id: 'python',
+    label: 'Python',
+    endpoint: 'POST https://api.capy.top/v1/messages',
+    protocol: 'Anthropic 原生 SDK',
+    code: `import os
+import anthropic
+
+client = anthropic.Anthropic(
+    base_url="https://api.capy.top",
+    api_key=os.environ["CAPY_API_KEY"],
+)
+
+msg = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=1024,
+    messages=[{"role": "user", "content": "审计这段 SQL 是否存在全表扫描风险"}],
+)
+print(msg.content[0].text)`,
+    response: `{
+  "id": "msg_capy_01JQ8K",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+    {
+      "type": "text",
+      "text": "1. WHERE created_at >= NOW() - INTERVAL '7 days' 未命中联合索引前缀...\\n2. 建议新增 INDEX idx_org_created (org_id, created_at DESC)。"
+    }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 146,
+    "cache_read_input_tokens": 1200,
+    "output_tokens": 182
+  }
+}`,
+    meta: '模型 claude-opus-5-5 · 固定价 Ⓥ 1.68 / 8.40 · 缓存读取 Ⓥ 0.084 / 1M',
+  },
+  {
+    id: 'curl',
+    label: 'curl',
+    endpoint: 'POST https://api.capy.top/v1/responses',
+    protocol: 'OpenAI Responses 协议',
+    code: `curl https://api.capy.top/v1/responses \\
+  -H "Authorization: Bearer $CAPY_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "gpt-6.3-astra",
+    "input": "对比 OpenAI Responses 与 Chat Completions 在多轮工具调用中的差异"
+  }'`,
+    response: `{
+  "id": "resp_capy_7c41e",
+  "object": "response",
+  "status": "completed",
+  "model": "gpt-6.3-astra",
+  "output": [
+    {
+      "type": "message",
+      "role": "assistant",
+      "content": [{ "type": "output_text", "text": "Responses 原生支持服务端状态链与多工具并行返回..." }]
+    }
+  ],
+  "usage": {
+    "input_tokens": 34,
+    "output_tokens": 268,
+    "total_tokens": 302
+  }
+}`,
+    meta: '模型 gpt-6.3-astra · 阶梯 1.5–3 折 · 控制台参考吞吐 49.7 t/s',
+  },
+  {
+    id: 'claude-code',
+    label: 'Claude Code',
+    endpoint: '~/.claude/settings.json',
+    protocol: 'Anthropic Messages · 零代理直连',
+    code: `export ANTHROPIC_BASE_URL="https://api.capy.top"
+export ANTHROPIC_API_KEY="$CAPY_API_KEY"
+export ANTHROPIC_MODEL="claude-sonnet-5-5"
+
+# 启动 Claude Code，自动走 Capy 4.2 折通道
+claude`,
+    response: `╭───────────────────────────────────────────────╮
+│  Claude Code · Connected to api.capy.top      │
+│  Model: claude-sonnet-5-5 (Anthropic native)  │
+╰───────────────────────────────────────────────╯
+
+> 修复 src/worker/index.ts 中的速率限制边界测试并跑通单测
+
+● Read(src/worker/index.ts)
+● Edit(src/worker/index.ts)  +14 -4
+● Bash(npm test)             ✓ 36/36 passed (1.4s)
+
+Cost summary: 18.4k input (14.2k cached) · 1.9k output · ~Ⓥ 0.012`,
+    meta: '原生支持 X-Api-Key / Bearer 与 Prompt Caching · 兼容全系 Claude 5.5 / 5',
+  },
+  {
+    id: 'codex',
+    label: 'Codex CLI',
+    endpoint: '~/.codex/config.toml',
+    protocol: 'OpenAI Responses · GPT-Pro 20x 分组',
+    code: `model = "gpt-6.2-sol"
+model_provider = "capy"
+
+[model_providers.capy]
+name = "Capy Token"
+base_url = "https://api.capy.top/v1"
+env_key = "CAPY_API_KEY"
+wire_api = "responses"`,
+    response: `$ codex "为 billing 模块补齐边界单测并检查类型错误"
+
+[capy] wire_api=responses · model=gpt-6.2-sol
+• Inspected 6 files in src/lib/
+• Updated tests/cost-calculator.test.ts (+32 lines)
+• Executed npm run typecheck -> 0 errors
+• Executed npm test          -> 36 passed
+
+Token usage: 9,420 in · 1,180 out · 阶梯约 1.5–3 折`,
+    meta: '模型 gpt-6.2-sol · 输入 Ⓥ 0.30–0.60 / 1M · 适合高频自动编程 Agent',
+  },
+]
+---
+
+<section class="workbench card" data-api-showcase aria-label="API 调用与实时返回结果演示">
+  <div class="workbench-head">
+    <div class="workbench-tabs" role="tablist" aria-label="切换语言或客户端调用示例">
+      {
+        tabs.map((tab, idx) => (
+          <button
+            type="button"
+            role="tab"
+            class="wb-tab"
+            data-demo-tab={tab.id}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+          >
+            {tab.label}
+          </button>
+        ))
+      }
+    </div>
+    <div class="workbench-tools">
+      <button type="button" class="wb-action" data-demo-replay>重放响应</button>
+      <button type="button" class="wb-action" data-demo-copy>复制代码</button>
+    </div>
+  </div>
+
+  <div class="workbench-grid">
+    <div class="workbench-pane">
+      <div class="pane-bar">
+        <span class="pane-tag">REQUEST</span>
+        <code class="pane-meta" data-demo-endpoint>{tabs[0].endpoint}</code>
+      </div>
+      {
+        tabs.map((tab, idx) => (
+          <div
+            class="demo-code"
+            role="region"
+            aria-label={`${tab.label} 请求代码`}
+            data-demo-code={tab.id}
+            data-endpoint={tab.endpoint}
+            data-protocol={tab.protocol}
+            data-meta={tab.meta}
+            hidden={idx !== 0}
+          ><code>{tab.code}</code></div>
+        ))
+      }
+    </div>
+
+    <div class="workbench-pane workbench-pane-res">
+      <div class="pane-bar">
+        <span class="pane-tag pane-tag-ok">RESPONSE · 200</span>
+        <span class="pane-meta" data-demo-protocol>{tabs[0].protocol}</span>
+      </div>
+      {
+        tabs.map((tab, idx) => (
+          <div
+            class="demo-code demo-code-res"
+            role="region"
+            aria-label={`${tab.label} 返回结果示例`}
+            data-demo-res={tab.id}
+            hidden={idx !== 0}
+          ><code>{tab.response}</code></div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="workbench-foot">
+    <span class="wb-foot-meta" data-demo-meta>{tabs[0].meta}</span>
+    <span class="wb-foot-hint">使用环境变量 <code>$CAPY_API_KEY</code> · 零代码侵入即可切换至 45 款在售模型</span>
+  </div>
+</section>

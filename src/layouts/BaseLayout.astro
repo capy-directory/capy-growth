@@ -15,9 +15,9 @@ const { url, ld } = pageSeo(origin, path, title, description)
 const nav = [
   [withBase('/'), '概览'],
   [withBase('/pricing/'), '模型与价格'],
-  [withBase('/setup/'), '接入指南'],
+  [withBase('/setup/'), '客户端接入'],
   [withBase('/fix/'), '故障排查'],
-  [withBase('/enterprise/'), '企业采购'],
+  [withBase('/enterprise/'), '企业方案'],
 ]
 ---
 
@@ -54,10 +54,22 @@ const nav = [
   <body>
     <header class="site-nav">
       <div class="nav-inner">
-        <a class="nav-logo" href={withBase('/')}>
-          <img width="28" height="28" src={withBase('/favicon.svg')} alt="卡皮词元" />
-          <span class="brand-wordmark">卡皮词元</span>
-          <span class="brand-sub">API</span>
+        <a class="nav-logo" href={withBase('/')} aria-label="Capy Token 卡皮词元首页">
+          <img
+            class="wordmark wordmark-dark"
+            src={withBase('/brand/capy-wordmark-dark.png')}
+            alt="capy."
+            width="86"
+            height="24"
+          />
+          <img
+            class="wordmark wordmark-light"
+            src={withBase('/brand/capy-wordmark-light.png')}
+            alt="capy."
+            width="86"
+            height="24"
+          />
+          <span class="brand-sub">TOKEN</span>
         </a>
         <nav class="nav-pages" aria-label="主导航">
           {
@@ -75,6 +87,7 @@ const nav = [
           }
         </nav>
         <div class="nav-tools">
+          <a class="nav-back" href="https://capy.top/" title="返回 Capy 资本情报主站">主站 ↗</a>
           <button
             type="button"
             class="theme-btn"
@@ -94,7 +107,7 @@ const nav = [
             href="https://api.capy.top/register?utm_source=capy_token&utm_medium=nav"
             rel="noreferrer"
           >
-            进入控制台 →
+            获取 API Key →
           </a>
         </div>
       </div>
@@ -103,11 +116,24 @@ const nav = [
     <footer class="pfoot">
       <div class="pfoot-grid">
         <div class="pfoot-left">
-          <a class="nav-logo" href={withBase('/')}>
-            <img width="28" height="28" src={withBase('/favicon.svg')} alt="卡皮词元" />
-            <span class="brand-wordmark">卡皮词元</span>
+          <a class="nav-logo" href={withBase('/')} aria-label="Capy Token">
+            <img
+              class="wordmark wordmark-dark"
+              src={withBase('/brand/capy-wordmark-dark.png')}
+              alt="capy."
+              width="86"
+              height="24"
+            />
+            <img
+              class="wordmark wordmark-light"
+              src={withBase('/brand/capy-wordmark-light.png')}
+              alt="capy."
+              width="86"
+              height="24"
+            />
+            <span class="brand-sub">TOKEN</span>
           </a>
-          <p>统一大模型词元接口，面向高频 AI 编程与自动化 Agent 工作流。</p>
+          <p>统一大模型词元与多模态推理接口，原生兼容 OpenAI / Anthropic 协议，面向高频 AI 编程与自动化 Agent 工作流。</p>
           <div class="endpoint-pill">
             <code>https://api.capy.top/v1</code>
             <button type="button" data-copy-text="https://api.capy.top/v1">复制</button>
@@ -115,29 +141,31 @@ const nav = [
         </div>
         <div class="pfoot-cols">
           <div class="pfoot-col">
-            <h4>产品</h4>
-            <a href={withBase('/pricing/')}>模型与价格</a>
-            <a href={withBase('/setup/')}>客户端接入</a>
-            <a href={withBase('/fix/')}>故障排查</a>
-            <a href="https://api.capy.top/" rel="noreferrer">控制台登录 ↗</a>
+            <h4>模型与开发</h4>
+            <a href={withBase('/pricing/')}>模型广场与价格</a>
+            <a href={withBase('/setup/')}>客户端接入指南</a>
+            <a href={withBase('/fix/')}>报错急救与迁移</a>
+            <a href={withBase('/status/')}>协议状态与基准</a>
           </div>
           <div class="pfoot-col">
-            <h4>合作</h4>
-            <a href={withBase('/enterprise/')}>企业与大额采购</a>
-            <a href={withBase('/aff/')}>开发者返佣</a>
+            <h4>商业与合作</h4>
+            <a href={withBase('/enterprise/')}>企业与团队方案</a>
+            <a href={withBase('/aff/')}>开发者返佣计划</a>
+            <a href="https://api.capy.top/" rel="noreferrer">控制台登录 ↗</a>
             <a href="https://github.com/capy-directory/capy-growth" rel="noreferrer">GitHub 开源 ↗</a>
           </div>
           <div class="pfoot-col">
             <h4>Capy 生态</h4>
             <a href="https://capy.top/">AI 创投资本情报</a>
-            <a href="https://capy.top/#directory">机构名录</a>
-            <a href="https://capy.top/#signals">资本信号</a>
+            <a href="https://capy.top/#directory">全球机构名录</a>
+            <a href="https://capy.top/#signals">资本信号追踪</a>
+            <a href={withBase('/llms.txt')}>llms.txt · Agent 索引</a>
           </div>
         </div>
       </div>
       <div class="pfoot-base">
         <span>© 2026 卡皮词元 · Capy Token</span>
-        <span>OpenAI / Anthropic 原生协议兼容 · 1 Ⓥ = $1.00 公开参考换算</span>
+        <span>OpenAI Chat / Responses · Anthropic Messages · 1 Ⓥ = $1.00 公开参考换算</span>
       </div>
     </footer>
     <script is:inline type="module" src={withBase('/_astro/shell-client.js')}></script>
