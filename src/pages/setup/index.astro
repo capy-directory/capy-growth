@@ -1,39 +1,52 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro'
-import { clients, errors, getCompatibleSetupPairs, models } from '../../lib/data'
-import { withBase } from '../../lib/url-safety'
-import { protocols } from '../../lib/types'
-import { endpoints } from '../../lib/config-builder'
+import { clients, errors, getCompatibleSetupPairs } from '../../lib/data'
+import { apiOrigin, withBase } from '../../lib/url-safety'
+import { protocols, type Client } from '../../lib/types'
 const labels = {
   'openai-chat': 'OpenAI Chat',
   'openai-responses': 'OpenAI Responses',
   'anthropic-messages': 'Anthropic Messages',
 }
 const pairs = getCompatibleSetupPairs()
-const monitoredCount = models.filter((m) => m.benchmarkEnabled).length
+const addresses = [
+  ['OpenAI 兼容入口', apiOrigin() + '/v1'],
+  ['Claude Code 根地址', apiOrigin()],
+]
+const notes: Record<Client['slug'], string> = {
+  cursor: '仅列出支持自定义 OpenAI 地址的对话模型。Tab 和 Agent 需单独验证。',
+  'claude-code': '使用支持自定义网关的版本，填根地址，不要加 /v1。',
+  'codex-cli': '需要支持自定义提供商和 Responses 流式响应的版本。',
+  cline: '选择 OpenAI Compatible。使用原生 Messages 时请单独配置。',
+  'cherry-studio': '先检查客户端是否自动补全 /v1。请勿在分享链接中填写密钥。',
+  'open-webui': '适用于自托管版本。重启后请在管理面板核对连接地址。',
+}
 ---
 
 <BaseLayout
   title="客户端接入指南"
   description={`按协议选择 Claude Code、Codex CLI、Cline、Cherry Studio、Open WebUI 与 Cursor (Grok Build) 的 ${pairs.length} 组兼容配置，生成配置文件并验证流式调用。`}
 >
-  <div class="intro developer">
+  <div class="compact-head developer">
     <div>
-      <h1>客户端接入文档</h1>
+      <h1>客户端接入指南</h1>
       <p>
-        覆盖 {clients.length} 款客户端与 {models.length} 款主力模型，共 {pairs.length} 组协议兼容配置；选定组合即生成配置文件与流式验证命令（目录内其余模型可直接替换
-        Model ID）。
+        选好工具和模型，30 秒生成配置和验证命令。<br />{clients.length} 款工具，共 {pairs.length} 组配置。
       </p>
     </div>
-    <ol class="steps">
-      <li><a class="accent" href="https://api.capy.top/register" rel="noreferrer">获取 API Key ↗</a></li>
-      <li>
-        <strong>按协议填写 Base URL</strong><br />OpenAI Chat / Responses 客户端填 <code
-          >https://api.capy.top/v1</code
-        ><br />Anthropic Messages（Claude Code）填根地址 <code>https://api.capy.top</code>
-      </li>
-      <li><strong>运行验证命令，确认流式正文返回</strong></li>
-    </ol>
+    <div class="addresses">
+      {
+        addresses.map(([name, url]) => (
+          <div class="endpoint">
+            <span>{name}</span>
+            <code>{url}</code>
+            <button type="button" data-copy-text={url} aria-label={`复制${name}`}>
+              复制
+            </button>
+          </div>
+        ))
+      }
+    </div>
   </div>
   <div class="tabs protocol-tabs" role="group" aria-label="按协议筛选客户端">
     {
@@ -53,41 +66,32 @@ const monitoredCount = models.filter((m) => m.benchmarkEnabled).length
         <section class="client-row" data-client-protocol={c.primaryProtocol}>
           <div>
             <>
-              <span class="tag-accent">{labels[c.primaryProtocol]}</span>
-              <h2>{c.name}</h2>
-              <code class="tag-muted">{c.location}</code>
-              <p>{c.scope}</p>
+              <div class="client-name">
+                <>
+                  <h2>{c.name}</h2>
+                  <span>{labels[c.primaryProtocol]}</span>
+                </>
+              </div>
+              <code>{c.location}</code>
+              <p>{notes[c.slug]}</p>
             </>
           </div>
-          <div>
-            <div class="matrix-caption">
-              兼容模型 <code>{endpoints[c.primaryProtocol]}</code>
-            </div>
-            <div class="links">
-              {pairs
-                .filter((p) => p.client === c)
-                .map(({ model, path }) => (
-                  <a href={withBase(path)}>
-                    {model.displayName}
-                    <span>→</span>
-                  </a>
-                ))}
-            </div>
+          <div class="links">
+            {pairs
+              .filter((p) => p.client === c)
+              .map(({ model, path }) => (
+                <a href={withBase(path)}>
+                  {model.displayName}
+                  <span>→</span>
+                </a>
+              ))}
           </div>
         </section>
       ))
     }
   </div>
   <div class="ops-links">
-    <a href={withBase('/fix/')}
-      ><strong>{errors.length} 篇故障排查手册 →</strong><p>
-        按错误码排查 429 限流、403 区域限制、529 过载与客户端路由。
-      </p></a
-    >
-    <a href={withBase('/status/')}
-      ><strong>参考吞吐与探针快照 →</strong><p>
-        查看 {monitoredCount} 款监测模型的控制台参考吞吐与流式探针采样状态。
-      </p></a
-    >
+    <a href={withBase('/fix/')}><strong>故障排查手册（{errors.length} 篇） →</strong></a>
+    <a href={withBase('/status/')}><strong>吞吐参考与探针快照 →</strong></a>
   </div>
 </BaseLayout>

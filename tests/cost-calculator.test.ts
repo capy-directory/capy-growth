@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { calculate, comparableFixed, estimateCatalogRange, maxVolume } from '../src/lib/cost-calculator'
+import { displayPricing, tier } from '../src/lib/catalog-display'
 import { catalog, models } from '../src/lib/data'
 const model = structuredClone(models[0])
 const c = model.capyPricing
@@ -79,7 +80,9 @@ test('catalog range estimator computes exact and tiered monthly totals', () => {
   assert(comparableFixed(sonnet, synced))
   assert.equal(calculate(synced, 5, 0).estimate, 10)
   assert.equal(calculate(synced, 5, 0).difference, 0)
-  assert(!comparableFixed(sonnet, { ...synced, capyPricing: { ...synced.capyPricing, comparable: false } }))
+  assert(
+    !comparableFixed(sonnet, { ...synced, capyPricing: { ...synced.capyPricing, comparable: false } }),
+  )
   const sEst = estimateCatalogRange(sonnet, 10, 2)!
   assert.equal(sEst.isRange, false)
   assert.equal(Number(sEst.min.toFixed(2)), 16.8)
@@ -88,4 +91,82 @@ test('catalog range estimator computes exact and tiered monthly totals', () => {
   assert.equal(aEst.min, 24)
   assert.equal(aEst.max, 42)
   assert.equal(estimateCatalogRange(img, 10, 2), null)
+})
+
+function displayFixture() {
+  const item = catalog.find((m) => m.id === 'claude-sonnet-5-5')!
+  const model = structuredClone(models.find((m) => m.id === item.id)!)
+  Object.assign(model.officialPricing, { inputPer1MUsd: 2, outputPer1MUsd: 10 })
+  Object.assign(model.capyPricing, {
+    pricingStatus: 'reference',
+    stale: false,
+    billingMode: 'token',
+    comparable: true,
+    inputPer1MUsd: 0.84,
+    outputPer1MUsd: 4.2,
+  })
+  return { item: { ...item, discountLabel: '旧标签' }, model }
+}
+
+test('display joins by ID and synced prices replace catalog rates, discounts and tiers', () => {
+  const { item, model } = displayFixture()
+  Object.assign(model.capyPricing, {
+    pricingStatus: 'live_synced',
+    inputPer1MUsd: 1.2,
+    outputPer1MUsd: 6,
+  })
+  const row = displayPricing({ ...item, billing: 'tiered' }, [{ ...model, id: 'other' }, model])
+  assert.deepEqual([row.inputMin, row.inputMax, row.outputMin, row.outputMax], [1.2, 1.2, 6, 6])
+  assert.equal(row.billing, 'fixed')
+  assert.equal(row.cachePrice, item.cachePrice)
+  assert.equal(tier(row), 'standard')
+  assert.equal(row.comparison?.source, '同步价')
+  assert.equal(row.label, '固定约 6 折')
+  assert.equal(row.offer, '固定价约 6 折')
+})
+
+test('reference units compare against the official tier without a live claim', () => {
+  const { item, model } = displayFixture()
+  const row = displayPricing(item, [model])
+  assert.deepEqual(row.comparison, {
+    source: '参考价',
+    officialInput: 2,
+    officialOutput: 10,
+    discounted: true,
+  })
+  assert.equal(row.label, '固定约 4.2 折')
+})
+
+test('stale or missing models fall back to the catalog without a saving claim', () => {
+  const { item, model } = displayFixture()
+  Object.assign(model.capyPricing, { pricingStatus: 'live_synced', stale: true, inputPer1MUsd: 7 })
+  for (const list of [[model], [], [{ ...model, id: 'unrelated' }]]) {
+    const row = displayPricing(item, list)
+    assert.equal(row.inputMin, item.inputMin)
+    assert.equal(row.label, '固定价')
+    assert.equal(row.offer, '采用固定价')
+    assert.equal(row.comparison, null)
+    assert.equal(row.discountLabel, null)
+  }
+})
+
+test('incomparable models keep real ranges and billing, without official comparisons', () => {
+  const { item, model } = displayFixture()
+  model.capyPricing.comparable = false
+  const row = displayPricing({ ...item, billing: 'offpeak', inputMax: 3 }, [model])
+  assert.equal(row.inputMax, 3)
+  assert.equal(row.label, '分时价')
+  assert.equal(row.comparison, null)
+  assert.equal(row.discountLabel, null)
+})
+
+test('different input and output ratios never share a discount', () => {
+  const { item, model } = displayFixture()
+  model.capyPricing.outputPer1MUsd = 6
+  assert.equal(displayPricing(item, [model]).label, '输入约 4.2 折 · 输出约 6 折')
+  assert.equal(displayPricing(item, [model]).offer, '按固定价计费，输入约 4.2 折 · 输出约 6 折')
+  model.capyPricing.outputPer1MUsd = 12
+  assert.equal(displayPricing(item, [model]).label, '输入约 4.2 折 · 输出高于官方价')
+  model.capyPricing.inputPer1MUsd = 2
+  assert.equal(displayPricing(item, [model]).comparison?.discounted, false)
 })

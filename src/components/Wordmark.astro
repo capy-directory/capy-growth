@@ -1,0 +1,21 @@
+---
+import { withBase } from '../lib/url-safety'
+---
+
+<a class="nav-logo" href={withBase('/')} aria-label="Capy Token 卡皮词元首页">
+  <img
+    class="wordmark wordmark-dark"
+    src={withBase('/brand/capy-wordmark-dark.png')}
+    alt="capy."
+    width="86"
+    height="24"
+  />
+  <img
+    class="wordmark wordmark-light"
+    src={withBase('/brand/capy-wordmark-light.png')}
+    alt="capy."
+    width="86"
+    height="24"
+  />
+  <span class="brand-sub">TOKEN</span>
+</a>

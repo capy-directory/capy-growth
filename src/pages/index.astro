@@ -3,26 +3,21 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import QuickstartBuilder from '../components/QuickstartBuilder.astro'
 import InquiryForm from '../components/InquiryForm.astro'
 import VendorMark from '../components/VendorMark.astro'
-import { catalog, clients, getCompatibleSetupPairs } from '../lib/data'
-import { billingLabels, price, setupPath } from '../lib/catalog-display'
-import { protocols } from '../lib/types'
+import { catalog, clients, getCompatibleSetupPairs, models } from '../lib/data'
+import { displayPricing, price, setupPath } from '../lib/catalog-display'
 import { withBase } from '../lib/url-safety'
 
 const pairs = getCompatibleSetupPairs()
-const byId = new Map(catalog.map((m) => [m.id, m]))
+const byId = new Map(catalog.map((m) => [m.id, displayPricing(m, models)]))
 const featured = ['claude-sonnet-5-5', 'claude-opus-5-5', 'gpt-6.3-astra', 'deepseek-v4.1-flash'].map(
   (id) => byId.get(id)!,
 )
 const [sonnet, opus] = featured
 const gptSol = byId.get('gpt-6.2-sol')!
-const labelOf = (m: (typeof catalog)[number]) => {
-  if (m.billing === 'per_call' || !m.discountLabel) return billingLabels[m.billing]
-  return m.billing === 'fixed' ? '固定' + m.discountLabel : m.discountLabel
-}
 const claudeOffer =
-  labelOf(sonnet) === labelOf(opus)
-    ? `Claude Sonnet 5.5 与 Opus 5.5 ${labelOf(sonnet)}`
-    : `Claude Sonnet 5.5 ${labelOf(sonnet)}，Claude Opus 5.5 ${labelOf(opus)}`
+  sonnet.label === opus.label
+    ? `Claude Sonnet 5.5 与 Opus 5.5 ${sonnet.offer}`
+    : `Claude Sonnet 5.5 ${sonnet.offer}，Opus 5.5 ${opus.offer}`
 const vendors = ['Anthropic', 'OpenAI', 'Google', 'DeepSeek'].filter((v) =>
   catalog.some((m) => m.vendor === v),
 )
@@ -39,7 +34,7 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
     perCreditLow === perCreditHigh
       ? `每 Ⓥ1 约 ${perCreditLow} 张`
       : `每 Ⓥ1 约 ${perCreditLow}–${perCreditHigh} 张`
-  return { format, count: entries.length, example: entries[0].id, range: price(min, max), perCredit }
+  return { format, range: price(min, max), perCredit }
 })
 ---
 
@@ -49,32 +44,23 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
 >
   <section class="token-hero backdrop">
     <div class="hero-copy">
-      <h1>一条网关，<br /><span>调度 <em>{catalog.length} 款</em>模型。</span></h1>
+      <h1>一个 API Key，<br />用遍 <em>{catalog.length} 款</em>主流大模型。</h1>
       <p>
-        兼容 OpenAI Chat / Responses 与 Anthropic Messages，覆盖 {chatCount} 款对话与 {images.length} 款按次生图。{
+        兼容 OpenAI 与 Anthropic 协议，支持 Claude Code、Cursor、Codex 和 Cline。<br />{
           claudeOffer
-        }，GPT-6.2 Sol {labelOf(gptSol)}。
+        }，GPT-6.2 Sol {gptSol.offer}。
       </p>
       <div class="hero-actions">
         <a
           class="button"
           href="https://api.capy.top/register?utm_source=capy_token&utm_medium=hero"
-          rel="noreferrer">获取 API Key <span class="arrow" aria-hidden="true">→</span></a
+          rel="noreferrer">免费获取 API Key <span class="arrow" aria-hidden="true">→</span></a
         >
         <a class="hero-link" href={withBase('/pricing/')}
-          >查看 {catalog.length} 款价目表 <span class="arrow" aria-hidden="true">→</span></a
+          >查看全部 {catalog.length} 款价格 <span class="arrow" aria-hidden="true">→</span></a
         >
       </div>
     </div>
-    <figure class="visual-bleed prism">
-      <img
-        src={withBase('/brand/hero-prism.webp')}
-        width="1080"
-        height="810"
-        fetchpriority="high"
-        alt="琥珀色箭头穿过磨砂玻璃棱镜"
-      />
-    </figure>
   </section>
   <div class="ecosystem">
     <div class="vendor-wall">
@@ -92,11 +78,11 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
     </nav>
   </div>
 
-  <section class="section-block" id="setup">
+  <section id="setup">
     <div class="sectionhead">
-      <h2>生成客户端配置</h2>
+      <h2>30 秒生成你的接入配置</h2>
       <a class="accent" href={withBase('/setup/')}
-        >全部 {pairs.length} 组配置 <span class="arrow" aria-hidden="true">→</span></a
+        >全部 {pairs.length} 组客户端指南 <span class="arrow" aria-hidden="true">→</span></a
       >
     </div>
     <QuickstartBuilder />
@@ -104,50 +90,59 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
 
   <section class="section-block" id="models">
     <div class="sectionhead">
-      <h2>主力模型公开价</h2>
+      <div>
+        <h2>热门模型透明价目</h2>
+        <p>卡皮公开价按用量计费。对话按百万词元计价，1 Ⓥ = $1.00 为参考换算。</p>
+      </div>
       <a class="accent" href={withBase('/pricing/')}
-        >全部 {catalog.length} 款价目与月费估算 <span class="arrow" aria-hidden="true">→</span></a
+        >浏览全部 {catalog.length} 款与月费估算 <span class="arrow" aria-hidden="true">→</span></a
       >
     </div>
     <div class="flagships">
       {
-        featured.map((m) => (
-          <article data-model-id={m.id}>
-            <div>
-              <>
-                <VendorMark vendor={m.vendor} />
-                <span class={m.billing === 'offpeak' ? 'tag-ok' : 'tag-accent'}>{labelOf(m)}</span>
-              </>
+        featured.map((m, i) => (
+          <article class:list={{ spotlight: i < 2 }} data-model-id={m.id}>
+            <div class="price-title">
+              <VendorMark vendor={m.vendor} />
+              <h3>{models.find((model) => model.id === m.id)?.displayName ?? m.id}</h3>
+              <span class={m.comparison?.discounted ? 'tag-accent' : 'tag-muted'}>{m.label}</span>
             </div>
-            <h3>
+            <div class="price-basis">
               <code>{m.id}</code>
-            </h3>
+              {m.comparison && (
+                <span>
+                  官方标准档 ${m.comparison.officialInput} / ${m.comparison.officialOutput}（输入 /
+                  输出）
+                </span>
+              )}
+            </div>
             <dl>
               <div>
                 <>
-                  <dt>输入 / 1M</dt>
+                  <dt>输入</dt>
                   <dd>{price(m.inputMin, m.inputMax)}</dd>
                 </>
               </div>
               <div>
                 <>
-                  <dt>输出 / 1M</dt>
+                  <dt>输出</dt>
                   <dd>{price(m.outputMin, m.outputMax)}</dd>
                 </>
               </div>
               {m.cachePrice != null && (
                 <div>
-                  <>
-                    <dt>缓存 / 1M</dt>
-                    <dd>{price(m.cachePrice)}</dd>
-                  </>
+                  <dt>缓存</dt>
+                  <dd>{price(m.cachePrice)}</dd>
                 </div>
               )}
             </dl>
             <div class="flagship-foot">
-              <small>控制台参考 {m.throughputTps == null ? '—' : m.throughputTps + ' t/s'}</small>
-              <a class="accent" href={withBase(setupPath(m, pairs)!)} aria-label={m.id + ' 接入'}>
-                接入{' '}
+              <small>
+                {m.comparison && `卡皮${m.comparison.source} · `}
+                {m.throughputTps == null ? '暂无吞吐参考' : `控制台参考吞吐 ${m.throughputTps} t/s`}
+              </small>
+              <a class="accent" href={withBase(setupPath(m, pairs)!)} aria-label={m.id + ' 30 秒接入'}>
+                30 秒接入{' '}
                 <span class="arrow" aria-hidden="true">
                   →
                 </span>
@@ -156,38 +151,56 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
           </article>
         ))
       }
-    </div>
-    <div class="image-rates">
-      <div>
-        <h3>{images.length} 款按次生图模型</h3>
-        <p>单次明码计费，不折算词元</p>
-      </div>
-      {
-        formats.map(({ format, count, example, range, perCredit }) => (
-          <div class="format">
-            <>
-              <div class="format-head">
+      <article class="image-rates">
+        <div class="price-title">
+          {images.length > 0 && <VendorMark vendor={images[0].vendor} />}
+          <h3>{images.length} 款按次生图模型</h3>
+        </div>
+        <p class="price-basis">按生成次数计费</p>
+        <dl>
+          {
+            formats.map(({ format, range, perCredit }) => (
+              <div>
                 <>
-                  <strong>{format}</strong>
-                  <span class="format-price">{range} / 次</span>
+                  <dt>{format}</dt>
+                  <dd>
+                    {range} / 次<small>{perCredit}</small>
+                  </dd>
                 </>
               </div>
-              <span class="format-power">{perCredit}</span>
-              <code>
-                {example} 等 {count} 款
-              </code>
-            </>
-          </div>
-        ))
-      }
+            ))
+          }
+        </dl>
+        <div class="flagship-foot">
+          <a class="accent" href={withBase('/pricing/')}
+            >查看生图价目 <span class="arrow" aria-hidden="true">→</span></a
+          >
+        </div>
+      </article>
     </div>
   </section>
 
-  <p class="manifesto backdrop">
-    把 {protocols.length} 条协议适配、{catalog.length} 款模型公开计价与客户端排错留在网关层。<strong
-      >代码只对接一次，模型按需切换。</strong
-    >
-  </p>
+  <section class="section-block">
+    <h2 class="sr-only">为什么开发者选择卡皮词元</h2>
+    <div class="pillars">
+      <div>
+        <h3>成本直观透明</h3><p>
+          用每月输入和输出量估算账单。支持对照的固定价模型，还能看到与官方标准档的差额。
+        </p>
+      </div>
+      <div>
+        <h3>常用工具零改造</h3><p>
+          支持 OpenAI Chat、Responses 和 Anthropic
+          Messages。选好工具和模型，复制配置，再用示例命令验证连接。
+        </p>
+      </div>
+      <div>
+        <h3>按量起步，随时扩容</h3><p>
+          个人可自助注册、按量使用。团队每月用量达到 $500，可申请专属费率，评估更高并发和私有化部署。
+        </p>
+      </div>
+    </div>
+  </section>
   <section class="section-block closing-stage" id="inquiry" aria-labelledby="closing-heading">
     <div class="closing-copy">
       <figure class="visual-bleed node">
@@ -198,15 +211,14 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
           alt="金属机架与琥珀色算力节点"
         />
       </figure>
-      <h2 id="closing-heading">团队配额与私有化网关</h2>
-      <ul class="capabilities">
-        <li>按模型组合与月耗核算分组费率</li>
-        <li>OpenAI Chat / Responses 与 Anthropic Messages 协议透传</li>
-        <li>工程师 1 对 1 联调并发边界与灰度上线</li>
-      </ul>
+      <h2 id="closing-heading">团队高并发与私有化部署</h2>
+      <p>
+        每月用量达到 $500
+        的团队，可以按常用模型和实际用量申请专属报价。工程师会一对一协助压测，确认并发上限和分批上线计划。
+      </p>
       <div class="closing-links">
         <a class="accent" href={withBase('/enterprise/')}
-          >了解企业与私有部署方案 <span class="arrow" aria-hidden="true">→</span></a
+          >了解企业方案 <span class="arrow" aria-hidden="true">→</span></a
         >
         <a class="accent" href={withBase('/aff/')}
           >开发者返佣合作 <span class="arrow" aria-hidden="true">→</span></a
@@ -216,11 +228,8 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
     <InquiryForm
       hideHeading={true}
       labelledBy="closing-heading"
-      showVisual={false}
       defaultIntent="enterprise"
       defaultBudget="500_2000"
-      title="获取团队费率与测试额度"
-      subtitle="月耗 $500+ 团队，留下常用模型与预期并发，按实际组合核算分组单价。"
     />
   </section>
 </BaseLayout>

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css'
+import Wordmark from '../components/Wordmark.astro'
 import { catalog } from '../lib/data'
 import { pageSeo } from '../lib/seo'
 import { safeJsonLd, siteOrigin, withBase } from '../lib/url-safety'
@@ -7,9 +8,8 @@ interface Props {
   title: string
   description: string
   noindex?: boolean
-  footerUseMark?: boolean
 }
-const { title, description, noindex, footerUseMark = false } = Astro.props
+const { title, description, noindex } = Astro.props
 const origin = Astro.site?.origin ?? siteOrigin()
 const rawPath = noindex ? withBase('/404.html') : Astro.url.pathname
 const path = rawPath.startsWith('/token') ? rawPath : withBase(rawPath)
@@ -69,23 +69,7 @@ const nav = [
     <a class="skip" href="#main">跳到正文</a>
     <header class="site-nav">
       <div class="nav-inner">
-        <a class="nav-logo" href={withBase('/')} aria-label="Capy Token 卡皮词元首页">
-          <img
-            class="wordmark wordmark-dark"
-            src={withBase('/brand/capy-wordmark-dark.png')}
-            alt="capy."
-            width="86"
-            height="24"
-          />
-          <img
-            class="wordmark wordmark-light"
-            src={withBase('/brand/capy-wordmark-light.png')}
-            alt="capy."
-            width="86"
-            height="24"
-          />
-          <span class="brand-sub">TOKEN</span>
-        </a>
+        <Wordmark />
         <nav class="nav-pages" id="navigation" aria-label="主导航">
           {
             nav.map(([href, label]) => (
@@ -132,53 +116,27 @@ const nav = [
     <footer class="pfoot">
       <div class="pfoot-grid">
         <div class="pfoot-left">
-          <div class="pfoot-brand">
-            <div class="pfoot-emblem" aria-hidden="true">
-              <img
-                src={withBase(footerUseMark ? '/brand/capy-mark.svg' : '/brand/capy-editorial.webp')}
-                alt=""
-                width="800"
-                height="600"
-              />
-            </div>
-            <div>
-              <a class="nav-logo" href={withBase('/')} aria-label="Capy Token">
-                <img
-                  class="wordmark wordmark-dark"
-                  src={withBase('/brand/capy-wordmark-dark.png')}
-                  alt="capy."
-                  width="86"
-                  height="24"
-                />
-                <img
-                  class="wordmark wordmark-light"
-                  src={withBase('/brand/capy-wordmark-light.png')}
-                  alt="capy."
-                  width="86"
-                  height="24"
-                />
-                <span class="brand-sub">TOKEN</span>
-              </a>
-              <p>
-                统一接入 {catalog.length} 款对话与生图模型，兼容 OpenAI Chat / Responses 与 Anthropic Messages。
-              </p>
-            </div>
-          </div>
-          <div class="endpoint-pill">
-            <code>https://api.capy.top/v1</code>
-            <button type="button" data-copy-text="https://api.capy.top/v1">复制</button>
+          <Wordmark />
+          <p>一个 API Key 接入 {catalog.length} 款对话与生图模型，兼容 OpenAI 与 Anthropic 协议。</p>
+          <div class="endpoint">
+            <code>api.capy.top/v1</code>
+            <button
+              type="button"
+              data-copy-text="https://api.capy.top/v1"
+              aria-label="复制 OpenAI 兼容入口">复制</button
+            >
           </div>
         </div>
         <div class="pfoot-cols">
           <div class="pfoot-col">
-            <p class="pfoot-title">模型与开发</p>
+            <p class="pfoot-title">产品与文档</p>
             <a href={withBase('/pricing/')}>模型与价格</a>
             <a href={withBase('/setup/')}>客户端接入</a>
             <a href={withBase('/fix/')}>故障排查</a>
             <a href={withBase('/status/')}>吞吐与探针</a>
           </div>
           <div class="pfoot-col">
-            <p class="pfoot-title">商业与合作</p>
+            <p class="pfoot-title">方案与合作</p>
             <a href={withBase('/enterprise/')}>企业与私有部署</a>
             <a href={withBase('/aff/')}>开发者返佣</a>
             <a href="https://api.capy.top/" rel="noreferrer">控制台登录 ↗</a>
@@ -194,8 +152,8 @@ const nav = [
         </div>
       </div>
       <div class="pfoot-base">
-        <span>© 2026 卡皮词元 · Capy Token</span>
-        <span>OpenAI Chat / Responses · Anthropic Messages · 1 Ⓥ = $1.00 公开参考换算</span>
+        <span>© 2026 Capy Token</span>
+        <span>OpenAI Chat · Responses · Anthropic Messages · 1 Ⓥ = $1.00</span>
       </div>
     </footer>
     <script

@@ -23,8 +23,15 @@ const successes = b.results.reduce((total, row) => total + row.succeeded, 0)
   title="参考吞吐与流式探针快照"
   description={`展示 ${monitored.length} 款监测模型的控制台参考吞吐（最高 ${maxTps} t/s）与定时流式探针快照，严格区分参考值与实测延迟。`}
 >
-  <div class="intro">
-    <h1>参考吞吐与探针快照</h1>
+  <div class="compact-head status-head">
+    <div>
+      <h1>参考吞吐与探针快照</h1>
+      <p>
+        {
+          state === 'unmeasured' ? '还没有实测数据。' : ''
+        }控制台提供的速度仅供参考，无法反映当前可用性。横线表示暂无数据。
+      </p>
+    </div>
     <div class="metadata" data-state={state}>
       <StatusBadge state={state}>{labels[state]}</StatusBadge>
       {
@@ -42,13 +49,6 @@ const successes = b.results.reduce((total, row) => total + row.succeeded, 0)
         )
       }
     </div>
-    <p>
-      {
-        state === 'unmeasured'
-          ? `当前站点快照尚未接入实测探针（${successes} / ${attempts}），下表仅展示 ${published.length} 款已公布的控制台参考吞吐（最高 ${maxTps} t/s）。参考值不代表实时可用性，横线表示暂无数据。`
-          : '吞吐进度条按表内最高参考值归一化缩放；控制台参考值不代表实时可用性，横线表示暂无对应数据。'
-      }
-    </p>
   </div>
   <Metrics
     items={[
@@ -107,22 +107,22 @@ const successes = b.results.reduce((total, row) => total + row.succeeded, 0)
     </table>
   </div>
   <section class="methodology">
-    <h2>采集口径与指标定义</h2>
+    <h2>如何读懂这些数据</h2>
     <div>
-      <h3>参考吞吐与探针判定</h3>
+      <h3>速度从哪里来？</h3>
       <p>
-        参考吞吐来自控制台目录，单位为词元 / 秒。探针每轮按模型首选协议发送一次短文本请求，最长等待 45
-        秒；仅当收到正文并正常返回协议终止事件才记为成功。
+        参考吞吐来自控制台，单位是每秒生成的词元数。每轮探针用模型的首选协议发送一次短请求，最多等 45
+        秒。收到正文和正常结束事件才算成功。
       </p>
-      <h3>延迟与吞吐计算公式</h3>
+      <h3>首字延迟和生成速度怎么计算？</h3>
       <p>
-        TTFT 从发起请求计至首段正文；端到端 TPS 为输出词元数除以请求至终止事件秒数；生成 TPS 为
-        (输出词元数 - 1) 除以首末文本间隔。缺少用量或间隔不足时留空。
+        TTFT 是从发出请求到收到首段正文的时间。端到端 TPS 用输出词元数除以请求总秒数。生成 TPS
+        用输出词元数减一，再除以首末段正文的时间间隔。缺少用量或有效间隔时留空。
       </p>
-      <h3>调度周期与降级策略</h3>
+      <h3>多久更新一次？</h3>
       <p>
-        工作流计划每小时第 23
-        分钟执行，配置探针凭证后才启动采样并随构建发布。若整轮失败则保留上次成功快照并标记过期；尚无采样记录时显示未采样状态。
+        配置凭证后，探针计划在每小时第 23
+        分钟运行，结果随网站构建发布。若整轮失败，会保留上次的成功快照并标记过期。
       </p>
     </div>
   </section>

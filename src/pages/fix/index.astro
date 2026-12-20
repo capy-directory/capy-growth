@@ -20,10 +20,10 @@ if (errors.some((e) => groups.filter((g) => g.entries.includes(e)).length !== 1)
   title="API 报错排查与客户端迁移手册"
   description={`收录 ${errors.length} 篇故障排错手册，覆盖 429 限流、403 区域限制、529 上游过载、账单核验及 Cursor (Grok Build) / Roo Code 客户端迁移。`}
 >
-  <div class="intro split-intro">
+  <div class="compact-head">
     <div>
       <h1>API 故障排查手册</h1>
-      <p>先记录请求时间、状态码和脱敏请求 ID。按症状查找处理步骤，恢复后用小流量验证。</p>
+      <p>按报错或使用场景选择手册。排查前请记下请求时间、状态码和脱敏后的请求 ID。</p>
     </div>
     <span class="manual-count">{errors.length} 篇手册 · {groups.length} 类故障</span>
   </div>
@@ -57,12 +57,12 @@ if (errors.some((e) => groups.filter((g) => g.entries.includes(e)).length !== 1)
   <div class="ops-links">
     <a href={withBase('/setup/')}
       ><strong>核对 {pairs.length} 组客户端配置 →</strong><p>
-        逐项检查 Base URL（含 /v1 规则）、认证请求头与精确 Model ID。
+        检查地址是否需要 /v1，再核对认证方式和模型 ID。
       </p></a
     >
     <a href={withBase('/status/')}
       ><strong>查看参考吞吐与探针快照 →</strong><p>
-        查看 {monitoredCount} 款监测模型的控制台参考吞吐与流式探针最新采样状态。
+        查看 {monitoredCount} 款模型的参考速度和最近一次采样结果。
       </p></a
     >
   </div>

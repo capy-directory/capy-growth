@@ -5,19 +5,19 @@ import InquiryForm from '../components/InquiryForm.astro'
 ---
 
 <BaseLayout
-  title="团队配额与私有化网关方案"
+  title="团队高并发与私有化网关"
   description="面向 AI 研发团队与高频 Agent 工作流，按模型组合核算专属分组费率，提供 3 条协议透传、独立配额压测评估与 1 对 1 工程联调。"
 >
   <section class="commercial backdrop">
     <div class="hero-copy">
-      <h1>团队配额与<br />私有化网关</h1>
+      <h1>团队高并发与<br />私有化网关</h1>
       <p>
-        面向高频 Agent
-        与多人研发团队：按模型组合核算分组费率，压测确认并发边界，提供逐笔可核对的调用明细。
+        每月用量达到
+        $500？告诉我们常用模型和高峰时的请求量，我们会为团队报价，协助测试并发上限。每笔调用都能核对用量和费用。
       </p>
       <div class="hero-actions">
-        <a class="button" href="#inquiry">提交需求评估 ↓</a>
-        <a class="hero-link" href={withBase('/pricing/')}>先算月度成本 →</a>
+        <a class="button" href="#inquiry">提交团队需求 ↓</a>
+        <a class="hero-link" href={withBase('/pricing/')}>先估算月度成本 →</a>
       </div>
     </div>
     <figure class="visual-bleed node">
@@ -30,49 +30,41 @@ import InquiryForm from '../components/InquiryForm.astro'
       />
     </figure>
   </section>
-  <div class="offerings">
-    <section>
-      <h2>专属分组费率</h2><p>按模型组合、输入输出比例和月度消耗评估分组价格，保留逐笔用量明细。</p>
-    </section>
-    <section>
-      <h2>三协议透传与校验</h2><p>
-        支持 OpenAI Chat、Responses 和 Anthropic Messages，分别验证流式事件与工具调用。
-      </p>
-    </section>
-    <section>
-      <h2>并发配额与压测定界</h2><p>按峰值请求量和任务时长评估独立配额，压测后确认各通道的并发边界。</p>
-    </section>
-    <section>
-      <h2>私有网关与工程联调</h2><p>工程师协助核对网络边界、联调内部网关，并制定灰度上线与回退步骤。</p>
-    </section>
-  </div>
-  <section class="section-block">
-    <h2>按月度消耗分档接入</h2>
-    <div class="scale-matrix">
+  <section class="plans">
+    <h2>哪种方案适合你的团队？</h2>
+    <div class="pillars">
       <div>
-        <h3>研发团队</h3><strong>$500–$2,000 / 月</strong><p>
-          以共享通道为起点，核算分组费率并验证常用客户端。独立容量另行评估。
-        </p>
+        <h3>研发团队</h3><strong>$500–$2,000/月</strong>
+        <ul>
+          <li>按常用模型和输入输出比例核算报价</li>
+          <li>在共享通道上验证客户端和流式响应</li>
+          <li>需要独立配额时，再单独评估容量</li>
+        </ul>
       </div>
       <div>
-        <h3>生产级 AI 产品</h3><strong>$2,000+ / 月</strong><p>
-          按峰值流量规划配额与压测。并发上限和扩容时间以测试结果及双方确认为准。
-        </p>
+        <h3>生产级 AI 产品</h3><strong>$2,000+/月</strong>
+        <ul>
+          <li>按峰值请求量和任务时长规划配额</li>
+          <li>压测后确认并发上限和扩容时间</li>
+          <li>工程师协助分批上线并验证回退步骤</li>
+        </ul>
       </div>
       <div>
-        <h3>私有化部署</h3><strong>按项目评估</strong><p>
-          先确认网络拓扑、部署环境与运维分工，再约定交付范围、周期和验收标准。
-        </p>
+        <h3>私有化网关</h3><strong>按项目评估</strong>
+        <ul>
+          <li>先确认部署环境、网络权限与运维分工</li>
+          <li>按需联调 OpenAI 与 Anthropic 协议</li>
+          <li>双方约定交付范围、周期和验收标准</li>
+        </ul>
       </div>
     </div>
   </section>
   <div id="inquiry">
     <InquiryForm
-      showVisual={false}
       defaultIntent="enterprise"
       defaultBudget="500_2000"
       title="咨询团队报价与测试额度"
-      subtitle="填写联系方式与预计月耗，并在备注中写明常用模型及峰值并发；提交后即生成咨询单号。"
+      subtitle="留下联系方式和预计月用量。如果已知常用模型和峰值并发，也请一并填写。提交成功后会显示咨询单号。"
     />
   </div>
 </BaseLayout>

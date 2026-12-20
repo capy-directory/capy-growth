@@ -1,8 +1,9 @@
 ---
-import { catalog, getCompatibleSetupPairs } from '../lib/data'
-import { billingLabels, price, setupPath, tier } from '../lib/catalog-display'
+import { catalog, models, getCompatibleSetupPairs } from '../lib/data'
+import { billingLabels, displayPricing, price, setupPath, tier } from '../lib/catalog-display'
 import { withBase } from '../lib/url-safety'
 import VendorMark from './VendorMark.astro'
+const rows = catalog.map((item) => displayPricing(item, models))
 const vendors = [...new Set(catalog.map((m) => m.vendor))]
 const pairs = getCompatibleSetupPairs()
 const count = (field: 'category' | 'vendor', value: string) =>
@@ -107,7 +108,7 @@ const tiers = {
     </div>
     <div class="catalog-note">
       <span data-catalog-count role="status">共 {catalog.length} 款</span><span
-        >对话按百万词元，生图按次。价格按区间下限分组排序，吞吐为控制台参考值。</span
+        >对话按百万词元，生图按次。吞吐为控制台参考值。</span
       >
     </div>
     <div class="scroll">
@@ -121,9 +122,9 @@ const tiers = {
         >
         <tbody>
           {
-            catalog.map((m, idx) => {
+            rows.map((m, idx) => {
               const perCall = m.billing === 'per_call'
-              const discount = m.discountLabel?.includes('折') ? m.discountLabel : null
+              const discount = m.discountLabel
               const setup = setupPath(m, pairs)
               return (
                 <tr
@@ -132,7 +133,7 @@ const tiers = {
                   data-category={m.category}
                   data-tier={tier(m)}
                   data-billing={m.billing}
-                  data-discount={discount ? 'yes' : 'no'}
+                  data-discount={m.comparison?.discounted ? 'yes' : 'no'}
                   data-input={perCall ? m.callMin : m.inputMin}
                   data-output={perCall ? m.callMin : m.outputMin}
                   data-tps={m.throughputTps ?? 0}
@@ -144,9 +145,9 @@ const tiers = {
                       <>
                         <VendorMark vendor={m.vendor} />
                         <code>{m.id}</code>
-                        <span class:list={['modality', perCall ? 'mod-img' : 'mod-txt']}
-                          >{perCall ? 'TEXT → IMG' : 'TEXT → TEXT'}</span
-                        >
+                        <span class:list={['modality', { 'mod-img': perCall }]}>
+                          {perCall ? '生图' : '对话'}
+                        </span>
                         <button type="button" data-copy-text={m.id} aria-label={`复制 ${m.id}`}>
                           复制
                         </button>
@@ -155,15 +156,11 @@ const tiers = {
                   </th>
                   <td class="summary">
                     {m.group}
-                    <span class="list-only">
-                      {' '}
-                      · {perCall ? '文本生成图像' : '文本对话'}
-                      {m.score != null ? ` · 能力指数 ${m.score}` : ''}
-                    </span>
+                    {m.score != null && <span class="list-only"> · 能力指数 {m.score}</span>}
                   </td>
                   <td class="by">
-                    <span class="list-only">by </span>
                     {m.vendor} · {billingLabels[m.billing]}
+                    {m.comparison && ' · ' + m.comparison.source}
                   </td>
                   <td class="rate">
                     <span class="list-only">{perCall ? '单次' : '输入'} </span>

@@ -1,24 +1,14 @@
 ---
 import { withBase } from '../lib/url-safety'
 import { budgetLabels, channelLabels, type BudgetTier, type InquiryIntent } from '../lib/inquiry-core'
-interface Props {
+type Props = {
   defaultIntent: InquiryIntent
   defaultBudget: BudgetTier
-  title: string
-  subtitle: string
-  showVisual?: boolean
-  hideHeading?: boolean
-  labelledBy?: string
-}
-const {
-  defaultIntent,
-  defaultBudget,
-  title,
-  subtitle,
-  showVisual = false,
-  hideHeading = false,
-  labelledBy,
-} = Astro.props
+} & (
+  | { hideHeading: true; labelledBy: string; title?: never; subtitle?: never }
+  | { hideHeading?: false; labelledBy?: never; title: string; subtitle: string }
+)
+const { defaultIntent, defaultBudget, title, subtitle, hideHeading = false, labelledBy } = Astro.props
 const partner = defaultIntent === 'aff'
 ---
 
@@ -37,17 +27,6 @@ const partner = defaultIntent === 'aff'
         <a class="accent" href={withBase(partner ? '/setup/' : '/aff/')}>
           {partner ? '浏览接入教程 →' : '开发者返佣合作 →'}
         </a>
-        {showVisual && (
-          <div class="inquiry-visual visual-bleed" aria-hidden="true">
-            <img
-              src={withBase(partner ? '/brand/capy-editorial.webp' : '/brand/hardware-node.webp')}
-              alt=""
-              width={partner ? '800' : '960'}
-              height={partner ? '600' : '720'}
-              decoding="async"
-            />
-          </div>
-        )}
       </div>
     )
   }
