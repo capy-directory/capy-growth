@@ -39,8 +39,8 @@
     },
     {
       "id": "open-source-capy-bench",
-      "name": "开源测速工具 capy-bench（GitHub + npm）",
-      "status": "ready",
+      "name": "开源测速工具 capy-bench（GitHub: capy-directory/capy-growth）",
+      "status": "active",
       "inquiries": 0,
       "activations": 0,
       "paidOrders": 0,
@@ -59,7 +59,13 @@
     }
   ],
   "rules": {
-    "positive": [],
+    "positive": [
+      {
+        "date": "2026-12-20",
+        "finding": "已完成 2026-12-20 api.capy.top/pricing 真实公开价核验并上线 docs.capy.top（Claude 5.5 约 4.2 折、GPT-6.2/6.3 阶梯约 1.5-3 折、Gemini 4 Carbon Ⓥ1.30/6.50），IndexNow 49 URL 返回 HTTP 200，开源仓库 capy-directory/capy-growth 已公开且 CI 全绿。",
+        "action": "后续以社区首轮发帖、主站 Muse 导流与企微/飞书 Webhook 实时提醒承接首批真实咨询与充值进账。"
+      }
+    ],
     "negative": [
       {
         "date": "2026-12-20",
