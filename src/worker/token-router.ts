@@ -8,12 +8,7 @@ export default {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url)
 
-    // Eliminate legacy ?card=1 query parameter cleanly
-    if ((url.pathname === '/token' || url.pathname === '/token/') && url.searchParams.has('card')) {
-      return Response.redirect('https://capy.top/token/', 301)
-    }
-
-    // Map /token or /token/* -> upstream /*
+    // Serve /token, /token/, and legacy /token/?card=1 directly with HTTP 200 (zero redirect hops).
     const stripped =
       url.pathname === '/token'
         ? '/'
@@ -21,7 +16,7 @@ export default {
           ? url.pathname.slice('/token'.length) || '/'
           : url.pathname
 
-    const target = new URL(stripped + url.search, UPSTREAM)
+    const target = new URL(stripped + (url.searchParams.has('card') ? '' : url.search), UPSTREAM)
     const headers = new Headers(request.headers)
     const clientIp = request.headers.get('cf-connecting-ip')
     if (clientIp) headers.set('x-real-client-ip', clientIp)
@@ -54,7 +49,7 @@ export default {
     } else if (stripped.startsWith('/_astro/')) {
       respHeaders.set('cache-control', 'public, max-age=86400, immutable')
     } else if (upstream.ok && (respHeaders.get('content-type') || '').includes('text/html')) {
-      respHeaders.set('cache-control', 'public, max-age=300, stale-while-revalidate=3600')
+      respHeaders.set('cache-control', 'no-cache, must-revalidate')
     }
 
     return new Response(upstream.body, {

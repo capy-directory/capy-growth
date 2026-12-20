@@ -1,5 +1,10 @@
-// Shared lightweight interactions: frosted navbar scroll state, dark/light toggle,
-// copy buttons, and live 45-model catalog search/vendor filtering.
+// Shared lightweight interactions: clean legacy ?card=1 URL in-place without redirect,
+// frosted navbar scroll state, dark/light toggle, copy buttons, and live 45-model catalog.
+if (location.pathname.startsWith('/token') && new URLSearchParams(location.search).has('card')) {
+  const clean = location.pathname.endsWith('/') ? location.pathname : location.pathname + '/'
+  history.replaceState(null, '', clean + location.hash)
+}
+
 const nav = document.querySelector<HTMLElement>('.site-nav')
 if (nav) {
   const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 8)
