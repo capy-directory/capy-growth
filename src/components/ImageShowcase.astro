@@ -3,35 +3,50 @@ import { catalog } from '../lib/data'
 import { withBase } from '../lib/url-safety'
 
 const imageModels = catalog.filter((m) => m.category === 'image')
+const byId = new Map(imageModels.map((m) => [m.id, m]))
+const fmtRange = (min?: number, max?: number) =>
+  typeof min === 'number' && typeof max === 'number'
+    ? min === max
+      ? `Ⓥ ${String(min)} / 次`
+      : `Ⓥ ${String(min)}–${String(max)} / 次`
+    : '按次计费'
+
+const mPro = byId.get('gemini-3-pro-image')!
+const mNanoJpg = byId.get('gemini-nano-banana-2.1-jpg')!
+const mFlashJpg = byId.get('gemini-3.1-flash-image-jpg')!
+
 const showcase = [
   {
     src: withBase('/gallery/arch-light.webp'),
-    alt: '极简清水混凝土建筑光影与水面反射示例图',
-    modelId: 'gemini-3-pro-image',
-    price: 'Ⓥ 0.10–0.12 / 次',
-    format: 'PNG · 高清材质',
-    prompt: 'Minimalist architectural concrete gallery, warm golden morning beam across steps, dark water reflection, editorial photography',
+    alt: '建筑空间光影风格展示素材',
+    scene: '建筑与空间摄影风格 · 展示素材',
+    modelId: mPro.id,
+    price: fmtRange(mPro.callMin, mPro.callMax),
+    format: mPro.group,
+    note: 'PNG 高保真材质与光影表现，适合品牌视觉与建筑渲染场景。',
   },
   {
     src: withBase('/gallery/hardware-node.webp'),
-    alt: '磨砂黑阳极氧化铝 AI 算力硬件工业设计示例图',
-    modelId: 'gemini-nano-banana-2.1-jpg',
-    price: 'Ⓥ 0.06–0.08 / 次',
-    format: 'JPG · 38.1 t/s',
-    prompt: 'CNC anodized matte-black AI compute node with warm tangerine indicator slit on dark volcanic slate, studio rim light',
+    alt: '工业硬件棚拍风格展示素材',
+    scene: '工业硬件棚拍风格 · 展示素材',
+    modelId: mNanoJpg.id,
+    price: fmtRange(mNanoJpg.callMin, mNanoJpg.callMax),
+    format: mNanoJpg.throughputTps ? `${mNanoJpg.group} · ${mNanoJpg.throughputTps} t/s` : mNanoJpg.group,
+    note: 'JPG 轻量按次出图，适合商品棚拍、硬件概念图与快速迭代。',
   },
   {
     src: withBase('/gallery/capy-editorial.webp'),
-    alt: '深色等高线背景与极简几何风西装水豚插画示例图',
-    modelId: 'gemini-3.1-flash-image-jpg',
-    price: 'Ⓥ 0.06–0.08 / 次',
-    format: 'JPG · 极速出图',
-    prompt: 'Swiss-editorial geometric illustration of a composed capybara in a dark tailored blazer with a tangerine on dark topographic contour lines',
+    alt: '极简平面插画风格展示素材',
+    scene: '极简平面插画风格 · 展示素材',
+    modelId: mFlashJpg.id,
+    price: fmtRange(mFlashJpg.callMin, mFlashJpg.callMax),
+    format: mFlashJpg.group,
+    note: '适合海报配图、文章题图与品牌 IP 延展的批量低成本生成。',
   },
 ]
 ---
 
-<section class="media-section" aria-label="多模态按次生图模型陈列">
+<section class="media-section" aria-label="多模态按次生图模型与风格展示">
   <div class="media-grid">
     {
       showcase.map((item) => (
@@ -44,13 +59,14 @@ const showcase = [
             </div>
           </div>
           <div class="media-body">
+            <div class="media-scene">{item.scene}</div>
             <div class="media-head">
               <code>{item.modelId}</code>
               <button type="button" class="copy-mini" data-copy-text={item.modelId}>
                 复制 ID
               </button>
             </div>
-            <p class="media-prompt">{item.prompt}</p>
+            <p class="media-prompt">{item.note}</p>
           </div>
         </article>
       ))
@@ -59,15 +75,15 @@ const showcase = [
 
   <div class="media-strip card">
     <div class="media-strip-head">
-      <span class="media-strip-title">全部 {imageModels.length} 款在售按次生图模型</span>
-      <span class="fine">JPG Ⓥ 0.06–0.08 / 次 · PNG Ⓥ 0.10–0.12 / 次 · 点击直接复制 Model ID</span>
+      <span class="media-strip-title">全部 {imageModels.length} 款控制台在售按次生图模型</span>
+      <span class="fine">上方 3 张为典型生图风格展示素材（非在线实时生成）；下方均为目录实查价目，点击复制 Model ID</span>
     </div>
     <div class="media-pills">
       {
         imageModels.map((m) => (
           <button type="button" class="media-pill" data-copy-text={m.id}>
             <code>{m.id}</code>
-            <span>Ⓥ {m.callMin}–{m.callMax}</span>
+            <span>Ⓥ {String(m.callMin)}–{String(m.callMax)}</span>
           </button>
         ))
       }

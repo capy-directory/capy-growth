@@ -5,39 +5,80 @@ import ModelCatalog from '../components/ModelCatalog.astro'
 import ImageShowcase from '../components/ImageShowcase.astro'
 import QuickstartBuilder from '../components/QuickstartBuilder.astro'
 import InquiryForm from '../components/InquiryForm.astro'
-import { catalog, clients, errors, getCompatibleSetupPairs } from '../lib/data'
+import { catalog, clients, errors, getCompatibleSetupPairs, models } from '../lib/data'
 import { withBase } from '../lib/url-safety'
 
 const pairsCount = getCompatibleSetupPairs().length
 const chatCount = catalog.filter((m) => m.category === 'chat').length
 const imageCount = catalog.filter((m) => m.category === 'image').length
 
+const byCatId = new Map(catalog.map((m) => [m.id, m]))
+const byModelId = new Map(models.map((m) => [m.id, m]))
+const fmtRange = (min?: number, max?: number) =>
+  typeof min === 'number' && typeof max === 'number'
+    ? min === max
+      ? `Ⓥ ${String(min)}`
+      : `Ⓥ ${String(min)}–${String(max)}`
+    : '—'
+
+const cSonnet = byCatId.get('claude-sonnet-5-5')!
+const cAstra = byCatId.get('gpt-6.3-astra')!
+const cSol = byCatId.get('gpt-6.2-sol')!
+const cDeepseek = byCatId.get('deepseek-v4.1-flash')!
+const cBananaJpg = byCatId.get('gemini-nano-banana-2.1-jpg')!
+const mSonnet = byModelId.get('claude-sonnet-5-5')!
+const mSol = byModelId.get('gpt-6.2-sol')!
+const mDeepseek = byModelId.get('deepseek-v4.1-flash')!
+
+const routerTargets = [
+  {
+    id: cSonnet.id,
+    meta: `Ⓥ ${String(cSonnet.inputMin)} / ${String(cSonnet.outputMin)} · ${cSonnet.throughputTps} t/s`,
+    highlight: true,
+  },
+  {
+    id: cAstra.id,
+    meta: `${cAstra.discountLabel} · ${cAstra.throughputTps} t/s`,
+    highlight: false,
+  },
+  {
+    id: cDeepseek.id,
+    meta: `${cDeepseek.throughputTps} t/s · ${cDeepseek.discountLabel}`,
+    highlight: false,
+  },
+  {
+    id: cBananaJpg.id,
+    meta: `${fmtRange(cBananaJpg.callMin, cBananaJpg.callMax)} / 次 · ${cBananaJpg.throughputTps} t/s`,
+    highlight: false,
+  },
+]
+
 const flagshipCards = [
   {
-    vendor: 'Anthropic · Claude-Kiro',
-    id: 'claude-sonnet-5-5',
-    badge: '约 4.2 折 · 省 58%',
-    official: '$2 / $10',
-    capy: 'Ⓥ 0.84 / 4.20',
-    detail: '149.4 t/s 参考吞吐 · 缓存读取 Ⓥ 0.042/1M',
+    vendor: `${cSonnet.vendor} · ${cSonnet.group}`,
+    id: cSonnet.id,
+    badge: `${cSonnet.discountLabel} · 省 58%`,
+    official: `官方 $${mSonnet.officialPricing.inputPer1MUsd} / $${mSonnet.officialPricing.outputPer1MUsd}`,
+    capy: `Ⓥ ${String(cSonnet.inputMin)} / ${String(cSonnet.outputMin)}`,
+    detail: `控制台参考吞吐 ${cSonnet.throughputTps} t/s · 缓存读取 Ⓥ ${String(cSonnet.cachePrice)} / 1M`,
     href: withBase('/setup/claude-code/claude-sonnet-5-5/'),
   },
   {
-    vendor: 'OpenAI · GPT-Pro 20x',
-    id: 'gpt-6.2-sol',
-    badge: '阶梯 1.5–3 折',
-    official: '$2 / $10',
-    capy: 'Ⓥ 0.30–0.60 起',
-    detail: '原生 Responses 协议 · 缓存读取 Ⓥ 0.015/1M',
+    vendor: `${cSol.vendor} · ${cSol.group}`,
+    id: cSol.id,
+    badge: cSol.discountLabel ?? '阶梯价',
+    official: `官方 $${mSol.officialPricing.inputPer1MUsd} / $${mSol.officialPricing.outputPer1MUsd}`,
+    capy: `${fmtRange(cSol.inputMin, cSol.inputMax)} 起`,
+    detail: `原生 Responses 协议 · 缓存读取 Ⓥ ${String(cSol.cachePrice)} / 1M`,
     href: withBase('/setup/codex-cli/gpt-6-2-sol/'),
   },
   {
-    vendor: 'DeepSeek · 云厂商通道',
-    id: 'deepseek-v4.1-flash',
-    badge: '谷时约 3 折',
-    official: '高峰 Ⓥ 0.6 / 2.4',
-    capy: 'Ⓥ 0.30 / 1.20',
-    detail: '196.9 t/s 高吞吐 · 缓存读取 Ⓥ 0.006/1M',
+    vendor: `${cDeepseek.vendor} · ${cDeepseek.group}`,
+    id: cDeepseek.id,
+    badge: `${cDeepseek.discountLabel}（对官方峰价）`,
+    official: `官方峰价 $${mDeepseek.officialPricing.inputPer1MUsd} / $${mDeepseek.officialPricing.outputPer1MUsd}`,
+    capy: `谷时 Ⓥ ${String(cDeepseek.inputMin)} / ${String(cDeepseek.outputMin)}`,
+    detail: `高峰 Ⓥ ${String(cDeepseek.inputMax)} / ${String(cDeepseek.outputMax)} · ${cDeepseek.throughputTps} t/s · 缓存 Ⓥ ${String(cDeepseek.cachePrice)}`,
     href: withBase('/setup/cline/deepseek-v4-1-flash/'),
   },
 ]
@@ -46,14 +87,14 @@ const archPillars = [
   {
     tag: '01 · MODEL API',
     title: '全量模型与成本估算',
-    desc: `${catalog.length} 款公开价目（${chatCount} 对话 + ${imageCount} 生图），实时输入用量对比官方与卡皮月费。`,
+    desc: `${catalog.length} 款公开价目（${chatCount} 对话 + ${imageCount} 生图），按月度用量对比官方与卡皮账单。`,
     href: withBase('/pricing/'),
     cta: '进入估算器 →',
   },
   {
     tag: '02 · CLIENT SETUP',
     title: '客户端零侵入接入',
-    desc: `${clients.length} 款主流 AI 编程客户端 × ${pairsCount} 组原生协议配置，不改代码、直接复制即跑。`,
+    desc: `${clients.length} 款主流 AI 编程客户端 × ${pairsCount} 组原生协议配置，不改代码、直接复制即用。`,
     href: withBase('/setup/'),
     cta: '查看接入矩阵 →',
   },
@@ -85,9 +126,9 @@ const archPillars = [
         <span class="eyebrow-dot" aria-hidden="true"></span>
         CAPY TOKEN · UNIFIED INFERENCE ROUTER
       </div>
-      <h1>一个统一接口，<br />直连 <em>45 款</em> 一线大模型。</h1>
+      <h1>一个统一接口，<br />直连 <em>{catalog.length} 款</em> 一线大模型。</h1>
       <p class="lead">
-        一个 API Key 调通 Claude 5.5（约官方 4.2 折）、GPT-6.3 Astra、Gemini 4、DeepSeek 与 10 款按次生图模型。原生兼容 OpenAI / Anthropic 协议与 Claude Code、Codex CLI、Cline，无需多头开户与换卡。
+        一个 API Key 调通 Claude 5.5（约官方 4.2 折）、GPT-6.3 Astra、Gemini 4、DeepSeek 与 {imageCount} 款按次生图模型。原生兼容 OpenAI / Anthropic 协议与 Claude Code、Codex CLI、Cline，无需多头开户与换卡。
       </p>
 
       <div class="hero-actions">
@@ -112,7 +153,7 @@ const archPillars = [
 
       <div class="hero-metrics" aria-label="核心公开指标">
         <div class="hm-item">
-          <b>45 款</b>
+          <b>{catalog.length} 款</b>
           <span>公开价目（控制台 77 款）</span>
         </div>
         <div class="hm-item">
@@ -120,8 +161,8 @@ const archPillars = [
           <span>Claude 5.5 固定费率</span>
         </div>
         <div class="hm-item">
-          <b>149.4 t/s</b>
-          <span>Sonnet 5.5 参考吞吐</span>
+          <b>{cSonnet.throughputTps} t/s</b>
+          <span>Sonnet 5.5 控制台参考吞吐</span>
         </div>
         <div class="hm-item">
           <b>1 Ⓥ = $1</b>
@@ -169,40 +210,32 @@ const archPillars = [
         </svg>
 
         <div class="router-col router-targets">
-          <div class="r-target r-target-hi">
-            <b>claude-sonnet-5-5</b>
-            <span>Ⓥ 0.84 / 4.20 · 149.4 t/s</span>
-          </div>
-          <div class="r-target">
-            <b>gpt-6.3-astra</b>
-            <span>阶梯 1.5–3 折 · Responses</span>
-          </div>
-          <div class="r-target">
-            <b>deepseek-v4.1-flash</b>
-            <span>196.9 t/s · 谷时约 3 折</span>
-          </div>
-          <div class="r-target">
-            <b>gemini-nano-banana-2.1</b>
-            <span>Ⓥ 0.06–0.12 / 次 · 生图</span>
-          </div>
+          {
+            routerTargets.map((t) => (
+              <div class={`r-target${t.highlight ? ' r-target-hi' : ''}`}>
+                <b>{t.id}</b>
+                <span>{t.meta}</span>
+              </div>
+            ))
+          }
         </div>
       </div>
 
       <div class="router-foot">
-        <span>原生透传 Prompt Caching 与 SSE 流式响应</span>
-        <a class="accent" href={withBase('/pricing/')}>全部 45 款价目 →</a>
+        <span>原生透传 Prompt Caching 与 SSE 流式协议</span>
+        <a class="router-link" href={withBase('/pricing/')}>全部 {catalog.length} 款价目 →</a>
       </div>
     </div>
   </section>
 
-  <!-- 2. Replicate-style Dual-Pane API Call & Streaming Response Workbench -->
+  <!-- 2. Replicate-style Dual-Pane API Call & Response Sample Workbench -->
   <section class="section-block" id="playground">
     <div class="sectionhead">
       <div>
         <div class="section-kicker">01 · DEVELOPER QUICKRUN</div>
-        <h2>改一行 Base URL，5 秒跑通流式推理</h2>
+        <h2>改一行 Base URL，原生协议直接调用</h2>
       </div>
-      <span>切换 SDK / CLI，实时预览原生协议请求与返回结构</span>
+      <span>切换 SDK / CLI，对照查看请求代码与协议响应格式静态样例</span>
     </div>
     <ApiShowcase />
   </section>
@@ -212,9 +245,9 @@ const archPillars = [
     <div class="sectionhead">
       <div>
         <div class="section-kicker">02 · MODEL MARKETPLACE</div>
-        <h2>45 款在售模型与实时公开价目</h2>
+        <h2>{catalog.length} 款在售模型与公开参考价目</h2>
       </div>
-      <span>数据核验自 api.capy.top/pricing · 点击 Model ID 直接复制</span>
+      <span>数据核验自 api.capy.top/pricing · 类别、厂商与价格档位可独立组合筛选</span>
     </div>
 
     <div class="flagship-grid" aria-label="主力高性价比模型对比">
@@ -247,9 +280,9 @@ const archPillars = [
     <div class="sectionhead">
       <div>
         <div class="section-kicker">03 · MULTIMODAL IMAGE API</div>
-        <h2>10 款按次生图模型，统一接口直接出图</h2>
+        <h2>{imageCount} 款按次生图模型，统一接口直接出图</h2>
       </div>
-      <span>gemini-nano-banana-2.1 · gemini-3-pro-image · gemini-3.1-flash-image（Ⓥ 0.06–0.12 / 次）</span>
+      <span>JPG Ⓥ 0.06–0.08 / 次 · PNG Ⓥ 0.10–0.12 / 次（下方图片为典型风格展示素材）</span>
     </div>
     <ImageShowcase />
   </section>
@@ -259,9 +292,9 @@ const archPillars = [
     <div class="sectionhead">
       <div>
         <div class="section-kicker">04 · CLIENT WORKBENCH</div>
-        <h2>10 秒生成客户端配置（纯本地零上报）</h2>
+        <h2>本地生成客户端配置（密钥仅存内存、零上报）</h2>
       </div>
-      <span>支持 {clients.length} 款客户端 × {pairsCount} 组原生协议配置 · 密钥仅存浏览器内存</span>
+      <span>支持 {clients.length} 款客户端 × {pairsCount} 组原生协议配置 · 复制即用</span>
     </div>
     <QuickstartBuilder />
 
@@ -280,7 +313,7 @@ const archPillars = [
   </section>
 
   <!-- 6. Inline 1-on-1 Enterprise Inquiry (KV Contract 100% Preserved) -->
-  <section id="inquiry" class="section-block scroll-mt-20">
+  <section id="inquiry" class="section-block">
     <div class="sectionhead">
       <div>
         <div class="section-kicker">05 · ENTERPRISE &amp; TEAM ACCESS</div>

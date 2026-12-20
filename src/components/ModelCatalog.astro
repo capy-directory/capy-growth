@@ -10,40 +10,63 @@ const vendors = ['Anthropic', 'OpenAI', 'Google', 'DeepSeek', '智谱', 'Moonsho
 const chatCount = catalog.filter((m) => m.category === 'chat').length
 const imageCount = catalog.filter((m) => m.category === 'image').length
 const maxTps = Math.max(...catalog.map((m) => m.throughputTps ?? 0), 200)
-const fmtNum = (n: number) => (Number.isInteger(n) ? String(n) : String(Number(n.toFixed(4))))
+const fmtNum = (n: number) => String(n)
 const fmtRange = (min?: number, max?: number) => {
   if (typeof min !== 'number' || typeof max !== 'number') return '—'
   return min === max ? `Ⓥ ${fmtNum(min)}` : `Ⓥ ${fmtNum(min)}–${fmtNum(max)}`
+}
+const tierOf = (item: (typeof catalog)[number]) => {
+  if (item.billing === 'per_call') return 'per_call'
+  const inp = item.inputMin ?? 999
+  if (inp <= 1) return 'economy'
+  if (inp <= 5) return 'standard'
+  return 'flagship'
 }
 ---
 
 <section class="card catalog-card" data-catalog-root data-default-limit={String(defaultLimit)}>
   <div class="catalog-toolbar">
-    <div class="filter-pills" role="group" aria-label="按类别与厂商筛选模型">
-      <button type="button" class="pill-btn" data-vendor-filter="all" aria-pressed="true">
-        全部 ({catalog.length})
-      </button>
-      <button type="button" class="pill-btn" data-vendor-filter="chat" aria-pressed="false">
-        对话 ({chatCount})
-      </button>
-      <button type="button" class="pill-btn" data-vendor-filter="image" aria-pressed="false">
-        生图 ({imageCount})
-      </button>
-      <span class="filter-sep" aria-hidden="true"></span>
-      {
-        vendors.map((v) => (
-          <button type="button" class="pill-btn" data-vendor-filter={v} aria-pressed="false">
-            {v}
-          </button>
-        ))
-      }
+    <div class="catalog-filter-rows">
+      <div class="filter-group" role="group" aria-label="按类别筛选">
+        <span class="filter-label">类别</span>
+        <button type="button" class="pill-btn" data-cat-filter="all" aria-pressed="true">
+          全部 ({catalog.length})
+        </button>
+        <button type="button" class="pill-btn" data-cat-filter="chat" aria-pressed="false">
+          对话 ({chatCount})
+        </button>
+        <button type="button" class="pill-btn" data-cat-filter="image" aria-pressed="false">
+          生图 ({imageCount})
+        </button>
+      </div>
+      <div class="filter-group" role="group" aria-label="按厂商筛选">
+        <span class="filter-label">厂商</span>
+        <button type="button" class="pill-btn" data-vendor-filter="all" aria-pressed="true">
+          全部厂商
+        </button>
+        {
+          vendors.map((v) => (
+            <button type="button" class="pill-btn" data-vendor-filter={v} aria-pressed="false">
+              {v}
+            </button>
+          ))
+        }
+      </div>
     </div>
+
     <div class="catalog-controls">
+      <select class="catalog-sort" data-tier-filter aria-label="按价格档位筛选">
+        <option value="all">全部价格档位</option>
+        <option value="economy">经济对话（输入 ≤ Ⓥ 1 / 1M）</option>
+        <option value="standard">主力对话（输入 Ⓥ 1–5 / 1M）</option>
+        <option value="flagship">旗舰对话（输入 &gt; Ⓥ 5 / 1M）</option>
+        <option value="per_call">按次生图（Ⓥ 0.06–0.12 / 次）</option>
+      </select>
       <select class="catalog-sort" data-catalog-sort aria-label="排序方式">
         <option value="featured">推荐排序</option>
-        <option value="input_asc">输入价：低 → 高</option>
-        <option value="output_asc">输出价：低 → 高</option>
-        <option value="tps_desc">吞吐速率：高 → 低</option>
+        <option value="input_asc">输入/单次价：低 → 高（按区间下限）</option>
+        <option value="output_asc">输出/单次价：低 → 高（按区间下限）</option>
+        <option value="tps_desc">控制台参考吞吐：高 → 低</option>
       </select>
       <input
         type="search"
@@ -62,7 +85,7 @@ const fmtRange = (min?: number, max?: number) => {
           <th>通道分组</th>
           <th>输入 / 1M（或单次）</th>
           <th>输出 / 1M</th>
-          <th>折扣与实测吞吐</th>
+          <th>折扣与控制台参考吞吐</th>
           <th>操作</th>
         </tr>
       </thead>
@@ -75,13 +98,15 @@ const fmtRange = (min?: number, max?: number) => {
                 )
               : 'https://api.capy.top/pricing'
             const inputSort = item.billing === 'per_call' ? (item.callMin ?? 999) : (item.inputMin ?? 999)
-            const outputSort = item.billing === 'per_call' ? (item.callMax ?? 999) : (item.outputMin ?? 999)
+            const outputSort = item.billing === 'per_call' ? (item.callMin ?? 999) : (item.outputMin ?? 999)
             const tpsPct = item.throughputTps ? Math.min(100, Math.round((item.throughputTps / maxTps) * 100)) : 0
             return (
               <tr
                 data-model-id={item.id}
                 data-vendor={item.vendor}
                 data-category={item.category}
+                data-billing={item.billing}
+                data-tier={tierOf(item)}
                 data-order={String(idx)}
                 data-input={String(inputSort)}
                 data-output={String(outputSort)}

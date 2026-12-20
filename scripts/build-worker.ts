@@ -1,7 +1,26 @@
 import { build } from 'esbuild'
-import { resolve } from 'node:path'
+import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 
-await Promise.all([
+async function buildHashedClient(entry: string, stem: string): Promise<string> {
+  const res = await build({
+    entryPoints: [resolve(entry)],
+    bundle: true,
+    write: false,
+    format: 'esm',
+    target: 'es2022',
+    platform: 'browser',
+    minify: true,
+  })
+  const bytes = res.outputFiles[0].contents
+  const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 10)
+  const fileName = `${stem}.${hash}.js`
+  writeFileSync(resolve('dist/_astro', fileName), bytes)
+  return fileName
+}
+
+const [, inquiryFile, shellFile] = await Promise.all([
   build({
     entryPoints: [resolve('src/worker/index.ts')],
     outfile: resolve('dist/_worker.js'),
@@ -12,23 +31,20 @@ await Promise.all([
     mainFields: ['module', 'main'],
     minify: true,
   }),
-  build({
-    entryPoints: [resolve('src/lib/inquiry-client.ts')],
-    outfile: resolve('dist/_astro/inquiry-client.js'),
-    bundle: true,
-    format: 'esm',
-    target: 'es2022',
-    platform: 'browser',
-    minify: true,
-  }),
-  build({
-    entryPoints: [resolve('src/lib/shell-client.ts')],
-    outfile: resolve('dist/_astro/shell-client.js'),
-    bundle: true,
-    format: 'esm',
-    target: 'es2022',
-    platform: 'browser',
-    minify: true,
-  }),
+  buildHashedClient('src/lib/inquiry-client.ts', 'inquiry-client'),
+  buildHashedClient('src/lib/shell-client.ts', 'shell-client'),
 ])
-console.log('Built dist/_worker.js, dist/_astro/inquiry-client.js and dist/_astro/shell-client.js')
+
+const htmlFiles = readdirSync(resolve('dist'), { recursive: true, encoding: 'utf8' }).filter((f) =>
+  f.endsWith('.html'),
+)
+for (const rel of htmlFiles) {
+  const full = join(resolve('dist'), rel)
+  const raw = readFileSync(full, 'utf8')
+  const updated = raw
+    .replaceAll('/_astro/inquiry-client.js', `/_astro/${inquiryFile}`)
+    .replaceAll('/_astro/shell-client.js', `/_astro/${shellFile}`)
+  if (updated !== raw) writeFileSync(full, updated, 'utf8')
+}
+
+console.log(`Built dist/_worker.js, dist/_astro/${inquiryFile} and dist/_astro/${shellFile}`)

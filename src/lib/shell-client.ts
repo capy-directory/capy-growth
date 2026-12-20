@@ -1,6 +1,6 @@
 // Shared lightweight interactions: clean legacy ?card=1 URL in-place without redirect,
 // frosted navbar scroll state, dark/light toggle, copy buttons, Replicate-style API workbench,
-// and OpenRouter-style sortable/filterable 45-model catalog.
+// and OpenRouter-style independent 3-axis filter + unit-safe sort for 45-model catalog.
 if (location.pathname.startsWith('/token') && new URLSearchParams(location.search).has('card')) {
   const clean = location.pathname.endsWith('/') ? location.pathname : location.pathname + '/'
   history.replaceState(null, '', clean + location.hash)
@@ -24,29 +24,28 @@ if (themeBtn) {
 }
 
 for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy-text]')) {
-  const isMini = btn.classList.contains('media-pill')
-  const originalHtml = isMini ? btn.innerHTML : ''
-  const original = btn.textContent || '复制'
+  const isPill = btn.classList.contains('media-pill')
+  const pillSpan = isPill ? btn.querySelector<HTMLSpanElement>('span') : null
+  const original = isPill ? pillSpan?.textContent || '' : btn.textContent || '复制'
   let timer: number | undefined
   btn.onclick = async () => {
     const text = btn.dataset.copyText || ''
     try {
       await navigator.clipboard.writeText(text)
-      if (isMini) {
+      if (isPill && pillSpan) {
         btn.classList.add('is-copied')
-        const span = btn.querySelector('span')
-        if (span) span.textContent = '已复制 ✓'
+        pillSpan.textContent = '已复制 ✓'
       } else {
         btn.textContent = '已复制 ✓'
       }
     } catch {
-      if (!isMini) btn.textContent = '请手动复制'
+      if (!isPill) btn.textContent = '请手动复制'
     }
     window.clearTimeout(timer)
     timer = window.setTimeout(() => {
-      if (isMini) {
+      if (isPill && pillSpan) {
         btn.classList.remove('is-copied')
-        btn.innerHTML = originalHtml
+        pillSpan.textContent = original
       } else {
         btn.textContent = original
       }
@@ -54,7 +53,7 @@ for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy-text]
   }
 }
 
-// Replicate-style API Showcase tab switcher + code copy + streaming response replay
+// Replicate-style API Showcase tab switcher (with keyboard Arrow/Home/End) + line-by-line sample preview
 const showcase = document.querySelector<HTMLElement>('[data-api-showcase]')
 if (showcase) {
   const tabBtns = Array.from(showcase.querySelectorAll<HTMLButtonElement>('[data-demo-tab]'))
@@ -102,10 +101,15 @@ if (showcase) {
     }, 95)
   }
 
-  function selectTab(id: string) {
+  function selectTab(id: string, focusTab = false) {
     stopReplay(true)
     activeId = id
-    for (const btn of tabBtns) btn.setAttribute('aria-selected', String(btn.dataset.demoTab === id))
+    for (const btn of tabBtns) {
+      const selected = btn.dataset.demoTab === id
+      btn.setAttribute('aria-selected', String(selected))
+      btn.tabIndex = selected ? 0 : -1
+      if (selected && focusTab) btn.focus()
+    }
     for (const pane of codePanes) {
       const show = pane.dataset.demoCode === id
       pane.hidden = !show
@@ -118,9 +122,20 @@ if (showcase) {
     for (const pane of resPanes) pane.hidden = pane.dataset.demoRes !== id
   }
 
-  for (const btn of tabBtns) {
+  tabBtns.forEach((btn, idx) => {
     btn.onclick = () => selectTab(btn.dataset.demoTab || 'node')
-  }
+    btn.addEventListener('keydown', (e) => {
+      let nextIdx = -1
+      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabBtns.length
+      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabBtns.length) % tabBtns.length
+      else if (e.key === 'Home') nextIdx = 0
+      else if (e.key === 'End') nextIdx = tabBtns.length - 1
+      if (nextIdx >= 0) {
+        e.preventDefault()
+        selectTab(tabBtns[nextIdx].dataset.demoTab || 'node', true)
+      }
+    })
+  })
   if (replayBtn) replayBtn.onclick = runReplay
   if (copyBtn) {
     let copyTimer: number | undefined
@@ -141,17 +156,20 @@ if (showcase) {
   }
 }
 
-// OpenRouter-style 45-model filter, search, and sort engine
+// OpenRouter-style 45-model independent Category + Vendor + Price-Tier filter & unit-safe sort
 const catalogRoot = document.querySelector<HTMLElement>('[data-catalog-root]')
 if (catalogRoot) {
   const tbody = catalogRoot.querySelector<HTMLTableSectionElement>('tbody')
   const rows = Array.from(catalogRoot.querySelectorAll<HTMLTableRowElement>('tbody tr[data-model-id]'))
-  const filterBtns = Array.from(catalogRoot.querySelectorAll<HTMLButtonElement>('[data-vendor-filter]'))
+  const catBtns = Array.from(catalogRoot.querySelectorAll<HTMLButtonElement>('[data-cat-filter]'))
+  const vendorBtns = Array.from(catalogRoot.querySelectorAll<HTMLButtonElement>('[data-vendor-filter]'))
+  const tierSel = catalogRoot.querySelector<HTMLSelectElement>('[data-tier-filter]')
   const sortSel = catalogRoot.querySelector<HTMLSelectElement>('[data-catalog-sort]')
   const search = catalogRoot.querySelector<HTMLInputElement>('[data-catalog-search]')
   const countEl = catalogRoot.querySelector<HTMLElement>('[data-catalog-count]')
   const toggleBtn = catalogRoot.querySelector<HTMLButtonElement>('[data-catalog-expand]')
   const defaultLimit = Number(catalogRoot.dataset.defaultLimit || '0')
+  let activeCategory = 'all'
   let activeVendor = 'all'
   let expanded = defaultLimit === 0
 
@@ -159,9 +177,19 @@ if (catalogRoot) {
     if (!tbody) return
     const mode = sortSel?.value || 'featured'
     const sorted = [...rows].sort((a, b) => {
-      if (mode === 'input_asc') return Number(a.dataset.input || 999) - Number(b.dataset.input || 999)
-      if (mode === 'output_asc') return Number(a.dataset.output || 999) - Number(b.dataset.output || 999)
-      if (mode === 'tps_desc') return Number(b.dataset.tps || 0) - Number(a.dataset.tps || 0)
+      if (mode === 'input_asc' || mode === 'output_asc') {
+        // Keep token-billed models (Ⓥ/1M) cleanly separated from per-call image models (Ⓥ/次)
+        const aUnit = a.dataset.billing === 'per_call' ? 1 : 0
+        const bUnit = b.dataset.billing === 'per_call' ? 1 : 0
+        if (aUnit !== bUnit) return aUnit - bUnit
+        const key = mode === 'input_asc' ? 'input' : 'output'
+        const diff = Number(a.dataset[key] || 999) - Number(b.dataset[key] || 999)
+        return diff !== 0 ? diff : Number(a.dataset.order || 0) - Number(b.dataset.order || 0)
+      }
+      if (mode === 'tps_desc') {
+        const diff = Number(b.dataset.tps || 0) - Number(a.dataset.tps || 0)
+        return diff !== 0 ? diff : Number(a.dataset.order || 0) - Number(b.dataset.order || 0)
+      }
       return Number(a.dataset.order || 0) - Number(b.dataset.order || 0)
     })
     for (const tr of sorted) tbody.append(tr)
@@ -173,23 +201,26 @@ if (catalogRoot) {
       ? Array.from(tbody.querySelectorAll<HTMLTableRowElement>('tr[data-model-id]'))
       : rows
     const q = (search?.value || '').trim().toLowerCase()
+    const activeTier = tierSel?.value || 'all'
     const sorting = (sortSel?.value || 'featured') !== 'featured'
-    const filtering = activeVendor !== 'all' || q.length > 0 || sorting
+    const filtering =
+      activeCategory !== 'all' ||
+      activeVendor !== 'all' ||
+      activeTier !== 'all' ||
+      q.length > 0 ||
+      sorting
     let matched = 0
     let shown = 0
     for (const tr of orderedRows) {
+      const cat = tr.dataset.category || ''
       const vendor = tr.dataset.vendor || ''
-      const category = tr.dataset.category || ''
+      const tier = tr.dataset.tier || ''
       const hay = (tr.dataset.search || '').toLowerCase()
-      const vendorMatch =
-        activeVendor === 'all' ||
-        (activeVendor === 'image'
-          ? category === 'image'
-          : activeVendor === 'chat'
-            ? category === 'chat'
-            : vendor === activeVendor)
+      const catMatch = activeCategory === 'all' || cat === activeCategory
+      const vendorMatch = activeVendor === 'all' || vendor === activeVendor
+      const tierMatch = activeTier === 'all' || tier === activeTier
       const textMatch = !q || hay.includes(q)
-      const ok = vendorMatch && textMatch
+      const ok = catMatch && vendorMatch && tierMatch && textMatch
       if (ok) {
         matched++
         const visible = filtering || expanded || shown < defaultLimit
@@ -206,13 +237,21 @@ if (catalogRoot) {
     }
   }
 
-  for (const btn of filterBtns) {
+  for (const btn of catBtns) {
     btn.onclick = () => {
-      activeVendor = btn.dataset.vendorFilter || 'all'
-      for (const b of filterBtns) b.setAttribute('aria-pressed', String(b === btn))
+      activeCategory = btn.dataset.catFilter || 'all'
+      for (const b of catBtns) b.setAttribute('aria-pressed', String(b === btn))
       applyFilter()
     }
   }
+  for (const btn of vendorBtns) {
+    btn.onclick = () => {
+      activeVendor = btn.dataset.vendorFilter || 'all'
+      for (const b of vendorBtns) b.setAttribute('aria-pressed', String(b === btn))
+      applyFilter()
+    }
+  }
+  tierSel?.addEventListener('change', applyFilter)
   sortSel?.addEventListener('change', applyFilter)
   search?.addEventListener('input', applyFilter)
   if (toggleBtn) {
