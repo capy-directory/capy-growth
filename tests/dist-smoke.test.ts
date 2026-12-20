@@ -5,9 +5,17 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { JSDOM } from 'jsdom'
 import { inspectPage, paths, sitemap, verify } from '../scripts/verify-dist'
-import { getCompatibleSetupPairs, isCompatible, defaultSetupPair, models, clients } from '../src/lib/data'
+import {
+  getCompatibleSetupPairs,
+  isCompatible,
+  defaultSetupPair,
+  models,
+  clients,
+} from '../src/lib/data'
 import { siteBase, siteOrigin, withBase } from '../src/lib/url-safety'
 import { load } from 'cheerio'
+import { endpoints } from '../src/lib/config-builder'
+import { StreamParser } from '../src/lib/sse-parser'
 
 const base = siteBase()
 const toDist = (file: string) => {
@@ -25,7 +33,9 @@ test('exact HTML inventory, canonical and sitemap sets, JSON-LD, discovery, 404,
     read(shard).replace(siteOrigin(), siteOrigin() + '.invalid'),
     read(shard).replace(/<url>.*?<\/url>/, ''),
     read(shard).replace('</urlset>', `<url><loc>${siteOrigin()}${base}/extra/</loc></url></urlset>`),
-    read(shard).replace('<url><loc>', '<url><extra><loc>').replace('</loc></url>', '</loc></extra></url>'),
+    read(shard)
+      .replace('<url><loc>', '<url><extra><loc>')
+      .replace('</loc></url>', '</loc></extra></url>'),
     read(shard).replace('<loc>', '<loc xmlns="https://evil.example/ns">'),
   ]) {
     assert.throws(() =>
@@ -93,7 +103,9 @@ async function mount(relPath: string, scriptMatch?: RegExp) {
   const dom = new JSDOM(read(relPath + 'index.html'), { url: siteOrigin() + fullPath })
   const win = dom.window
   Object.assign(globalThis, { document: win.document, addEventListener: win.addEventListener.bind(win) })
-  const scripts = Array.from(win.document.querySelectorAll<HTMLScriptElement>('script[type=module][src]'))
+  const scripts = Array.from(
+    win.document.querySelectorAll<HTMLScriptElement>('script[type=module][src]'),
+  )
   const target =
     (scriptMatch ? scripts.find((s) => scriptMatch.test(s.getAttribute('src') || '')) : scripts[0]) ??
     scripts[0]
@@ -130,6 +142,30 @@ test('built builder keeps input local, clears old key on invalid paste, switches
     get('#client').dispatchEvent(new w.Event('change'))
     const chosen = models.find((m) => m.id === get('#model').value)!
     assert(isCompatible(c, chosen))
+    const preview = get('[data-wire-preview] code')
+    assert.equal(get('pre'), get('[data-snippet] pre'))
+    assert(!get('[data-wire-preview] pre'))
+    const p = c.primaryProtocol
+    for (const m of models.filter((m) => isCompatible(c, m))) {
+      get('#model').value = m.id
+      get('#model').dispatchEvent(new w.Event('change'))
+      const wire = preview.textContent!
+      assert(wire.startsWith('POST ' + endpoints[p] + '\n'))
+      assert(wire.includes('"model":"' + m.requestedModel + '"'))
+      assert(wire.endsWith('\n\n'))
+      assert.match(
+        wire,
+        {
+          'openai-chat': /data: \[DONE\]\n\n$/,
+          'openai-responses': /event: response\.completed\ndata: \{.*\}\n\n$/,
+          'anthropic-messages': /event: message_stop\ndata: \{"type":"message_stop"\}\n\n$/,
+        }[p],
+      )
+      const parser = new StreamParser(p)
+      parser.push(new TextEncoder().encode(wire.split('SSE · text/event-stream\n')[1]), 1)
+      assert.equal(parser.finish().chars, 2)
+    }
+    if (p === 'anthropic-messages') assert(preview.textContent!.includes('x-api-key: YOUR_CAPY_API_KEY'))
     for (const btn of w.document.querySelectorAll<HTMLButtonElement>('[data-view]')) {
       btn.click()
       assert(!w.document.documentElement.outerHTML.includes(marker))
@@ -139,6 +175,8 @@ test('built builder keeps input local, clears old key on invalid paste, switches
       get('#auth').value = 'bearer'
       get('#auth').dispatchEvent(new w.Event('change'))
       assert(get('pre').textContent!.includes('Bearer $env:CAPY_API_KEY'))
+      assert(preview.textContent!.includes('Authorization: Bearer YOUR_CAPY_API_KEY'))
+      assert(!preview.textContent!.includes('x-api-key:'))
     }
   }
   assert.deepEqual(copied, [])
@@ -181,10 +219,17 @@ test('built calculator updates fixed and tiered range estimates and rejects inva
   assert.equal(get('estimate').textContent, '$0.00')
   update('in', '5')
   assert.equal(get('estimate').textContent, '$4.20')
+  assert.match(get('difference').textContent!, /少 \$5\.80/)
   // Tiered model shows clean min-max range instead of blank dash
   update('plan', 'gpt-6.3-astra')
   update('in', '10')
   update('out', '2')
   assert.equal(get('estimate').textContent, '$24.00 – $42.00')
+  for (const model of models.filter((m) => !m.capyPricing.comparable)) {
+    update('plan', model.id)
+    assert.equal(get('difference').textContent, '')
+    assert.doesNotMatch(get('official').textContent!, /官方标准档月费|节省|每月省/)
+    assert(get('basis').textContent!.includes(model.capyPricing.note))
+  }
   w.close()
 })

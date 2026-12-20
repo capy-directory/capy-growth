@@ -35,106 +35,32 @@ if (themeBtn) {
     html.setAttribute('data-theme', next)
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', next === 'dark' ? '#08090a' : '#fbfbfa')
+      ?.setAttribute('content', next === 'dark' ? '#07080a' : '#f7f6f3')
     themeBtn.setAttribute('aria-label', next === 'dark' ? '切换到浅色模式' : '切换到深色模式')
   }
 }
 
 function copyAction(button: HTMLButtonElement, getText: () => string) {
-  const label = button.querySelector<HTMLElement>('[data-copy-label]') ?? button
-  const original = label.textContent
+  const original = button.textContent
   let timer: number | undefined
   button.onclick = async () => {
     try {
       await navigator.clipboard.writeText(getText())
-      label.textContent = '已复制'
+      button.textContent = '已复制'
+      button.dataset.copyState = 'copied'
     } catch {
-      label.textContent = '请手动复制'
+      button.textContent = '请手动复制'
+      button.dataset.copyState = 'error'
     }
     window.clearTimeout(timer)
     timer = window.setTimeout(() => {
-      label.textContent = original
+      button.textContent = original
+      delete button.dataset.copyState
     }, 1600)
   }
 }
 for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-text]')) {
   copyAction(button, () => button.dataset.copyText!)
-}
-
-const showcase = document.querySelector<HTMLElement>('[data-api-showcase]')
-if (showcase) {
-  const tabBtns = Array.from(showcase.querySelectorAll<HTMLButtonElement>('[data-demo-tab]'))
-  const codePanes = Array.from(showcase.querySelectorAll<HTMLElement>('[data-demo-code]'))
-  const resPanes = Array.from(showcase.querySelectorAll<HTMLElement>('[data-demo-res]'))
-  const endpointEl = showcase.querySelector<HTMLElement>('[data-demo-endpoint]')
-  const protocolEl = showcase.querySelector<HTMLElement>('[data-demo-protocol]')
-  const metaEl = showcase.querySelector<HTMLElement>('[data-demo-meta]')
-  const copyBtn = showcase.querySelector<HTMLButtonElement>('[data-demo-copy]')
-  const replayBtn = showcase.querySelector<HTMLButtonElement>('[data-demo-replay]')
-  const tools = showcase.querySelector<HTMLElement>('[data-response-tools]')!
-  let activeId = tabBtns[0].dataset.demoTab!
-  let replayTimer: number | undefined
-  function stopReplay() {
-    window.clearInterval(replayTimer)
-    for (const line of showcase!.querySelectorAll<HTMLElement>('[data-demo-res] .code-line')) {
-      line.style.visibility = ''
-    }
-  }
-  function runReplay() {
-    stopReplay()
-    const pane = resPanes.find((p) => p.dataset.demoRes === activeId)!
-    const lines = Array.from(pane.querySelectorAll<HTMLElement>('.code-line'))
-    if (!lines.length || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-    for (const line of lines) line.style.visibility = 'hidden'
-    let i = 0
-    replayTimer = window.setInterval(() => {
-      lines[i++].style.visibility = ''
-      if (i === lines.length) window.clearInterval(replayTimer)
-    }, 130)
-  }
-
-  function selectTab(id: string, focusTab = false) {
-    stopReplay()
-    tools.hidden = id === 'image'
-    activeId = id
-    for (const btn of tabBtns) {
-      const selected = btn.dataset.demoTab === id
-      btn.setAttribute('aria-selected', String(selected))
-      btn.tabIndex = selected ? 0 : -1
-      if (selected && focusTab) btn.focus()
-    }
-    for (const pane of codePanes) {
-      const show = pane.dataset.demoCode === id
-      pane.hidden = !show
-      if (show) {
-        if (endpointEl) endpointEl.textContent = pane.dataset.endpoint || ''
-        if (protocolEl) protocolEl.textContent = pane.dataset.protocol || ''
-        if (metaEl) metaEl.textContent = pane.dataset.meta || ''
-      }
-    }
-    for (const pane of resPanes) pane.hidden = pane.dataset.demoRes !== id
-  }
-
-  tabBtns.forEach((btn, idx) => {
-    btn.onclick = () => selectTab(btn.dataset.demoTab || 'node')
-    btn.addEventListener('keydown', (e) => {
-      let nextIdx = -1
-      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabBtns.length
-      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabBtns.length) % tabBtns.length
-      else if (e.key === 'Home') nextIdx = 0
-      else if (e.key === 'End') nextIdx = tabBtns.length - 1
-      if (nextIdx >= 0) {
-        e.preventDefault()
-        selectTab(tabBtns[nextIdx].dataset.demoTab || 'node', true)
-      }
-    })
-  })
-  if (replayBtn) replayBtn.onclick = runReplay
-  if (copyBtn)
-    copyAction(
-      copyBtn,
-      () => codePanes.find((p) => p.dataset.demoCode === activeId)!.querySelector('code')!.textContent!,
-    )
 }
 
 function singleChoice(
@@ -154,15 +80,12 @@ const catalogRoot = document.querySelector<HTMLElement>('[data-catalog-root]')
 if (catalogRoot) {
   const tbody = catalogRoot.querySelector('tbody')!
   const rows = Array.from(tbody.rows)
-  const limit = Number(catalogRoot.dataset.defaultLimit)
-  let expanded = !limit
   const search = catalogRoot.querySelector<HTMLInputElement>('[data-catalog-search]')!
   const sort = catalogRoot.querySelector<HTMLSelectElement>('[data-catalog-sort]')!
   const billing = catalogRoot.querySelector<HTMLSelectElement>('[data-billing-filter]')!
   const deal = catalogRoot.querySelector<HTMLInputElement>('[data-discount-filter]')!
   const count = catalogRoot.querySelector<HTMLElement>('[data-catalog-count]')!
   const empty = catalogRoot.querySelector<HTMLElement>('[data-empty]')!
-  const more = catalogRoot.querySelector<HTMLButtonElement>('[data-catalog-expand]')
   const filterToggle = catalogRoot.querySelector<HTMLButtonElement>('[data-filter-toggle]')!
   const axes = ['cat', 'tier', 'vendor'] as const
   const groups = axes.map((axis) =>
@@ -191,25 +114,17 @@ if (catalogRoot) {
       billing: billing.value,
       discount: deal.checked ? 'yes' : 'all',
     }).filter(([, v]) => v !== 'all')
-    const limited = !query && filters.length === 0 && sort.value === 'featured' && limit > 0
-    let matched = 0,
-      shown = 0
+    let matched = 0
     for (const row of rows) {
       const match =
         filters.every(([key, value]) => row.dataset[key] === value) &&
         row.dataset.search!.includes(query)
       if (match) matched++
-      row.hidden = !match || (limited && !expanded && matched > limit)
-      if (!row.hidden) shown++
+      row.hidden = !match
     }
-    count.textContent = `显示 ${shown} / ${matched} 款`
+    count.textContent = `显示 ${matched} / ${rows.length} 款`
     empty.hidden = matched !== 0
     filterToggle.textContent = `筛选条件${filters.length ? ' (' + filters.length + ')' : ''}`
-    if (more) {
-      more.hidden = !limited || matched <= limit
-      more.textContent = expanded ? '收起模型列表' : `展开全部 ${matched} 款模型`
-      more.setAttribute('aria-expanded', String(expanded))
-    }
   }
   groups.forEach((group, i) => {
     const axis = axes[i]
@@ -232,12 +147,6 @@ if (catalogRoot) {
     sortRows()
     filter()
   }
-  if (more)
-    more.onclick = () => {
-      expanded = !expanded
-      filter()
-      if (!expanded) catalogRoot.scrollIntoView?.({ block: 'start' })
-    }
   for (const reset of catalogRoot.querySelectorAll<HTMLButtonElement>('[data-reset]')) {
     reset.onclick = () => {
       active.category = active.tier = active.vendor = 'all'
@@ -253,11 +162,26 @@ if (catalogRoot) {
   filter()
 }
 
+const motionMql = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+function pulseClass(el: HTMLElement, cls = 'is-swapping') {
+  if (motionMql.matches) return
+  el.classList.remove(cls)
+  void el.offsetWidth
+  el.classList.add(cls)
+}
+
 singleChoice(document.querySelectorAll('[data-protocol-filter]'), (button) => {
   const protocol = button.dataset.protocolFilter
   for (const row of document.querySelectorAll<HTMLElement>('[data-client-protocol]')) {
-    row.hidden = protocol !== 'all' && row.dataset.clientProtocol !== protocol
+    const hide = protocol !== 'all' && row.dataset.clientProtocol !== protocol
+    const wasHidden = row.hidden
+    row.hidden = hide
+    if (wasHidden && !hide) pulseClass(row, 'is-entering')
   }
+})
+document.querySelector('.client-grid')?.addEventListener('animationend', (e) => {
+  if (e.target instanceof HTMLElement) e.target.classList.remove('is-entering')
 })
 
 for (const preset of document.querySelectorAll<HTMLButtonElement>('[data-usage]')) {
@@ -267,4 +191,48 @@ for (const preset of document.querySelectorAll<HTMLButtonElement>('[data-usage]'
     fields.forEach((field, i) => (field.value = values[i]))
     fields.forEach((field) => field.dispatchEvent(new Event('input', { bubbles: true })))
   }
+}
+
+function watchSwap(codeSel: string, paneSel?: string) {
+  const code = document.querySelector<HTMLElement>(codeSel)
+  const pane = paneSel ? document.querySelector<HTMLElement>(paneSel) : code?.parentElement
+  if (!code || !pane || !('MutationObserver' in window)) return
+  let prev = code.textContent
+  new MutationObserver(() => {
+    const next = code.textContent
+    if (next === prev) return
+    prev = next
+    pulseClass(pane)
+  }).observe(code, { childList: true, characterData: true, subtree: true })
+  pane.addEventListener('animationend', () => pane.classList.remove('is-swapping'))
+}
+watchSwap('[data-wire-preview] code', '[data-wire-preview]')
+watchSwap('[data-builder] [data-snippet] pre code', '[data-builder] [data-snippet] pre')
+
+function initTabGlide(bar: HTMLElement) {
+  const sync = () => {
+    const active = bar.querySelector<HTMLButtonElement>('[aria-pressed="true"], [aria-selected="true"]')
+    if (!active) return
+    bar.style.setProperty('--tab-x', active.offsetLeft + 'px')
+    bar.style.setProperty('--tab-w', String(active.offsetWidth))
+  }
+  bar.dataset.tabGlide = 'init'
+  sync()
+  requestAnimationFrame(() => {
+    sync()
+    bar.dataset.tabGlide = 'ready'
+  })
+  if ('MutationObserver' in window) {
+    new MutationObserver(sync).observe(bar, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ['aria-pressed', 'aria-selected'],
+    })
+  }
+  window.addEventListener('resize', sync, { passive: true })
+  document.fonts?.ready.then(sync)
+}
+
+if (!motionMql.matches) {
+  document.querySelectorAll<HTMLElement>('.tabs').forEach(initTabGlide)
 }

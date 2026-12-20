@@ -5,43 +5,67 @@ import InquiryForm from '../components/InquiryForm.astro'
 ---
 
 <BaseLayout
+  footerUseMark={true}
   title="开发者与博主返佣合作"
   description="加入卡皮词元推广合作计划：技术博主、AI 工具作者与开发者社群通过真实教程与开源工具推荐获得持续分成。"
 >
-  <div class="intro commercial">
-    <div>
-      <div class="eyebrow">PARTNER &amp; AFFILIATE</div>
-      <h1>开发者与技术创作者返佣</h1>
-    </div><div>
+  <section class="commercial partner backdrop">
+    <div class="hero-copy">
+      <div class="eyebrow">DEVELOPER PARTNERS</div>
+      <h1>开发者返佣合作</h1>
       <p>
-        面向开源工具作者、AI 编程博主与技术社群主理人。基于透明公开价与开箱即用的客户端接入教程做真实推荐，提供独立邀请归因与持续消耗分成。
+        面向开源工具作者、技术创作者与开发者社群。通过专属邀请码归因有效消耗并持续结算，不捆绑话术、不虚标分成。
       </p>
-      <a class="accent" href={withBase('/setup/')}>查看开发者接入教程 →</a>
+      <div class="hero-actions"><a class="button" href="#inquiry">申请邀请码与体验配额 ↓</a></div>
     </div>
-  </div>
-
+    <figure class="stage portrait">
+      <img
+        src={withBase('/brand/capy-editorial.webp')}
+        width="800"
+        height="600"
+        fetchpriority="high"
+        alt="卡皮词元建筑风格品牌肖像"
+      />
+    </figure>
+  </section>
   <div class="offerings">
     <section>
-      <div class="section-kicker">01</div>
-      <h2>现成转化素材</h2>
-      <p>直接复用全套客户端接入指南、真实价目表与开源测速工具，帮助读者完成第一次调用。</p>
+      <div class="section-kicker">01 / ELIGIBILITY</div><h2>合作对象</h2><p>
+        开源工具维护者、技术博主与开发者社群；提交公开主页或社群说明即可发起对接。
+      </p>
     </section>
     <section>
-      <div class="section-kicker">02</div>
-      <h2>清晰渠道归因</h2>
-      <p>独立邀请码与专属链接，透明追踪有效注册、首调激活与持续消耗分成。</p>
+      <div class="section-kicker">02 / DOCS &amp; DATA</div><h2>可引用的公开文档与价目</h2><p>
+        直接引用站内<a class="accent" href={withBase('/setup/')}>34 组客户端配置</a>与<a
+          class="accent"
+          href={withBase('/pricing/')}>45 款公开价目表</a
+        >做实测，省去重复编写基础配置步骤。
+      </p>
     </section>
     <section>
-      <div class="section-kicker">03</div>
-      <h2>联名体验配额</h2>
-      <p>针对新模型发布与技术教程，提供读者专属体验额度与联合实测支持。</p>
+      <div class="section-kicker">03 / ATTRIBUTION</div><h2>归因与结算规则</h2><p>
+        独立邀请码与专属链接追踪新用户注册，按实际有效消耗核算；比例、周期与结算方式在合作前明确确认。
+      </p>
+    </section>
+    <section>
+      <div class="section-kicker">04 / CREDITS</div><h2>实测与活动配额</h2><p>
+        可为教程编写、新模型实测或社群活动申请体验额度；投放前明确模型范围、额度上限与有效期。
+      </p>
     </section>
   </div>
-
-  <InquiryForm
-    defaultIntent="aff"
-    defaultBudget="aff_partner"
-    title="申请专属返佣与体验配额"
-    subtitle="附上你的公众号 / X / GitHub / B站 / 即刻主页或社群简介，直接对接分成比例。"
-  />
+  <section class="section-block">
+    <div class="section-kicker">PARTNER ONBOARDING</div><h2>合作流程</h2>
+    <ol class="partner-steps">
+      <li>提交渠道主页与受众场景</li><li>确认分成比例并开通邀请码</li><li>按有效消耗周期结算</li>
+    </ol>
+  </section>
+  <div id="inquiry">
+    <InquiryForm
+      showVisual={false}
+      defaultIntent="aff"
+      defaultBudget="aff_partner"
+      title="申请专属返佣与体验配额"
+      subtitle="填写联系方式，并在备注中附上 GitHub、博客、B 站或社群链接，我们将对接分成比例与体验额度。"
+    />
+  </div>
 </BaseLayout>

@@ -1,11 +1,8 @@
 ---
 import { catalog, getCompatibleSetupPairs } from '../lib/data'
-import { billingLabels, price, tier } from '../lib/catalog-display'
+import { billingLabels, price, setupPath, tier } from '../lib/catalog-display'
 import { withBase } from '../lib/url-safety'
-interface Props {
-  defaultLimit?: number
-}
-const { defaultLimit = 0 } = Astro.props
+import VendorMark from './VendorMark.astro'
 const vendors = [...new Set(catalog.map((m) => m.vendor))]
 const pairs = getCompatibleSetupPairs()
 const count = (field: 'category' | 'vendor', value: string) =>
@@ -19,13 +16,7 @@ const tiers = {
 }
 ---
 
-<section
-  class="catalog"
-  data-catalog-root
-  data-default-limit={defaultLimit}
-  data-layout="list"
-  aria-label="模型筛选与价格"
->
+<section class="catalog" data-catalog-root data-layout="list" aria-label="模型筛选与价格">
   <aside class="filters">
     <div class="filter-head">
       <button type="button" data-filter-toggle aria-expanded="false" aria-controls="dimensions"
@@ -110,13 +101,14 @@ const tiers = {
         <option value="tps_desc">参考吞吐 ↓</option>
       </select>
       <div class="segments" role="group" aria-label="目录视图">
-        <button type="button" data-catalog-view="list" aria-pressed="true">List 列表</button>
-        <button type="button" data-catalog-view="table" aria-pressed="false">Table 表格</button>
+        <button type="button" data-catalog-view="list" aria-pressed="true">列表</button>
+        <button type="button" data-catalog-view="table" aria-pressed="false">表格</button>
       </div>
     </div>
     <div class="catalog-note">
       <span data-catalog-count role="status">共 {catalog.length} 款</span><span
-        >对话按百万词元，生图按次。价格按区间下限分组排序，吞吐为控制台参考值。</span>
+        >对话按百万词元，生图按次。价格按区间下限分组排序，吞吐为控制台参考值。</span
+      >
     </div>
     <div class="scroll">
       <table aria-label="模型与公开价格">
@@ -132,11 +124,7 @@ const tiers = {
             catalog.map((m, idx) => {
               const perCall = m.billing === 'per_call'
               const discount = m.discountLabel?.includes('折') ? m.discountLabel : null
-              const preferred =
-                m.vendor === 'OpenAI' ? 'codex-cli' : m.vendor === 'Anthropic' ? 'claude-code' : 'cline'
-              const setup = pairs.find(
-                (p) => p.model.slug === m.setupSlug && p.client.slug === preferred,
-              )
+              const setup = setupPath(m, pairs)
               return (
                 <tr
                   data-model-id={m.id}
@@ -154,11 +142,11 @@ const tiers = {
                   <th scope="row">
                     <div class="model-title">
                       <>
-                        <span class="vendor-mark" aria-hidden="true">
-                          {m.vendor[0]}
-                        </span>
+                        <VendorMark vendor={m.vendor} />
                         <code>{m.id}</code>
-                        <span class="modality">{perCall ? 'T → 🖼' : 'T → T'}</span>
+                        <span class:list={['modality', perCall ? 'mod-img' : 'mod-txt']}
+                          >{perCall ? 'TEXT → IMG' : 'TEXT → TEXT'}</span
+                        >
                         <button type="button" data-copy-text={m.id} aria-label={`复制 ${m.id}`}>
                           复制
                         </button>
@@ -201,7 +189,7 @@ const tiers = {
                   <td class="connect">
                     <a
                       class="accent"
-                      href={setup ? withBase(setup.path) : 'https://api.capy.top/pricing'}
+                      href={setup ? withBase(setup) : 'https://api.capy.top/pricing'}
                       rel="noreferrer"
                     >
                       {setup ? '接入 →' : '控制台接入 ↗'}
@@ -218,13 +206,6 @@ const tiers = {
       没有符合条件的模型。<button type="button" data-reset class="accent">清除筛选</button>
     </div>
     <div class="catalog-foot">
-      {
-        defaultLimit > 0 && (
-          <button type="button" class="btn-secondary" data-catalog-expand>
-            展开全部 {catalog.length} 款模型
-          </button>
-        )
-      }
       <a class="accent" href="https://api.capy.top/pricing" rel="noreferrer">查看控制台价目 ↗</a>
     </div>
   </div>

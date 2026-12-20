@@ -101,3 +101,28 @@ OPENAI_API_KEY=${placeholder}
   const curlPS = `${psQuote(body)} | curl.exe -q -N --max-redirs 0 --fail-with-body ${url} ${flags('$env:CAPY_API_KEY')} --data-binary '@-'`
   return { base, id, key: key || placeholder, bash, powershell, file, curl, curlPS }
 }
+
+const sampleEvents: Record<ApiProtocol, string> = {
+  'openai-chat': 'data: {"choices":[{"delta":{"content":"OK"}}]}\n\n' + 'data: [DONE]\n\n',
+  'openai-responses':
+    'event: response.output_text.delta\ndata: {"type":"response.output_text.delta","delta":"OK"}\n\n' +
+    'event: response.completed\ndata: {"type":"response.completed","response":{"status":"completed"}}\n\n',
+  'anthropic-messages':
+    'event: content_block_delta\ndata: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"OK"}}\n\n' +
+    'event: message_stop\ndata: {"type":"message_stop"}\n\n',
+}
+
+// A protocol excerpt, independent of the local clipboard credential.
+export function wirePreview(client: Client, model: Model, auth: Auth = 'x-api-key') {
+  const p = client.primaryProtocol
+  const lines = Object.entries(headers(p, placeholder, auth)).map(([name, value]) => name + ': ' + value)
+  return [
+    'POST ' + endpoints[p],
+    ...lines,
+    '',
+    JSON.stringify(requestBody(model, p)),
+    '',
+    'SSE · text/event-stream',
+    sampleEvents[p],
+  ].join('\n')
+}

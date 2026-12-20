@@ -1,0 +1,33 @@
+---
+import { withBase } from '../lib/url-safety'
+interface Props {
+  vendor: string
+}
+const { vendor } = Astro.props
+const marks: Record<string, string> = {
+  Anthropic: 'anthropic',
+  OpenAI: 'openai',
+  Google: 'google',
+  DeepSeek: 'deepseek',
+  智谱: 'zhipu',
+  阿里巴巴: 'alibaba',
+  Moonshot: 'moonshot',
+}
+---
+
+{
+  marks[vendor] ? (
+    <img
+      class="vendor-mark"
+      src={withBase(`/brand/vendors/${marks[vendor]}.svg`)}
+      width="24"
+      height="24"
+      alt={vendor}
+      loading="lazy"
+    />
+  ) : (
+    <span class="vendor-mark" title={vendor}>
+      {vendor[0]}
+    </span>
+  )
+}

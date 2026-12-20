@@ -6,28 +6,38 @@ interface Props {
   defaultBudget: BudgetTier
   title: string
   subtitle: string
+  showVisual?: boolean
 }
-const { defaultIntent, defaultBudget, title, subtitle } = Astro.props
+const { defaultIntent, defaultBudget, title, subtitle, showVisual = false } = Astro.props
 const partner = defaultIntent === 'aff'
-const benefits = partner
-  ? ['独立邀请链接与渠道归因', '持续消耗分成', '联合实测与读者体验配额']
-  : ['按团队用量评估分组费率', '多协议接入与并发通道规划', '一对一配置与排错支持']
 ---
 
 <section
-  class="inquiry panel"
+  class="inquiry"
   data-inquiry-root
   data-intent={defaultIntent}
   data-api-url={withBase('/api/inquiry')}
 >
   <div class="inquiry-copy">
-    <div class="section-kicker">{partner ? 'PARTNER PROGRAM' : 'CONTACT SALES'}</div>
+    <div class="section-kicker">{partner ? 'PARTNER PROGRAM' : 'PRIVATE & TEAM INFRASTRUCTURE'}</div>
     <h2>{title}</h2>
     <p>{subtitle}</p>
-    <ul>{benefits.map((item) => <li>{item}</li>)}</ul>
     <a class="accent" href={withBase(partner ? '/setup/' : '/aff/')}
       >{partner ? '浏览接入教程 →' : '开发者返佣合作 →'}</a
     >
+    {
+      showVisual && (
+        <div class="inquiry-visual" aria-hidden="true">
+          <img
+            src={withBase(partner ? '/brand/capy-editorial.webp' : '/brand/hardware-node.webp')}
+            alt=""
+            width={partner ? '800' : '960'}
+            height={partner ? '600' : '720'}
+            decoding="async"
+          />
+        </div>
+      )
+    }
   </div>
   <div class="inquiry-fields">
     <div class="row">
@@ -43,45 +53,48 @@ const benefits = partner
           id="inq-contact"
           type="text"
           autocomplete="off"
-          placeholder="微信号 / 工作邮箱 / @telegram"
+          placeholder="微信号、邮箱或账号"
           maxlength="120"
         />
       </label>
-    </div><label>
-      预计月消耗 / 合作档位
-      <select id="inq-budget">
-        {
-          Object.entries(budgetLabels).map(([val, label]) => (
-            <option value={val} selected={val === defaultBudget}>
-              {label}
-            </option>
-          ))
-        }
-      </select>
-    </label>
-    <label>
-      {partner ? '推广渠道与主页（可选）' : '主要客户端与模型（可选）'}
-      <input
-        id="inq-case"
-        type="text"
-        autocomplete="off"
-        placeholder={partner ? '主页链接或社群简介' : '例如，15 人团队使用 Claude Code 与 Codex'}
-        maxlength="400"
-      />
-    </label>
+    </div>
+    <div class="row">
+      <label>
+        {partner ? '合作档位' : '预计月消耗'}
+        <select id="inq-budget">
+          {
+            Object.entries(budgetLabels).map(([val, label]) => (
+              <option value={val} selected={val === defaultBudget}>
+                {label}
+              </option>
+            ))
+          }
+        </select>
+      </label>
+      <label>
+        {partner ? '推广渠道与主页（可选）' : '主要客户端与模型（可选）'}
+        <input
+          id="inq-case"
+          type="text"
+          autocomplete="off"
+          placeholder={partner ? '主页链接或社群简介' : '如 Claude Code、GPT'}
+          maxlength="400"
+        />
+      </label>
+    </div>
     <div class="sr-only" aria-hidden="true">
       <label>Website<input id="inq-hp" type="text" tabindex="-1" autocomplete="off" /></label>
     </div>
     <div class="inquiry-actions">
-      <button type="button" class="button" id="inq-submit">提交 1 对 1 咨询</button>
+      <button type="button" class="button" id="inq-submit">提交咨询</button>
       <a
         class="accent"
         href="https://api.capy.top/register?utm_source=capy_token&utm_medium=inquiry"
-        rel="noreferrer">或直接前往控制台自助注册 ↗</a
+        rel="noreferrer">自助注册 ↗</a
       >
+      <span class="fine">请勿填写 API Key 或账号密码。</span>
     </div>
     <p id="inq-status" class="fine" role="status" aria-live="polite"></p>
-    <p class="fine">请勿在表单中填写 API Key 或账号密码，仅留联系渠道与用量需求即可。</p>
   </div>
 </section>
 <script

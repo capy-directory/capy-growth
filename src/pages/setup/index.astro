@@ -4,25 +4,41 @@ import { clients, getCompatibleSetupPairs } from '../../lib/data'
 import { withBase } from '../../lib/url-safety'
 import { protocols } from '../../lib/types'
 import { endpoints } from '../../lib/config-builder'
+const labels = {
+  'openai-chat': 'OpenAI Chat',
+  'openai-responses': 'OpenAI Responses',
+  'anthropic-messages': 'Anthropic Messages',
+}
 const pairs = getCompatibleSetupPairs()
 ---
 
 <BaseLayout
   title="客户端接入指南"
-  description="按协议选择 Claude Code、Codex CLI、Cline、Cherry Studio、Open WebUI 与 Cursor 的兼容模型，生成配置并验证流式调用。"
+  description={`按协议选择 Claude Code、Codex CLI、Cline、Cherry Studio、Open WebUI 与 Cursor (Grok Build) 的 ${pairs.length} 组兼容配置，生成配置文件并验证流式调用。`}
 >
-  <div class="intro">
-    <div class="eyebrow">INTEGRATIONS / SETUP GUIDES</div>
-    <h1>主流客户端零侵入接入</h1>
-    <p>
-      覆盖 {clients.length} 款一线 AI 编程工具与自托管前端，共 {pairs.length} 组经过协议校验的兼容组合。按底层协议筛选，复制配置与终端验证命令即刻跑通。
-    </p>
+  <div class="intro developer">
+    <div>
+      <div class="eyebrow">SETUP MATRIX / {protocols.length} PROTOCOLS</div>
+      <h1>客户端接入文档</h1>
+      <p>
+        覆盖 {clients.length} 款客户端与 8 款主力模型，共 {pairs.length} 组协议兼容配置；选定组合即生成配置文件与流式验证命令（目录内其余模型可直接替换 Model ID）。
+      </p>
+    </div>
+    <ol class="steps">
+      <li><a class="accent" href="https://api.capy.top/register" rel="noreferrer">获取 API Key ↗</a></li>
+      <li>
+        <strong>按协议填写 Base URL</strong><br />OpenAI Chat / Responses 客户端填 <code
+          >https://api.capy.top/v1</code
+        ><br />Anthropic Messages（Claude Code）填根地址 <code>https://api.capy.top</code>
+      </li>
+      <li><strong>运行验证命令，确认流式正文返回</strong></li>
+    </ol>
   </div>
   <div class="tabs protocol-tabs" role="group" aria-label="按协议筛选客户端">
     {
-      ['all', ...protocols].map((p) => (
+      (['all', ...protocols] as const).map((p) => (
         <button type="button" data-protocol-filter={p} aria-pressed={p === 'all' ? 'true' : 'false'}>
-          {p === 'all' ? '全部协议' : p}{' '}
+          {p === 'all' ? '全部协议' : labels[p]}{' '}
           <small>
             {p === 'all' ? clients.length : clients.filter((c) => c.primaryProtocol === p).length}
           </small>
@@ -30,33 +46,47 @@ const pairs = getCompatibleSetupPairs()
       ))
     }
   </div>
-  {
-    clients.map((c) => (
-      <section class="client-row" data-client-protocol={c.primaryProtocol}>
-        <div>
-          <>
-            <div class="section-kicker">{c.primaryProtocol}</div>
-            <h2>{c.name}</h2>
-            <code class="tag-muted">{c.location}</code>
-            <p>{c.scope}</p>
-          </>
-        </div>
-        <div>
-          <div class="matrix-caption">
-            兼容模型 <code>{endpoints[c.primaryProtocol]}</code>
+  <div class="client-grid">
+    {
+      clients.map((c) => (
+        <section class="client-row" data-client-protocol={c.primaryProtocol}>
+          <div>
+            <>
+              <span class="tag-accent">{labels[c.primaryProtocol]}</span>
+              <h2>{c.name}</h2>
+              <code class="tag-muted">{c.location}</code>
+              <p>{c.scope}</p>
+            </>
           </div>
-          <div class="links">
-            {pairs
-              .filter((p) => p.client === c)
-              .map(({ model, path }) => (
-                <a href={withBase(path)}>
-                  {model.displayName}
-                  <span>→</span>
-                </a>
-              ))}
+          <div>
+            <div class="matrix-caption">
+              兼容模型 <code>{endpoints[c.primaryProtocol]}</code>
+            </div>
+            <div class="links">
+              {pairs
+                .filter((p) => p.client === c)
+                .map(({ model, path }) => (
+                  <a href={withBase(path)}>
+                    {model.displayName}
+                    <span>→</span>
+                  </a>
+                ))}
+            </div>
           </div>
-        </div>
-      </section>
-    ))
-  }
+        </section>
+      ))
+    }
+  </div>
+  <div class="ops-links">
+    <a href={withBase('/fix/')}
+      ><span class="section-kicker">RUNBOOKS</span><strong>8 篇故障排查手册 →</strong><p>
+        按错误码排查 429 限流、403 区域限制、529 过载与客户端路由。
+      </p></a
+    >
+    <a href={withBase('/status/')}
+      ><span class="section-kicker">TELEMETRY</span><strong>参考吞吐与探针快照 →</strong><p>
+        查看 8 款监测模型的控制台参考吞吐与流式探针采样状态。
+      </p></a
+    >
+  </div>
 </BaseLayout>

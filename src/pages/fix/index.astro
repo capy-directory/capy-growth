@@ -3,29 +3,71 @@ import IncidentTag from '../../components/IncidentTag.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { errors } from '../../lib/data'
 import { withBase } from '../../lib/url-safety'
+
+const groups = [
+  { id: 'quota', name: '配额与限流', pattern: /429|quota/ },
+  { id: 'access', name: '账号与权限', pattern: /403|billing/ },
+  { id: 'timeout', name: '过载与超时', pattern: /529|timeout/ },
+  { id: 'client', name: '客户端与迁移', pattern: /model-not-found|migration/ },
+].map((group) => ({ ...group, entries: errors.filter((e) => group.pattern.test(e.slug)) }))
+if (errors.some((e) => groups.filter((g) => g.entries.includes(e)).length !== 1))
+  throw new Error('Every runbook needs exactly one category')
 ---
 
 <BaseLayout
-  title="报错排查与客户端迁移"
-  description="快速定位 429 额度与限流、529 过载超时、403 权限以及 Roo Code 停运迁移的官方排查步骤与备用接入方案。"
+  title="API 报错排查与客户端迁移手册"
+  description="收录 8 篇故障排错手册，覆盖 429 限流、403 区域限制、529 上游过载、账单核验及 Cursor (Grok Build) / Roo Code 客户端迁移。"
 >
-  <div class="intro">
-    <div class="eyebrow">OPERATIONS / RUNBOOKS</div>
-    <h1>生产故障排查与平滑迁移</h1>
-    <p>覆盖 429 限流、529 上游过载、403 认证权限及客户端停运迁移场景。按状态码定位根因，先小流量验证再切换主力通道。</p>
+  <div class="intro split-intro">
+    <div>
+      <div class="eyebrow">OPERATIONS / RUNBOOKS</div>
+      <h1>API 故障排查手册</h1>
+      <p>先记录请求时间、状态码和脱敏请求 ID。按症状查找处理步骤，恢复后用小流量验证。</p>
+    </div>
+    <span class="manual-count">{errors.length} 篇手册 · {groups.length} 类故障</span>
   </div>
-  <div class="incident-list">
+  <nav class="incident-index" aria-label="故障分类">
     {
-      errors.map((e) => (
-        <a class="incident-row" href={withBase(`/fix/${e.slug}/`)}>
-          <>
-            <IncidentTag slug={e.slug} />
-            <strong>{e.title}</strong>
-            <span>{e.summary}</span>
-            <span class="accent">→</span>
-          </>
+      groups.map((g) => (
+        <a href={'#' + g.id}>
+          {g.name}
+          <span>{g.entries.length} ↓</span>
         </a>
       ))
     }
+  </nav>
+  {
+    groups.map((g, i) => (
+      <section id={g.id} class="incident-group">
+        <div>
+          <>
+            <div class="section-kicker">RUNBOOK / {String(i + 1).padStart(2, '0')}</div>
+            <h2>{g.name}</h2>
+          </>
+        </div>
+        <div class="incident-list">
+          {g.entries.map((e) => (
+            <a class="incident-row" href={withBase('/fix/' + e.slug + '/')}>
+              <IncidentTag slug={e.slug} />
+              <strong>{e.title}</strong>
+              <span>{e.summary}</span>
+              <span class="accent">→</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+  <div class="ops-links">
+    <a href={withBase('/setup/')}
+      ><span class="section-kicker">SETUP</span><strong>核对 34 组客户端配置 →</strong><p>
+        逐项检查 Base URL（含 /v1 规则）、认证请求头与精确 Model ID。
+      </p></a
+    >
+    <a href={withBase('/status/')}
+      ><span class="section-kicker">TELEMETRY</span><strong>查看参考吞吐与探针快照 →</strong><p>
+        查看 8 款监测模型的控制台参考吞吐与流式探针最新采样状态。
+      </p></a
+    >
   </div>
 </BaseLayout>

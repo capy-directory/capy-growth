@@ -1,7 +1,12 @@
 ---
 interface Props {
   ok?: boolean
+  state?: 'unmeasured' | 'partial' | 'measured' | 'stale'
 }
+const { ok, state } = Astro.props
+const resolved = state ?? (ok ? 'measured' : 'partial')
+const tone =
+  resolved === 'measured' ? 'tag-ok' : resolved === 'unmeasured' ? 'tag-muted' : 'tag-accent'
 ---
 
-<span class:list={['badge', Astro.props.ok ? 'tag-ok' : 'tag-accent']}><slot /></span>
+<span class:list={['badge', 'status-pill', tone]} data-state={resolved}><slot /></span>

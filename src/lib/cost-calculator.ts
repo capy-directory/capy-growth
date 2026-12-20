@@ -54,3 +54,20 @@ export function estimateCatalogRange(item: CatalogEntry, input: number, output: 
     isRange: min !== max,
   }
 }
+
+export function canEstimate(item: CatalogEntry) {
+  return estimateCatalogRange(item, 1, 1) !== null
+}
+
+export function comparableFixed(item: CatalogEntry, model?: Model): boolean {
+  return (
+    item.billing === 'fixed' &&
+    item.inputMin === item.inputMax &&
+    item.outputMin === item.outputMax &&
+    model?.id === item.id &&
+    model.capyPricing.comparable === true &&
+    model.capyPricing.billingMode === 'token' &&
+    !model.capyPricing.stale &&
+    model.capyPricing.pricingStatus !== 'pending_sync'
+  )
+}

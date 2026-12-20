@@ -1,96 +1,72 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
-import ApiShowcase from '../components/ApiShowcase.astro'
-import ModelCatalog from '../components/ModelCatalog.astro'
-import ImageShowcase from '../components/ImageShowcase.astro'
 import QuickstartBuilder from '../components/QuickstartBuilder.astro'
 import InquiryForm from '../components/InquiryForm.astro'
-import Metrics from '../components/Metrics.astro'
-import { catalog, clients, errors, getCompatibleSetupPairs, models } from '../lib/data'
-import { price } from '../lib/catalog-display'
+import VendorMark from '../components/VendorMark.astro'
+import { catalog, clients, getCompatibleSetupPairs } from '../lib/data'
+import { billingLabels, price, setupPath } from '../lib/catalog-display'
+import { protocols } from '../lib/types'
 import { withBase } from '../lib/url-safety'
 
 const pairs = getCompatibleSetupPairs()
-const chats = catalog.filter((m) => m.category === 'chat')
-const images = catalog.filter((m) => m.category === 'image' && m.billing === 'per_call')
-const officialRefCount = chats.filter((c) => models.some((m) => m.id === c.id)).length
-const sonnet = catalog.find((m) => m.id === 'claude-sonnet-5-5')!
-const opus = catalog.find((m) => m.id === 'claude-opus-5-5')!
-const gptSol = catalog.find((m) => m.id === 'gpt-6.2-sol')!
-const priceTag = (m: (typeof catalog)[number]) => {
-  const mode = m.billing === 'fixed' ? '固定公开价' : '按量公开价'
-  return m.discountLabel ? `${mode} · ${m.discountLabel}` : mode
+const byId = new Map(catalog.map((m) => [m.id, m]))
+const featured = ['claude-sonnet-5-5', 'claude-opus-5-5', 'gpt-6.3-astra', 'deepseek-v4.1-flash'].map(
+  (id) => byId.get(id)!,
+)
+const [sonnet, opus] = featured
+const gptSol = byId.get('gpt-6.2-sol')!
+const labelOf = (m: (typeof catalog)[number]) => {
+  if (m.billing === 'per_call' || !m.discountLabel) return billingLabels[m.billing]
+  return m.billing === 'fixed' ? '固定' + m.discountLabel : m.discountLabel
 }
-const claudeOffer = `Claude Sonnet 5.5（${priceTag(sonnet)}）、Claude Opus 5.5（${priceTag(opus)}）`
-const jpgImgs = images.filter((m) => m.group.includes('JPG'))
-const pngImgs = images.filter((m) => m.group.includes('PNG'))
-const jpgRange = price(
-  Math.min(...jpgImgs.map((m) => m.callMin!)),
-  Math.max(...jpgImgs.map((m) => m.callMax!)),
+const claudeOffer =
+  labelOf(sonnet) === labelOf(opus)
+    ? `Claude Sonnet 5.5 与 Opus 5.5 ${labelOf(sonnet)}`
+    : `Claude Sonnet 5.5 ${labelOf(sonnet)}，Claude Opus 5.5 ${labelOf(opus)}`
+const published = catalog.flatMap((m) => m.throughputTps ?? [])
+const peak = published.length ? Math.max(...published) : '—'
+const vendors = ['Anthropic', 'OpenAI', 'Google', 'DeepSeek'].filter((v) =>
+  catalog.some((m) => m.vendor === v),
 )
-const pngRange = price(
-  Math.min(...pngImgs.map((m) => m.callMin!)),
-  Math.max(...pngImgs.map((m) => m.callMax!)),
-)
-const family = sonnet.id.replace(/-sonnet-(\d+)-(\d+)$/, ' $1.$2').toUpperCase()
-const pillars = [
-  [
-    'MODEL API',
-    '价目表与成本估算',
-    `按月度输入/输出词元量估算 ${chats.length} 款对话模型账单（其中 ${officialRefCount} 款同步展示官方标准档参考月费）。`,
-    '/pricing/',
-    '进入估算器',
-  ],
-  [
-    'INTEGRATIONS',
-    '客户端零侵入接入',
-    `覆盖 ${clients.length} 款主流 AI 编程工具 × ${pairs.length} 组原生协议配置，不改业务代码。`,
-    '/setup/',
-    '查看接入矩阵',
-  ],
-  [
-    'RUNBOOKS',
-    '故障排查与迁移',
-    `针对 429 限流、529 过载、403 权限与停运迁移，提供 ${errors.length} 份标准排障手册。`,
-    '/fix/',
-    '定位报错',
-  ],
-  [
-    'ENTERPRISE',
-    '团队与企业方案',
-    '面向月消耗 $500+ 研发团队，按真实模型组合评估专属分组倍率与并发规划。',
-    '/enterprise/',
-    '咨询团队方案',
-  ],
-]
+const chatCount = catalog.filter((m) => m.category === 'chat').length
+const images = catalog.filter((m) => m.category === 'image' && m.billing === 'per_call')
+const formats = ['JPG', 'PNG'].flatMap((format) => {
+  const entries = images.filter((m) => m.group.endsWith('-' + format))
+  if (!entries.length) return []
+  const min = Math.min(...entries.map((m) => m.callMin!))
+  const max = Math.max(...entries.map((m) => m.callMax!))
+  const perCreditLow = Math.floor(1 / max)
+  const perCreditHigh = Math.floor(1 / min)
+  const perCredit =
+    perCreditLow === perCreditHigh
+      ? `每 Ⓥ1 约 ${perCreditLow} 张`
+      : `每 Ⓥ1 约 ${perCreditLow}–${perCreditHigh} 张`
+  return { format, count: entries.length, example: entries[0].id, range: price(min, max), perCredit }
+})
 ---
 
 <BaseLayout
-  title="统一大模型 API 与多模态推理"
-  description={`卡皮词元统一接入 ${catalog.length} 款模型，兼容 OpenAI 与 Anthropic 协议。查看 Claude、GPT、Gemini、DeepSeek 的价格与客户端配置。`}
+  title="多协议大模型 API 网关（45 款对话与生图）"
+  description={`卡皮词元覆盖 ${chatCount} 款对话与 ${images.length} 款按次生图模型，兼容 OpenAI Chat / Responses 与 Anthropic Messages，提供公开价目与 ${pairs.length} 组客户端配置。`}
 >
-  <section class="token-hero">
+  <section class="token-hero backdrop">
     <div class="hero-copy">
-      <div class="eyebrow">CAPY TOKEN &nbsp; / &nbsp; UNIFIED INFERENCE API</div>
-      <h1>一个统一接口，<br /><span>直连 <em>{catalog.length} 款</em>一线模型</span></h1>
+      <div class="eyebrow">{protocols.length} WIRE PROTOCOLS · {catalog.length} MODELS · 1 Ⓥ = $1.00</div>
+      <h1>一条网关，<br /><span>调度 <em>{catalog.length} 款</em>模型。</span></h1>
       <p>
-        单把 API Key 原生贯通 OpenAI Chat、Responses 与 Anthropic Messages 协议。{claudeOffer}，GPT-6.2 Sol（{priceTag(gptSol)}），直接对接 Claude Code、Codex CLI 与自动化 Agent。
+        兼容 OpenAI Chat / Responses 与 Anthropic Messages，覆盖 {chatCount} 款对话与 {images.length} 款按次生图。<br
+        />{claudeOffer}，GPT-6.2 Sol {labelOf(gptSol)}。
       </p>
       <div class="hero-actions">
         <a
           class="button"
           href="https://api.capy.top/register?utm_source=capy_token&utm_medium=hero"
-          rel="noreferrer">获取 API Key →</a
+          rel="noreferrer">获取 API Key <span class="arrow" aria-hidden="true">→</span></a
         >
-        <a class="btn-secondary" href="#inquiry">联系销售</a>
-      </div>
-      <div class="endpoint-pill">
-        <span>BASE URL</span><code>https://api.capy.top/v1</code><button
-          type="button"
-          data-copy-text="https://api.capy.top/v1">复制</button>
+        <a class="btn-secondary" href={withBase('/pricing/')}>查看 {catalog.length} 款价目表</a>
       </div>
     </div>
-    <figure class="prism">
+    <figure class="stage prism">
       <img
         src={withBase('/brand/hero-prism.webp')}
         width="1080"
@@ -98,78 +74,167 @@ const pillars = [
         fetchpriority="high"
         alt="琥珀色箭头穿过磨砂玻璃棱镜"
       />
-      <svg viewBox="0 0 1080 810" aria-hidden="true">
-        <path d="M22 143H268L391 266 M1058 205H801L683 323 M1058 690H864L728 554"></path>
-        <circle cx="391" cy="266" r="5"></circle><circle cx="683" cy="323" r="5"></circle><circle
-          cx="728"
-          cy="554"
-          r="5"></circle>
-      </svg>
-      <span>UNIFIED INFERENCE · {catalog.length} MODELS</span>
-      <span>{family} · {sonnet.discountLabel} · {sonnet.throughputTps} t/s</span>
-      <span>MULTIMODAL · {images.length} IMAGE APIs</span>
+      <figcaption>
+        <span>{catalog.length} MODELS LISTED</span>
+        <span>{peak} t/s MAX CONSOLE REF</span>
+        <span>{protocols.length} WIRE PROTOCOLS</span>
+      </figcaption>
     </figure>
   </section>
-  <Metrics
-    items={[
-      [catalog.length, '公开计价模型'],
-      [sonnet.discountLabel ?? '—', 'Sonnet 5.5 参考折扣'],
-      [`${sonnet.throughputTps} t/s`, 'Sonnet 5.5 控制台参考吞吐'],
-      [pairs.length, '客户端与模型兼容组合'],
-    ]}
-  />
-  <section class="section-block" id="playground">
-    <div class="sectionhead">
-      <div><div class="section-kicker">01 / API EXAMPLES</div><h2>改一行 Base URL，切入现有代码</h2></div><span
-        >切换 SDK、CLI 或 Image API，对照请求格式与静态响应样例。</span>
+  <div class="ecosystem">
+    <div>
+      <h2>主力模型厂商</h2><div class="vendor-wall">
+        {
+          vendors.map((v) => (
+            <span>
+              <VendorMark vendor={v} />
+              {v}
+            </span>
+          ))
+        }
+      </div>
     </div>
-    <ApiShowcase />
-  </section>
-  <section class="section-block" id="models">
-    <div class="sectionhead">
-      <div><div class="section-kicker">02 / MODEL CATALOG</div><h2>全量模型与透明阶梯价目</h2></div><a
-        class="accent"
-        href={withBase('/pricing/')}>打开月度账单估算器 →</a>
+    <div>
+      <h2>已适配客户端（{pairs.length} 组配置）</h2><div class="client-wall">
+        {
+          clients.map((c) => (
+            <a href={withBase(pairs.find((p) => p.client === c)!.path)}>{c.name}</a>
+          ))
+        }
+      </div>
     </div>
-    <ModelCatalog defaultLimit={12} />
-  </section>
-  <section class="section-block" id="media">
-    <div class="sectionhead">
-      <div><div class="section-kicker">03 / IMAGE API</div><h2>{images.length} 款按次生图模型，同接口出图</h2></div><span
-        >JPG {jpgRange} / 次 · PNG {pngRange} / 次（下方为风格展示素材，非在线实时生成）</span>
-    </div>
-    <ImageShowcase />
-  </section>
+  </div>
+
   <section class="section-block" id="setup">
     <div class="sectionhead">
-      <div><div class="section-kicker">04 / CLIENT SETUP</div><h2>本地配置台（密钥仅存内存、零上报）</h2></div><a
-        class="accent"
-        href={withBase('/setup/')}>浏览全部 {pairs.length} 组配置 →</a>
+      <div>
+        <div class="section-kicker">QUICKSTART / CONFIG &amp; CURL</div>
+        <h2>生成客户端配置与验证命令</h2>
+      </div>
+      <a class="accent" href={withBase('/setup/')}
+        >全部 {pairs.length} 组兼容配置 <span class="arrow" aria-hidden="true">→</span></a
+      >
     </div>
     <QuickstartBuilder />
-    <div class="pillars-grid">
+  </section>
+
+  <section class="section-block" id="models">
+    <div class="sectionhead">
+      <div><div class="section-kicker">MODEL DIRECTORY</div><h2>主力模型公开价</h2></div>
+      <a class="accent" href={withBase('/pricing/')}
+        >全部 {catalog.length} 款价目与月费估算 <span class="arrow" aria-hidden="true">→</span></a
+      >
+    </div>
+    <div class="flagships">
       {
-        pillars.map(([tag, title, desc, path, action], i) => (
-          <a href={withBase(path)}>
+        featured.map((m) => (
+          <article data-model-id={m.id}>
+            <div>
+              <>
+                <span class="vendor-socket">
+                  <VendorMark vendor={m.vendor} />
+                </span>
+                <span class={m.billing === 'offpeak' ? 'tag-ok' : 'tag-accent'}>{labelOf(m)}</span>
+              </>
+            </div>
             <>
-              <span class="mono">
-                0{i + 1} / {tag}
-              </span>
-              <h3>{title}</h3>
-              <p>{desc}</p>
-              <span class="accent">{action} →</span>
+              <small class="model-channel">{m.vendor} · {m.group}</small>
+              <h3>
+                <code>{m.id}</code>
+              </h3>
             </>
-          </a>
+            <dl>
+              <div>
+                <>
+                  <dt>输入 / 1M</dt>
+                  <dd>{price(m.inputMin, m.inputMax)}</dd>
+                </>
+              </div>
+              <div>
+                <>
+                  <dt>输出 / 1M</dt>
+                  <dd>{price(m.outputMin, m.outputMax)}</dd>
+                </>
+              </div>
+              {m.cachePrice != null && (
+                <div>
+                  <>
+                    <dt>缓存 / 1M</dt>
+                    <dd>{price(m.cachePrice)}</dd>
+                  </>
+                </div>
+              )}
+            </dl>
+            <div class="flagship-foot">
+              <small>控制台参考 {m.throughputTps == null ? '—' : m.throughputTps + ' t/s'}</small>
+              <a class="accent" href={withBase(setupPath(m, pairs)!)} aria-label={m.id + ' 接入'}>
+                接入 <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+    <div class="studio">
+      <div>
+        <div class="section-kicker">IMAGE GENERATION / PER-CALL</div>
+        <h3>{images.length} 款按次生图模型</h3>
+        <p>单次明码计费，不折算词元；按 JPG 与 PNG 格式清晰区分成本与产出。</p>
+      </div>
+      {
+        formats.map(({ format, count, example, range, perCredit }) => (
+          <div class="format">
+            <>
+              <div class="format-head">
+                <strong>{format}</strong>
+                <span class="format-power">{perCredit}</span>
+              </div>
+              <span class="format-price">{range} / 次</span>
+              <code>{example} · 共 {count} 款</code>
+            </>
+          </div>
         ))
       }
     </div>
   </section>
-  <section id="inquiry" class="section-block">
+
+  <section class="section-block">
+    <p class="manifesto backdrop">
+      把 {protocols.length} 条协议适配、{catalog.length} 款模型公开计价与客户端排错留在网关层。<strong
+        >代码只对接一次，模型按需切换。</strong
+      >
+    </p>
+    <div class="hardware">
+      <figure class="stage node">
+        <img
+          src={withBase('/brand/hardware-node.webp')}
+          width="960"
+          height="720"
+          alt="金属机架与琥珀色算力节点"
+        />
+        <figcaption>CUSTOM TIERS · {protocols.length} WIRE PROTOCOLS · PRIVATE GATEWAY</figcaption>
+      </figure>
+      <div>
+        <div class="section-kicker">PRIVATE INFRASTRUCTURE</div>
+        <h2>团队配额与私有化网关</h2>
+        <ol class="capabilities">
+          <li>按模型组合与月耗核算分组费率</li>
+          <li>OpenAI Chat / Responses 与 Anthropic Messages 协议透传</li>
+          <li>工程师 1 对 1 联调并发边界与灰度上线</li>
+        </ol>
+        <a class="button" href={withBase('/enterprise/')}
+          >查看企业与私有部署方案 <span class="arrow" aria-hidden="true">→</span></a
+        >
+      </div>
+    </div>
+  </section>
+  <div id="inquiry">
     <InquiryForm
+      showVisual={false}
       defaultIntent="enterprise"
       defaultBudget="500_2000"
-      title="为高频团队锁定专属费率与并发通道"
-      subtitle="面向月消耗 $500+ 的 AI 研发团队与重度 Agent 业务。留下联系方式与常用模型，评估专属分组报价与测试额度。"
+      title="获取团队费率与测试额度"
+      subtitle="月耗 $500+ 团队，留下常用模型与预期并发，按实际组合核算分组单价。"
     />
-  </section>
+  </div>
 </BaseLayout>

@@ -3,6 +3,13 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import Metrics from '../components/Metrics.astro'
 import StatusBadge from '../components/StatusBadge.astro'
 import { benchmarks as b, catalog, models } from '../lib/data'
+const state = b.stale ? 'stale' : b.status
+const labels = {
+  unmeasured: '尚未执行探针采样',
+  partial: '部分探针采样成功',
+  measured: '本轮探针采样完成',
+  stale: '快照已过期 · 保留上次采样',
+}
 const fmt = (n?: number | null) => (n == null ? '—' : n.toFixed(2))
 const monitored = models.filter((m) => m.benchmarkEnabled)
 const refTps = new Map(catalog.map((c) => [c.id, c.throughputTps]))
@@ -13,38 +20,47 @@ const successes = b.results.reduce((total, row) => total + row.succeeded, 0)
 ---
 
 <BaseLayout
-  title="模型速率与运行状态"
-  description="查看卡皮词元核心在售模型的控制台参考吞吐与流式探针采样记录。"
+  title="参考吞吐与流式探针快照"
+  description={`展示 ${monitored.length} 款监测模型的控制台参考吞吐（最高 ${maxTps} t/s）与定时流式探针快照，严格区分参考值与实测延迟。`}
 >
   <div class="intro">
     <div class="eyebrow">INFRASTRUCTURE / TELEMETRY</div>
-    <h1>模型吞吐参考与探针状态</h1>
-    <div class="metadata">
-      <StatusBadge ok={!b.stale && b.status === 'measured'}>
-        {
-          b.stale
-            ? '探针快照待更新'
-            : b.status === 'measured'
-              ? '已有探针快照'
-              : b.status === 'partial'
-                ? '部分采样成功'
-                : '暂无探针采样'
-        }
-      </StatusBadge>
-      {b.measuredAt && <time datetime={b.measuredAt}>{b.measuredAt}</time>}
+    <h1>参考吞吐与探针快照</h1>
+    <div class="metadata" data-state={state}>
+      <StatusBadge state={state}>{labels[state]}</StatusBadge>
+      {
+        b.measuredAt && (
+          <span>
+            采样时间 <time datetime={b.measuredAt}>{b.measuredAt}</time>
+          </span>
+        )
+      }
+      {
+        b.lastAttemptAt && (
+          <span>
+            最近尝试 <time datetime={b.lastAttemptAt}>{b.lastAttemptAt}</time>
+          </span>
+        )
+      }
     </div>
-    <p>进度条以表中最高参考吞吐为基准。实测列中的横线表示暂无样本，参考值不代表当前可用性。</p>
+    <p>
+      {
+        state === 'unmeasured'
+          ? `当前站点快照尚未接入实测探针（${successes} / ${attempts}），下表仅展示 ${published.length} 款已公布的控制台参考吞吐（最高 ${maxTps} t/s）。参考值不代表实时可用性，横线表示暂无数据。`
+          : '吞吐进度条按表内最高参考值归一化缩放；控制台参考值不代表实时可用性，横线表示暂无对应数据。'
+      }
+    </p>
   </div>
   <Metrics
     items={[
       [monitored.length, '纳入监测的模型'],
       [published.length, '已公布参考吞吐'],
       [maxTps ? `${maxTps} t/s` : '—', '最高参考吞吐'],
-      [attempts ? `${successes} / ${attempts}` : '—', '探针成功 / 尝试'],
+      [`${successes} / ${attempts}`, '探针成功 / 尝试'],
     ]}
   />
   <div class="panel scroll telemetry">
-    <table>
+    <table aria-label="各模型控制台参考吞吐与流式探针快照">
       <thead>
         <tr>
           <th>模型 / 协议</th>
@@ -77,7 +93,10 @@ const successes = b.results.reduce((total, row) => total + row.succeeded, 0)
                     <span class="fine">—</span>
                   )}
                 </td>
-                <td>{r ? `${r.succeeded} / ${r.attempted}` : '—'}</td>
+                <td>
+                  {r ? `${r.succeeded} / ${r.attempted}` : '—'}
+                  {r?.errorCode && <small>{r.errorCode}</small>}
+                </td>
                 <td>{fmt(v?.ttftMs)}</td>
                 <td>{fmt(v?.e2eTps)}</td>
                 <td>{fmt(v?.genTps)}</td>
@@ -88,4 +107,24 @@ const successes = b.results.reduce((total, row) => total + row.succeeded, 0)
       </tbody>
     </table>
   </div>
+  <section class="methodology">
+    <div><div class="section-kicker">METHODOLOGY</div><h2>采集口径与指标定义</h2></div>
+    <div>
+      <h3>参考吞吐与探针判定</h3>
+      <p>
+        参考吞吐来自控制台目录，单位为词元 / 秒。探针每轮按模型首选协议发送一次短文本请求，最长等待 45
+        秒；仅当收到正文并正常返回协议终止事件才记为成功。
+      </p>
+      <h3>延迟与吞吐计算公式</h3>
+      <p>
+        TTFT 从发起请求计至首段正文；端到端 TPS 为输出词元数除以请求至终止事件秒数；生成 TPS 为 (输出词元数 -
+        1) 除以首末文本间隔。缺少用量或间隔不足时留空。
+      </p>
+      <h3>调度周期与降级策略</h3>
+      <p>
+        工作流计划每小时第 23
+        分钟执行，配置探针凭证后才启动采样并随构建发布。若整轮失败则保留上次成功快照并标记过期；尚无采样记录时显示未采样状态。
+      </p>
+    </div>
+  </section>
 </BaseLayout>

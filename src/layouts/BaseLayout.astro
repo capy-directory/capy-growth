@@ -6,18 +6,16 @@ interface Props {
   title: string
   description: string
   noindex?: boolean
+  footerUseMark?: boolean
 }
-const { title, description, noindex } = Astro.props
+const { title, description, noindex, footerUseMark = false } = Astro.props
 const origin = Astro.site?.origin ?? siteOrigin()
 const rawPath = noindex ? withBase('/404.html') : Astro.url.pathname
 const path = rawPath.startsWith('/token') ? rawPath : withBase(rawPath)
 const { url, ld } = pageSeo(origin, path, title, description)
 const nav = [
-  [withBase('/'), '概览'],
-  [withBase('/pricing/'), '模型目录'],
-  [withBase('/setup/'), '客户端接入'],
-  [withBase('/fix/'), '故障排查'],
-  [withBase('/status/'), '运行状态'],
+  [withBase('/pricing/'), '模型与价格'],
+  [withBase('/setup/'), '接入文档'],
   [withBase('/enterprise/'), '企业方案'],
 ]
 ---
@@ -29,7 +27,7 @@ const nav = [
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title} · 卡皮词元</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#08090a" />
+    <meta name="theme-color" content="#07080a" />
     <meta name="referrer" content="no-referrer" />
     {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:type" content="website" />
@@ -44,6 +42,13 @@ const nav = [
     <link
       rel="preload"
       href={withBase('/fonts/inter-400-7.woff2')}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={withBase('/fonts/jetbrainsmono-400-6.woff2')}
       as="font"
       type="font/woff2"
       crossorigin
@@ -83,13 +88,7 @@ const nav = [
         <nav class="nav-pages" id="navigation" aria-label="主导航">
           {
             nav.map(([href, label]) => (
-              <a
-                class="nav-link"
-                href={href}
-                aria-current={
-                  (href === withBase('/') ? path === href : path.startsWith(href)) ? 'page' : undefined
-                }
-              >
+              <a class="nav-link" href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>
                 {label}
               </a>
             ))
@@ -132,27 +131,36 @@ const nav = [
     <footer class="pfoot">
       <div class="pfoot-grid">
         <div class="pfoot-left">
-          <a class="nav-logo" href={withBase('/')} aria-label="Capy Token">
-            <img
-              class="wordmark wordmark-dark"
-              src={withBase('/brand/capy-wordmark-dark.png')}
-              alt="capy."
-              width="86"
-              height="24"
-            />
-            <img
-              class="wordmark wordmark-light"
-              src={withBase('/brand/capy-wordmark-light.png')}
-              alt="capy."
-              width="86"
-              height="24"
-            />
-            <span class="brand-sub">TOKEN</span>
-          </a>
-          <p>
-            统一大模型词元与多模态推理接口，原生兼容 OpenAI / Anthropic 协议，面向高频 AI 编程与自动化
-            Agent 工作流。
-          </p>
+          <div class="pfoot-brand">
+            <div class="pfoot-emblem" aria-hidden="true">
+              <img
+                src={withBase(footerUseMark ? '/brand/capy-mark.svg' : '/brand/capy-editorial.webp')}
+                alt=""
+                width="800"
+                height="600"
+              />
+            </div>
+            <div>
+              <a class="nav-logo" href={withBase('/')} aria-label="Capy Token">
+                <img
+                  class="wordmark wordmark-dark"
+                  src={withBase('/brand/capy-wordmark-dark.png')}
+                  alt="capy."
+                  width="86"
+                  height="24"
+                />
+                <img
+                  class="wordmark wordmark-light"
+                  src={withBase('/brand/capy-wordmark-light.png')}
+                  alt="capy."
+                  width="86"
+                  height="24"
+                />
+                <span class="brand-sub">TOKEN</span>
+              </a>
+              <p>统一接入 45 款对话与生图模型，兼容 OpenAI Chat / Responses 与 Anthropic Messages。</p>
+            </div>
+          </div>
           <div class="endpoint-pill">
             <code>https://api.capy.top/v1</code>
             <button type="button" data-copy-text="https://api.capy.top/v1">复制</button>
@@ -161,15 +169,15 @@ const nav = [
         <div class="pfoot-cols">
           <div class="pfoot-col">
             <h4>模型与开发</h4>
-            <a href={withBase('/pricing/')}>模型目录与价格</a>
-            <a href={withBase('/setup/')}>客户端接入指南</a>
-            <a href={withBase('/fix/')}>报错急救与迁移</a>
-            <a href={withBase('/status/')}>协议状态与基准</a>
+            <a href={withBase('/pricing/')}>模型与价格</a>
+            <a href={withBase('/setup/')}>客户端接入</a>
+            <a href={withBase('/fix/')}>故障排查</a>
+            <a href={withBase('/status/')}>吞吐与探针</a>
           </div>
           <div class="pfoot-col">
             <h4>商业与合作</h4>
-            <a href={withBase('/enterprise/')}>企业与团队方案</a>
-            <a href={withBase('/aff/')}>开发者返佣计划</a>
+            <a href={withBase('/enterprise/')}>企业与私有部署</a>
+            <a href={withBase('/aff/')}>开发者返佣</a>
             <a href="https://api.capy.top/" rel="noreferrer">控制台登录 ↗</a>
             <a href="https://github.com/capy-directory/capy-growth" rel="noreferrer">GitHub 开源 ↗</a>
           </div>

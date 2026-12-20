@@ -2,7 +2,7 @@
 import CodeBlock from './CodeBlock.astro'
 import { clients, models, isCompatible, defaultSetupPair } from '../lib/data'
 import type { Client, Model } from '../lib/types'
-import { buildConfig } from '../lib/config-builder'
+import { wirePreview, buildConfig } from '../lib/config-builder'
 import { withBase } from '../lib/url-safety'
 interface Props {
   client?: Client
@@ -17,53 +17,54 @@ const model =
 const initial = buildConfig(client, model)
 ---
 
-<section class="builder panel" data-builder aria-label="生成接入配置">
-  <div class="controls">
-    <div class="section-kicker">CONFIG / 本地配置</div>
-    <div class="row">
-      <label
-        >客户端<select id="client"
-          >{
-            clients.map((c) => (
-              <option value={c.slug} selected={c === client}>
-                {c.name}
+<section class="builder" data-builder aria-label="生成接入配置">
+  <div class="builder-inputs">
+    <label
+      >客户端<select id="client"
+        >{
+          clients.map((c) => (
+            <option value={c.slug} selected={c === client}>
+              {c.name}
+            </option>
+          ))
+        }</select
+      ></label
+    >
+    <label
+      >模型<select id="model"
+        >{
+          models
+            .filter((m) => isCompatible(client, m))
+            .map((m) => (
+              <option value={m.id} selected={m === model}>
+                {m.displayName}
               </option>
             ))
-          }</select
-        ></label
-      >
-      <label
-        >模型<select id="model"
-          >{
-            models
-              .filter((m) => isCompatible(client, m))
-              .map((m) => (
-                <option value={m.id} selected={m === model}>
-                  {m.displayName}
-                </option>
-              ))
-          }</select
-        ></label
-      >
-    </div>
+        }</select
+      ></label
+    >
     <label id="auth-label" hidden={client.slug !== 'claude-code'}
       >认证请求头
       <select id="auth"
         ><option value="x-api-key">X-Api-Key</option><option value="bearer">Bearer</option></select
       >
     </label>
-    <label for="key">API Key <small>可选，仅用于单独复制</small></label>
-    <div class="key">
-      <input
-        type="password"
-        id="key"
-        autocomplete="off"
-        spellcheck="false"
-        placeholder="YOUR_CAPY_API_KEY"
-        autocapitalize="none"
-      /><button type="button" id="reveal">显示</button>
+    <div class="key-field">
+      <label for="key">API Key <small>可选，仅用于单独复制</small></label>
+      <div class="key">
+        <input
+          type="password"
+          id="key"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="YOUR_CAPY_API_KEY"
+          autocapitalize="none"
+        /><button type="button" id="reveal">显示</button>
+      </div>
     </div>
-    <p class="fine" id="privacy">密钥仅存于浏览器内存。预览保留占位符，命令行从环境变量读取。</p>
+  </div>
+  <div class="builder-actions">
+    <p class="fine" id="privacy">密钥仅存于浏览器内存，不上传。预览使用占位符。</p>
     <div class="fields">
       {
         ['Base URL', 'Model ID', 'API Key'].map((name, i) => (
@@ -78,23 +79,27 @@ const initial = buildConfig(client, model)
       >查看 {client.name} 完整接入步骤 →</a
     >
   </div>
-  <div class="terminal">
-    <div class="tabs" role="group" aria-label="配置格式">
-      {
-        ['配置文件', 'Bash', 'PowerShell', 'curl', 'curl.exe'].map((t, i) => (
-          <button type="button" data-view={i} aria-pressed={i === 0 ? 'true' : 'false'}>
-            {t}
-          </button>
-        ))
-      }
-    </div>
-    <CodeBlock code={initial.file} label={client.location} />
-    <p class="fine" id="scope">{client.scope}</p>
+  <div class="tabs" role="group" aria-label="配置格式">
+    {
+      ['配置文件', 'Bash', 'PowerShell', 'curl', 'curl.exe'].map((t, i) => (
+        <button type="button" data-view={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {t}
+        </button>
+      ))
+    }
   </div>
+  <div class="split-canvas">
+    <div class="terminal"><CodeBlock code={initial.file} label={client.location} /></div>
+    <div class="wire">
+      <div class="bar"><span>HTTP / SSE 节选</span><span class="tag-accent">静态格式样例</span></div>
+      <div class="code-canvas wire-preview" data-wire-preview><code>{wirePreview(client, model)}</code></div>
+    </div>
+  </div>
+  <p class="fine" id="scope">{client.scope}</p>
 </section>
 <script>
   import { clients, models, isCompatible } from '../lib/data'
-  import { buildConfig, validKey } from '../lib/config-builder'
+  import { wirePreview, buildConfig, validKey } from '../lib/config-builder'
   import { withBase } from '../lib/url-safety'
   const select = (name: string) => document.querySelector<HTMLSelectElement>('#' + name)!
   const client = select('client'),
@@ -108,8 +113,8 @@ const initial = buildConfig(client, model)
   const fields = root.querySelectorAll<HTMLButtonElement>('[data-field]')
   const current = () => clients.find((c) => c.slug === client.value)!
   const chosen = () => models.find((m) => m.id === model.value)!
-  const config = () =>
-    buildConfig(current(), chosen(), '', auth.value === 'bearer' ? 'bearer' : 'x-api-key')
+  const mode = () => (auth.value === 'bearer' ? 'bearer' : 'x-api-key')
+  const config = () => buildConfig(current(), chosen(), '', mode())
   let view = 0
   function render() {
     const c = current(),
@@ -127,9 +132,14 @@ const initial = buildConfig(client, model)
       'Bash · ' + c.primaryProtocol,
       'PowerShell · ' + c.primaryProtocol,
     ][view]
-    root.querySelector('code')!.textContent = [cfg.file, cfg.bash, cfg.powershell, cfg.curl, cfg.curlPS][
-      view
-    ]
+    root.querySelector('[data-wire-preview] code')!.textContent = wirePreview(c, m, mode())
+    root.querySelector('[data-snippet] pre code')!.textContent = [
+      cfg.file,
+      cfg.bash,
+      cfg.powershell,
+      cfg.curl,
+      cfg.curlPS,
+    ][view]
     tabs.forEach((t, i) => t.setAttribute('aria-pressed', String(view === i)))
   }
   function options() {

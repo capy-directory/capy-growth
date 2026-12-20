@@ -5,41 +5,59 @@ import ModelCatalog from '../components/ModelCatalog.astro'
 import ConversionBanner from '../components/ConversionBanner.astro'
 import Metrics from '../components/Metrics.astro'
 import { catalog, models } from '../lib/data'
-const chats = catalog.filter((m) => m.category === 'chat')
-const images = catalog.filter((m) => m.category === 'image').length
-const officialCount = chats.filter((c) => models.some((m) => m.id === c.id)).length
+import { canEstimate, comparableFixed } from '../lib/cost-calculator'
+const chatCount = catalog.filter((m) => m.category === 'chat').length
+const perCallImageCount = catalog.filter(
+  (m) => m.category === 'image' && m.billing === 'per_call',
+).length
+const estimable = catalog.filter(canEstimate)
+const estimatorChatCount = estimable.length
+const referencePriceCount = estimable.filter((c) =>
+  models.some((m) => m.id === c.id && m.officialPricing),
+).length
+const comparableFixedCount = estimable.filter((c) =>
+  comparableFixed(
+    c,
+    models.find((m) => m.id === c.id),
+  ),
+).length
 ---
 
 <BaseLayout
-  title="模型价目表与月度成本估算"
-  description={`查看卡皮词元 ${catalog.length} 款对话与生图模型的价格、折扣与参考吞吐，按月度词元用量估算账单。`}
+  title={`${catalog.length} 款模型价目与月费估算`}
+  description={`查看 ${chatCount} 款对话模型与 ${perCallImageCount} 款按次生图公开单价（1 Ⓥ = $1.00 参考换算），按月度词元用量估算成本。`}
 >
-  <div class="intro">
-    <div class="eyebrow">PRICING / COST CALCULATOR</div>
-    <h1>公开价目与月度成本估算</h1>
-    <p>
-      公开展示全部 {catalog.length} 款模型控制台价目（1 Ⓥ = $1.00 参考换算），无隐藏加价。估算器支持 {chats.length} 款按词元对话模型月费测算，其中 {officialCount} 款主力模型同步展示官方标准档参考月费。<a class="accent" href="#models">浏览完整价目 ↓</a>
-    </p>
+  <div class="intro split-intro">
+    <div>
+      <div class="eyebrow">MODELS / PRICING</div><h1>模型与价格</h1>
+      <p>
+        全目录公开标价（1 Ⓥ = $1.00 参考换算），区分固定价、阶梯价、分时价与按次生图；吞吐为控制台参考值，非实时探针。
+      </p>
+    </div>
+    <a class="btn-secondary" href="#calculator">跳至月费估算器 ↓</a>
   </div>
   <Metrics
     items={[
-      [catalog.length, '公开计价模型'],
-      [catalog.length - images, '按词元计费'],
-      [images, '按次生图'],
-      [new Set(catalog.map((m) => m.vendor)).size, '模型厂商'],
+      [catalog.length, '款在售模型'],
+      [chatCount, '款对话模型'],
+      [perCallImageCount, '款按次生图'],
+      ['1 Ⓥ = $1.00', '公开参考换算'],
     ]}
   />
-  <CostCalculator />
-  <section class="section-block" id="models">
-    <div class="sectionhead">
-      <div><div class="section-kicker">MODEL CATALOG</div><h2>全部模型价目</h2></div><span
-        >公开参考换算 1 Ⓥ = $1.00</span>
-    </div>
-    <ModelCatalog defaultLimit={0} />
+  <section id="models" aria-label="全部模型价目"><ModelCatalog /></section>
+  <section id="calculator" class="section-block">
+    <div class="section-kicker">COST CALCULATOR</div>
+    <h2>月度成本估算</h2>
+    <p>
+      支持全部 {estimatorChatCount} 款对话模型估算。其中 {referencePriceCount} 款附官方标准档参考价，{
+        comparableFixedCount
+      } 款固定价模型可直接计算月费差额（阶梯与分时模型按区间展示）。
+    </p>
+    <CostCalculator />
   </section>
   <ConversionBanner
     campaign="pricing"
-    heading="月消耗 $500+？申请团队专属分组费率"
-    summary="根据团队的模型组合与并发需求，评估分组折扣和可用通道。"
+    heading="月耗 $500+？按模型组合核算分组价"
+    summary="个人按量直接注册使用；团队提供常用模型与峰值并发，评估分组费率与通道配额。"
   />
 </BaseLayout>

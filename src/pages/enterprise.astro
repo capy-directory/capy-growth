@@ -5,43 +5,81 @@ import InquiryForm from '../components/InquiryForm.astro'
 ---
 
 <BaseLayout
-  title="企业与团队高并发词元方案"
-  description="面向 AI 研发团队与高频 Agent 工作流，提供多模型统一词元接口、专属分组折扣、高并发保障与 1 对 1 接入支持。"
+  title="团队配额与私有化网关方案"
+  description="面向 AI 研发团队与高频 Agent 工作流，按模型组合核算专属分组费率，提供 3 条协议透传、独立配额压测评估与 1 对 1 工程联调。"
 >
-  <div class="intro commercial">
-    <div>
-      <div class="eyebrow">ENTERPRISE &amp; TEAMS</div>
-      <h1>企业高并发与专属折扣</h1>
-    </div><div>
+  <section class="commercial backdrop">
+    <div class="hero-copy">
+      <div class="eyebrow">ENTERPRISE / PRIVATE GATEWAY</div>
+      <h1>团队配额与<br />私有化网关</h1>
       <p>
-        面向月消耗 $500+ 的 AI 产品研发团队、自动化 CI Agent 与重度 Claude Code / Codex 组织。统一结算、调用明细实时可查，直接沟通分组费率与通道配额。
+        面向高频 Agent 与多人研发团队：按模型组合核算分组费率，压测确认并发边界，提供逐笔可核对的调用明细。
       </p>
-      <a class="accent" href={withBase('/pricing/')}>先估算团队月度成本 →</a>
+      <div class="hero-actions">
+        <a class="button" href="#inquiry">提交需求评估 ↓</a>
+        <a class="btn-secondary" href={withBase('/pricing/')}>先算月度成本 →</a>
+      </div>
     </div>
-  </div>
-
+    <figure class="stage node">
+      <img
+        src={withBase('/brand/hardware-node.webp')}
+        width="960"
+        height="720"
+        fetchpriority="high"
+        alt="私有网关算力节点架构示意"
+      />
+      <figcaption>CUSTOM TIERS · 3 WIRE PROTOCOLS · DIRECT ENGINEERING</figcaption>
+    </figure>
+  </section>
   <div class="offerings">
     <section>
-      <div class="section-kicker">01 / CUSTOM TIERS</div>
-      <h2>专属分组费率</h2>
-      <p>按团队真实月度词元结构评估专属分组倍率，不绑死单一模型厂商，每笔调用账单透明可核对。</p>
+      <div class="section-kicker">01 / PRICING</div><h2>专属分组费率</h2><p>
+        按模型组合、输入输出比例和月度消耗评估分组价格，保留逐笔用量明细。
+      </p>
     </section>
     <section>
-      <div class="section-kicker">02 / MULTI-PROTOCOL</div>
-      <h2>原生多协议稳态调度</h2>
-      <p>原生透传 OpenAI Chat、Responses 与 Anthropic Messages 协议，兼顾 Prompt Caching 与工具调用链。</p>
+      <div class="section-kicker">02 / PROTOCOLS</div><h2>三协议透传与校验</h2><p>
+        支持 OpenAI Chat、Responses 和 Anthropic Messages，分别验证流式事件与工具调用。
+      </p>
     </section>
     <section>
-      <div class="section-kicker">03 / DIRECT SUPPORT</div>
-      <h2>工程师 1 对 1 上线支持</h2>
-      <p>覆盖自托管 Open WebUI、团队内部网关与高频自动化编码工作流，直接协助配置联调与排障。</p>
+      <div class="section-kicker">03 / CAPACITY</div><h2>并发配额与压测定界</h2><p>
+        按峰值请求量和任务时长评估独立配额，压测后确认各通道的并发边界。
+      </p>
+    </section>
+    <section>
+      <div class="section-kicker">04 / ENGINEERING</div><h2>私有网关与工程联调</h2><p>
+        工程师协助核对网络边界、联调内部网关，并制定灰度上线与回退步骤。
+      </p>
     </section>
   </div>
-
-  <InquiryForm
-    defaultIntent="enterprise"
-    defaultBudget="500_2000"
-    title="咨询团队报价与测试额度"
-    subtitle="提交后可获得咨询单号。请留一个方便联系的账号，以便确认用量与并发需求。"
-  />
+  <section class="section-block">
+    <div class="section-kicker">DELIVERY SCOPE</div><h2>按月度消耗分档接入</h2>
+    <div class="scale-matrix">
+      <div>
+        <h3>研发团队</h3><strong>$500–$2,000 / 月</strong><p>
+          以共享通道为起点，核算分组费率并验证常用客户端。独立容量另行评估。
+        </p>
+      </div>
+      <div>
+        <h3>生产级 AI 产品</h3><strong>$2,000+ / 月</strong><p>
+          按峰值流量规划配额与压测。并发上限和扩容时间以测试结果及双方确认为准。
+        </p>
+      </div>
+      <div>
+        <h3>私有化部署</h3><strong>按项目评估</strong><p>
+          先确认网络拓扑、部署环境与运维分工，再约定交付范围、周期和验收标准。
+        </p>
+      </div>
+    </div>
+  </section>
+  <div id="inquiry">
+    <InquiryForm
+      showVisual={false}
+      defaultIntent="enterprise"
+      defaultBudget="500_2000"
+      title="咨询团队报价与测试额度"
+      subtitle="填写联系方式与预计月耗，并在备注中写明常用模型及峰值并发；提交后即生成咨询单号。"
+    />
+  </div>
 </BaseLayout>
