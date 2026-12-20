@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import QuickstartBuilder from '../components/QuickstartBuilder.astro'
 import InquiryForm from '../components/InquiryForm.astro'
 import VendorMark from '../components/VendorMark.astro'
-import { catalog, clients, getCompatibleSetupPairs, models } from '../lib/data'
+import { catalog, getCompatibleSetupPairs, models } from '../lib/data'
 import { displayPricing, price, setupPath } from '../lib/catalog-display'
 import { withBase } from '../lib/url-safety'
 
@@ -45,11 +45,7 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
   <section class="token-hero backdrop">
     <div class="hero-copy">
       <h1>一个 API Key，<br />用遍 <em>{catalog.length} 款</em>主流大模型。</h1>
-      <p>
-        兼容 OpenAI 与 Anthropic 协议，支持 Claude Code、Cursor、Codex 和 Cline。<br />{
-          claudeOffer
-        }，GPT-6.2 Sol {gptSol.offer}。
-      </p>
+      <p>兼容 OpenAI 与 Anthropic 协议，{claudeOffer}，GPT-6.2 Sol {gptSol.offer}。</p>
       <div class="hero-actions">
         <a
           class="button"
@@ -71,9 +67,6 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
         ))
       }
     </div>
-    <nav class="client-wall" aria-label="客户端快速接入">
-      {clients.map((c) => <a href={withBase(pairs.find((p) => p.client === c)!.path)}>{c.name}</a>)}
-    </nav>
   </div>
 
   <section id="setup">
