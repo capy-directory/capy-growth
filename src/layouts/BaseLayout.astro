@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css'
+import { catalog } from '../lib/data'
 import { pageSeo } from '../lib/seo'
 import { safeJsonLd, siteOrigin, withBase } from '../lib/url-safety'
 interface Props {
@@ -158,7 +159,7 @@ const nav = [
                 />
                 <span class="brand-sub">TOKEN</span>
               </a>
-              <p>统一接入 45 款对话与生图模型，兼容 OpenAI Chat / Responses 与 Anthropic Messages。</p>
+              <p>统一接入 {catalog.length} 款对话与生图模型，兼容 OpenAI Chat / Responses 与 Anthropic Messages。</p>
             </div>
           </div>
           <div class="endpoint-pill">

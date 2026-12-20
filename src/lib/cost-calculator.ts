@@ -60,14 +60,21 @@ export function canEstimate(item: CatalogEntry) {
 }
 
 export function comparableFixed(item: CatalogEntry, model?: Model): boolean {
+  if (
+    model?.id !== item.id ||
+    model.capyPricing.comparable !== true ||
+    model.capyPricing.billingMode !== 'token' ||
+    model.capyPricing.stale ||
+    model.capyPricing.inputPer1MUsd === null ||
+    model.capyPricing.outputPer1MUsd === null
+  ) {
+    return false
+  }
+  if (model.capyPricing.pricingStatus === 'live_synced') return true
   return (
+    model.capyPricing.pricingStatus === 'reference' &&
     item.billing === 'fixed' &&
     item.inputMin === item.inputMax &&
-    item.outputMin === item.outputMax &&
-    model?.id === item.id &&
-    model.capyPricing.comparable === true &&
-    model.capyPricing.billingMode === 'token' &&
-    !model.capyPricing.stale &&
-    model.capyPricing.pricingStatus !== 'pending_sync'
+    item.outputMin === item.outputMax
   )
 }

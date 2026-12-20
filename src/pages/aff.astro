@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
+import { catalog, getCompatibleSetupPairs } from '../lib/data'
 import { withBase } from '../lib/url-safety'
 import InquiryForm from '../components/InquiryForm.astro'
+const pairs = getCompatibleSetupPairs()
 ---
 
 <BaseLayout
@@ -36,9 +38,9 @@ import InquiryForm from '../components/InquiryForm.astro'
     </section>
     <section>
       <div class="section-kicker">02 / DOCS &amp; DATA</div><h2>可引用的公开文档与价目</h2><p>
-        直接引用站内<a class="accent" href={withBase('/setup/')}>34 组客户端配置</a>与<a
+        直接引用站内<a class="accent" href={withBase('/setup/')}>{pairs.length} 组客户端配置</a>与<a
           class="accent"
-          href={withBase('/pricing/')}>45 款公开价目表</a
+          href={withBase('/pricing/')}>{catalog.length} 款公开价目表</a
         >做实测，省去重复编写基础配置步骤。
       </p>
     </section>

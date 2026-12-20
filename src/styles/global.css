@@ -2961,7 +2961,7 @@ progress::-moz-progress-bar {
 }
 @media (hover: hover) {
   [data-layout='list'] .model-title button:not([data-copy-state='copied']) {
-    opacity: 0.25;
+    opacity: 0.78;
     transition:
       opacity var(--dur-fast) var(--ease-snap),
       color var(--dur-fast) var(--ease-snap),

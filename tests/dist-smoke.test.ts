@@ -11,7 +11,9 @@ import {
   defaultSetupPair,
   models,
   clients,
+  catalog,
 } from '../src/lib/data'
+import { calculate, comparableFixed, estimateCatalogRange } from '../src/lib/cost-calculator'
 import { siteBase, siteOrigin, withBase } from '../src/lib/url-safety'
 import { load } from 'cheerio'
 import { endpoints } from '../src/lib/config-builder'
@@ -217,15 +219,42 @@ test('built calculator updates fixed and tiered range estimates and rejects inva
   update('in', '0')
   update('out', '0')
   assert.equal(get('estimate').textContent, '$0.00')
+  const usd = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 6,
+  })
+  const firstId = get('plan').value
+  const firstCat = catalog.find((c) => c.id === firstId)!
+  const firstModel = models.find((m) => m.id === firstId)
   update('in', '5')
-  assert.equal(get('estimate').textContent, '$4.20')
-  assert.match(get('difference').textContent!, /少 \$5\.80/)
+  if (firstModel && comparableFixed(firstCat, firstModel)) {
+    const res = calculate(firstModel, 5, 0)
+    assert.equal(get('estimate').textContent, usd.format(res.estimate!))
+    if (res.difference === 0) {
+      assert.equal(get('difference').textContent, '与官方标准档月费相同')
+    } else {
+      assert(get('difference').textContent!.includes(usd.format(Math.abs(res.difference!))))
+    }
+  } else {
+    const r = estimateCatalogRange(firstCat, 5, 0)!
+    assert.equal(
+      get('estimate').textContent,
+      r.isRange ? `${usd.format(r.min)} – ${usd.format(r.max)}` : usd.format(r.min),
+    )
+    assert.equal(get('difference').textContent, '')
+  }
   // Tiered model shows clean min-max range instead of blank dash
-  update('plan', 'gpt-6.3-astra')
+  const tiered = catalog.find((c) => c.billing === 'tiered' && estimateCatalogRange(c, 10, 2)?.isRange)!
+  update('plan', tiered.id)
   update('in', '10')
   update('out', '2')
-  assert.equal(get('estimate').textContent, '$24.00 – $42.00')
-  for (const model of models.filter((m) => !m.capyPricing.comparable)) {
+  const tieredRange = estimateCatalogRange(tiered, 10, 2)!
+  assert.equal(get('estimate').textContent, `${usd.format(tieredRange.min)} – ${usd.format(tieredRange.max)}`)
+  for (const model of models.filter((m) => {
+    const cat = catalog.find((c) => c.id === m.id)
+    return cat && !comparableFixed(cat, m)
+  })) {
     update('plan', model.id)
     assert.equal(get('difference').textContent, '')
     assert.doesNotMatch(get('official').textContent!, /官方标准档月费|节省|每月省/)

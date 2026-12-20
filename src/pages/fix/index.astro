@@ -1,8 +1,10 @@
 ---
 import IncidentTag from '../../components/IncidentTag.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
-import { errors } from '../../lib/data'
+import { errors, getCompatibleSetupPairs, models } from '../../lib/data'
 import { withBase } from '../../lib/url-safety'
+const pairs = getCompatibleSetupPairs()
+const monitoredCount = models.filter((m) => m.benchmarkEnabled).length
 
 const groups = [
   { id: 'quota', name: '配额与限流', pattern: /429|quota/ },
@@ -16,7 +18,7 @@ if (errors.some((e) => groups.filter((g) => g.entries.includes(e)).length !== 1)
 
 <BaseLayout
   title="API 报错排查与客户端迁移手册"
-  description="收录 8 篇故障排错手册，覆盖 429 限流、403 区域限制、529 上游过载、账单核验及 Cursor (Grok Build) / Roo Code 客户端迁移。"
+  description={`收录 ${errors.length} 篇故障排错手册，覆盖 429 限流、403 区域限制、529 上游过载、账单核验及 Cursor (Grok Build) / Roo Code 客户端迁移。`}
 >
   <div class="intro split-intro">
     <div>
@@ -60,13 +62,13 @@ if (errors.some((e) => groups.filter((g) => g.entries.includes(e)).length !== 1)
   }
   <div class="ops-links">
     <a href={withBase('/setup/')}
-      ><span class="section-kicker">SETUP</span><strong>核对 34 组客户端配置 →</strong><p>
+      ><span class="section-kicker">SETUP</span><strong>核对 {pairs.length} 组客户端配置 →</strong><p>
         逐项检查 Base URL（含 /v1 规则）、认证请求头与精确 Model ID。
       </p></a
     >
     <a href={withBase('/status/')}
       ><span class="section-kicker">TELEMETRY</span><strong>查看参考吞吐与探针快照 →</strong><p>
-        查看 8 款监测模型的控制台参考吞吐与流式探针最新采样状态。
+        查看 {monitoredCount} 款监测模型的控制台参考吞吐与流式探针最新采样状态。
       </p></a
     >
   </div>

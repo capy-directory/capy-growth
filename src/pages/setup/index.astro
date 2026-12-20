@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro'
-import { clients, getCompatibleSetupPairs } from '../../lib/data'
+import { clients, errors, getCompatibleSetupPairs, models } from '../../lib/data'
 import { withBase } from '../../lib/url-safety'
 import { protocols } from '../../lib/types'
 import { endpoints } from '../../lib/config-builder'
@@ -10,6 +10,7 @@ const labels = {
   'anthropic-messages': 'Anthropic Messages',
 }
 const pairs = getCompatibleSetupPairs()
+const monitoredCount = models.filter((m) => m.benchmarkEnabled).length
 ---
 
 <BaseLayout
@@ -21,7 +22,7 @@ const pairs = getCompatibleSetupPairs()
       <div class="eyebrow">SETUP MATRIX / {protocols.length} PROTOCOLS</div>
       <h1>客户端接入文档</h1>
       <p>
-        覆盖 {clients.length} 款客户端与 8 款主力模型，共 {pairs.length} 组协议兼容配置；选定组合即生成配置文件与流式验证命令（目录内其余模型可直接替换 Model ID）。
+        覆盖 {clients.length} 款客户端与 {models.length} 款主力模型，共 {pairs.length} 组协议兼容配置；选定组合即生成配置文件与流式验证命令（目录内其余模型可直接替换 Model ID）。
       </p>
     </div>
     <ol class="steps">
@@ -79,13 +80,13 @@ const pairs = getCompatibleSetupPairs()
   </div>
   <div class="ops-links">
     <a href={withBase('/fix/')}
-      ><span class="section-kicker">RUNBOOKS</span><strong>8 篇故障排查手册 →</strong><p>
+      ><span class="section-kicker">RUNBOOKS</span><strong>{errors.length} 篇故障排查手册 →</strong><p>
         按错误码排查 429 限流、403 区域限制、529 过载与客户端路由。
       </p></a
     >
     <a href={withBase('/status/')}
       ><span class="section-kicker">TELEMETRY</span><strong>参考吞吐与探针快照 →</strong><p>
-        查看 8 款监测模型的控制台参考吞吐与流式探针采样状态。
+        查看 {monitoredCount} 款监测模型的控制台参考吞吐与流式探针采样状态。
       </p></a
     >
   </div>

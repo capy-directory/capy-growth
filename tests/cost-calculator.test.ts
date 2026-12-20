@@ -65,6 +65,19 @@ test('catalog range estimator computes exact and tiered monthly totals', () => {
   assert(!comparableFixed({ ...sonnet, billing: 'offpeak' }, ref))
   assert(!comparableFixed(sonnet, { ...ref, capyPricing: { ...ref.capyPricing, comparable: false } }))
   assert(!comparableFixed(sonnet, { ...ref, capyPricing: { ...ref.capyPricing, stale: true } }))
+  const synced = structuredClone(ref)
+  Object.assign(synced.capyPricing, {
+    pricingStatus: 'live_synced',
+    billingMode: 'token',
+    comparable: true,
+    inputPer1MUsd: 2,
+    outputPer1MUsd: 10,
+    stale: false,
+  })
+  assert(comparableFixed(sonnet, synced))
+  assert.equal(calculate(synced, 5, 0).estimate, 10)
+  assert.equal(calculate(synced, 5, 0).difference, 0)
+  assert(!comparableFixed(sonnet, { ...synced, capyPricing: { ...synced.capyPricing, comparable: false } }))
   const sEst = estimateCatalogRange(sonnet, 10, 2)!
   assert.equal(sEst.isRange, false)
   assert.equal(Number(sEst.min.toFixed(2)), 16.8)
