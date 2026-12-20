@@ -1,0 +1,36 @@
+---
+interface Props {
+  source: string
+}
+const { source } = Astro.props
+// Keep the line endings inside the spans so clipboard text and SSE frames stay intact.
+const tokens =
+  /"(?:\\.|[^"\\])*"|#.*|\b(?:import|from|const|new|for|of|await|export|true|false|null|curl|claude|data|HTTP)\b|[\w$]+(?=\()|\b\d+(?:\.\d+)?\b/g
+function tokenize(line: string) {
+  const chunks = []
+  let start = 0
+  for (const match of line.matchAll(tokens)) {
+    const value = match[0]
+    const pos = match.index
+    if (pos > start) chunks.push({ text: line.slice(start, pos) })
+    start = pos + value.length
+    const type = value.startsWith('"')
+      ? line.slice(start).trimStart().startsWith(':')
+        ? 'prop'
+        : 'str'
+      : value.startsWith('#')
+        ? 'comment'
+        : /^\d/.test(value)
+          ? 'num'
+          : line[start] === '('
+            ? 'fn'
+            : 'kw'
+    chunks.push({ text: value, type })
+  }
+  chunks.push({ text: line.slice(start) })
+  return chunks
+}
+---
+
+<!-- prettier-ignore -->
+<div class="code-canvas" tabindex="0"><code>{source.split(/(?<=\n)/).map(line => <span class="code-line">{tokenize(line).map(chunk => chunk.type ? <span class={`syn-${chunk.type}`}>{chunk.text}</span> : chunk.text)}</span>)}</code></div>

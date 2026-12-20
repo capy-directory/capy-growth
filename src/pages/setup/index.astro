@@ -2,38 +2,61 @@
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { clients, getCompatibleSetupPairs } from '../../lib/data'
 import { withBase } from '../../lib/url-safety'
+import { protocols } from '../../lib/types'
+import { endpoints } from '../../lib/config-builder'
 const pairs = getCompatibleSetupPairs()
 ---
 
 <BaseLayout
   title="客户端接入指南"
-  description="按客户端选择兼容模型，获取 Claude Code、Codex CLI、Cline、Cherry Studio、Open WebUI 与 Cursor 的原生协议配置与验证命令。"
+  description="按协议选择 Claude Code、Codex CLI、Cline、Cherry Studio、Open WebUI 与 Cursor 的兼容模型，生成配置并验证流式调用。"
 >
   <div class="intro">
-    <div class="eyebrow">SETUP GUIDES</div>
-    <h1>客户端接入指南</h1>
+    <div class="eyebrow">INTEGRATIONS / SETUP GUIDES</div>
+    <h1>主流客户端零侵入接入</h1>
     <p>
-      按你的开发工具选择对应模型。共 {clients.length} 款主流客户端、{pairs.length} 组协议兼容组合，每组均提供配置文件与终端验证命令。
+      覆盖 {clients.length} 款一线 AI 编程工具与自托管前端，共 {pairs.length} 组经过协议校验的兼容组合。按底层协议筛选，复制配置与终端验证命令即刻跑通。
     </p>
   </div>
-  <div class="grid lg:grid-cols-2 gap-4">
+  <div class="tabs protocol-tabs" role="group" aria-label="按协议筛选客户端">
     {
-      clients.map((c) => (
-        <section class="card pad">
-          <div class="sectionhead">
-            <h2>{c.name}</h2>
-            <code>{c.primaryProtocol}</code>
-          </div>
-          <p>{c.scope}</p>
-          <div class="chips">
-            {pairs
-              .filter((p) => p.client === c)
-              .map(({ model, path }) => (
-                <a href={withBase(path)}>{model.displayName} →</a>
-              ))}
-          </div>
-        </section>
+      ['all', ...protocols].map((p) => (
+        <button type="button" data-protocol-filter={p} aria-pressed={p === 'all' ? 'true' : 'false'}>
+          {p === 'all' ? '全部协议' : p}{' '}
+          <small>
+            {p === 'all' ? clients.length : clients.filter((c) => c.primaryProtocol === p).length}
+          </small>
+        </button>
       ))
     }
   </div>
+  {
+    clients.map((c) => (
+      <section class="client-row" data-client-protocol={c.primaryProtocol}>
+        <div>
+          <>
+            <div class="section-kicker">{c.primaryProtocol}</div>
+            <h2>{c.name}</h2>
+            <code class="tag-muted">{c.location}</code>
+            <p>{c.scope}</p>
+          </>
+        </div>
+        <div>
+          <div class="matrix-caption">
+            兼容模型 <code>{endpoints[c.primaryProtocol]}</code>
+          </div>
+          <div class="links">
+            {pairs
+              .filter((p) => p.client === c)
+              .map(({ model, path }) => (
+                <a href={withBase(path)}>
+                  {model.displayName}
+                  <span>→</span>
+                </a>
+              ))}
+          </div>
+        </div>
+      </section>
+    ))
+  }
 </BaseLayout>

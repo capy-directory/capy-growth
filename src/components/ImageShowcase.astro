@@ -1,92 +1,62 @@
 ---
 import { catalog } from '../lib/data'
+import { price } from '../lib/catalog-display'
 import { withBase } from '../lib/url-safety'
-
-const imageModels = catalog.filter((m) => m.category === 'image')
-const byId = new Map(imageModels.map((m) => [m.id, m]))
-const fmtRange = (min?: number, max?: number) =>
-  typeof min === 'number' && typeof max === 'number'
-    ? min === max
-      ? `Ⓥ ${String(min)} / 次`
-      : `Ⓥ ${String(min)}–${String(max)} / 次`
-    : '按次计费'
-
-const mPro = byId.get('gemini-3-pro-image')!
-const mNanoJpg = byId.get('gemini-nano-banana-2.1-jpg')!
-const mFlashJpg = byId.get('gemini-3.1-flash-image-jpg')!
-
-const showcase = [
-  {
-    src: withBase('/gallery/arch-light.webp'),
-    alt: '建筑空间光影风格展示素材',
-    scene: '建筑与空间摄影风格 · 展示素材',
-    modelId: mPro.id,
-    price: fmtRange(mPro.callMin, mPro.callMax),
-    format: mPro.group,
-    note: 'PNG 高保真材质与光影表现，适合品牌视觉与建筑渲染场景。',
-  },
-  {
-    src: withBase('/gallery/hardware-node.webp'),
-    alt: '工业硬件棚拍风格展示素材',
-    scene: '工业硬件棚拍风格 · 展示素材',
-    modelId: mNanoJpg.id,
-    price: fmtRange(mNanoJpg.callMin, mNanoJpg.callMax),
-    format: mNanoJpg.throughputTps ? `${mNanoJpg.group} · ${mNanoJpg.throughputTps} t/s` : mNanoJpg.group,
-    note: 'JPG 轻量按次出图，适合商品棚拍、硬件概念图与快速迭代。',
-  },
-  {
-    src: withBase('/gallery/capy-editorial.webp'),
-    alt: '极简平面插画风格展示素材',
-    scene: '极简平面插画风格 · 展示素材',
-    modelId: mFlashJpg.id,
-    price: fmtRange(mFlashJpg.callMin, mFlashJpg.callMax),
-    format: mFlashJpg.group,
-    note: '适合海报配图、文章题图与品牌 IP 延展的批量低成本生成。',
-  },
-]
+const images = catalog.filter((m) => m.category === 'image')
+const gallery = [
+  ['arch-light', '建筑空间与光影风格素材', 'PNG 高保真材质与建筑渲染', 'gemini-3-pro-image'],
+  ['hardware-node', '工业硬件棚拍风格素材', 'JPG 轻量棚拍与快速出图', 'gemini-nano-banana-2.1-jpg'],
+  ['capy-editorial', '极简平面插画风格素材', 'JPG 海报题图与品牌延展', 'gemini-3.1-flash-image-jpg'],
+].map(([name, alt, scene, id]) => ({
+  src: withBase(`/gallery/${name}.webp`),
+  alt,
+  scene,
+  model: images.find((m) => m.id === id)!,
+}))
 ---
 
-<section class="media-section" aria-label="多模态按次生图模型与风格展示">
-  <div class="media-grid">
-    {
-      showcase.map((item) => (
-        <article class="media-card card">
-          <div class="media-frame">
-            <img src={item.src} alt={item.alt} width="960" height="720" loading="lazy" decoding="async" />
-            <div class="media-overlay">
-              <span class="media-badge">{item.format}</span>
-              <span class="media-price">{item.price}</span>
-            </div>
-          </div>
-          <div class="media-body">
-            <div class="media-scene">{item.scene}</div>
-            <div class="media-head">
-              <code>{item.modelId}</code>
-              <button type="button" class="copy-mini" data-copy-text={item.modelId}>
-                复制 ID
-              </button>
-            </div>
-            <p class="media-prompt">{item.note}</p>
-          </div>
-        </article>
-      ))
-    }
-  </div>
-
-  <div class="media-strip card">
-    <div class="media-strip-head">
-      <span class="media-strip-title">全部 {imageModels.length} 款控制台在售按次生图模型</span>
-      <span class="fine">上方 3 张为典型生图风格展示素材（非在线实时生成）；下方均为目录实查价目，点击复制 Model ID</span>
-    </div>
-    <div class="media-pills">
-      {
-        imageModels.map((m) => (
-          <button type="button" class="media-pill" data-copy-text={m.id}>
-            <code>{m.id}</code>
-            <span>Ⓥ {String(m.callMin)}–{String(m.callMax)}</span>
-          </button>
-        ))
-      }
-    </div>
-  </div>
-</section>
+<div class="media-grid">
+  {
+    gallery.map(({ src, alt, scene, model }) => (
+      <figure>
+        <img src={src} alt={alt} width="960" height="720" loading="lazy" decoding="async" />
+        <figcaption>
+          <>
+            <code>{model.id}</code>
+            <span>
+              {scene} · {price(model.callMin, model.callMax)} / 次
+            </span>
+          </>
+        </figcaption>
+      </figure>
+    ))
+  }
+</div>
+<div class="media-title">
+  <h3>全部 {images.length} 款生图模型</h3><span class="fine">点击复制模型 ID</span>
+</div>
+<div class="media-strip panel">
+  {
+    images.map((m) => (
+      <button type="button" data-copy-text={m.id} aria-label={`复制 ${m.id}`}>
+        <>
+          <code>{m.id}</code>
+          <span data-copy-label>{price(m.callMin, m.callMax)} / 次</span>
+          <svg
+            viewBox="0 0 18 18"
+            width="16"
+            height="16"
+            stroke="currentColor"
+            fill="none"
+            aria-hidden="true"
+          >
+            <>
+              <rect x="6" y="6" width="10" height="10" rx="2" />
+              <path d="M12 4V2H2V12H4" />
+            </>
+          </svg>
+        </>
+      </button>
+    ))
+  }
+</div>

@@ -3,31 +3,41 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import CostCalculator from '../components/CostCalculator.astro'
 import ModelCatalog from '../components/ModelCatalog.astro'
 import ConversionBanner from '../components/ConversionBanner.astro'
+import Metrics from '../components/Metrics.astro'
+import { catalog } from '../lib/data'
+const images = catalog.filter((m) => m.category === 'image').length
 ---
 
 <BaseLayout
   title="模型价目表与月度成本估算"
-  description="查看卡皮词元全部 45 款在售对话与生图模型公开价格、折扣与参考吞吐，按每月输入/输出词元量即时估算账单。"
+  description={`查看卡皮词元 ${catalog.length} 款对话与生图模型的价格、折扣与参考吞吐，按月度词元用量估算账单。`}
 >
   <div class="intro">
-    <div class="eyebrow">PRICING</div>
-    <h1>模型价目与成本估算</h1>
+    <div class="eyebrow">PRICING / COST CALCULATOR</div>
+    <h1>公开价目与月度成本估算</h1>
     <p>
-      选择任意在售对话模型，输入预计月度用量即可看到实际月费或档位区间；下方完整价目表支持按厂商筛选与一键复制模型 ID。
+      全部 {catalog.length} 款模型均按控制台公开价透明计费（1 Ⓥ = $1.00 参考换算），无隐藏加价。选定模型与月度用量，即刻对比官方账单差额。<a class="accent" href="#models">浏览完整价目 ↓</a>
     </p>
   </div>
-
+  <Metrics
+    items={[
+      [catalog.length, '公开计价模型'],
+      [catalog.length - images, '按词元计费'],
+      [images, '按次生图'],
+      [new Set(catalog.map((m) => m.vendor)).size, '模型厂商'],
+    ]}
+  />
   <CostCalculator />
-
-  <div class="sectionhead mt-10">
-    <h2>完整在售模型价目表</h2>
-    <span>Ⓥ / 百万词元（1 Ⓥ = $1.00 参考换算）· 生图按次</span>
-  </div>
-  <ModelCatalog defaultLimit={0} heading="全部公开价目" />
-
+  <section class="section-block" id="models">
+    <div class="sectionhead">
+      <div><div class="section-kicker">MODEL CATALOG</div><h2>全部模型价目</h2></div><span
+        >公开参考换算 1 Ⓥ = $1.00</span>
+    </div>
+    <ModelCatalog defaultLimit={0} />
+  </section>
   <ConversionBanner
     campaign="pricing"
     heading="月消耗 $500+？申请团队专属分组费率"
-    summary="个人按量充值即开即用；月度高频 Agent 研发团队与企业客户可直接沟通专属分组折扣与并发通道。"
+    summary="根据团队的模型组合与并发需求，评估分组折扣和可用通道。"
   />
 </BaseLayout>

@@ -3,7 +3,8 @@ import BaseLayout from '../../../layouts/BaseLayout.astro'
 import QuickstartBuilder from '../../../components/QuickstartBuilder.astro'
 import ConversionBanner from '../../../components/ConversionBanner.astro'
 import StatusBadge from '../../../components/StatusBadge.astro'
-import { getCompatibleSetupPairs, availabilityLabel } from '../../../lib/data'
+import { getCompatibleSetupPairs, availabilityLabel, catalog } from '../../../lib/data'
+import { price } from '../../../lib/catalog-display'
 import CodeBlock from '../../../components/CodeBlock.astro'
 import { endpoints, buildConfig } from '../../../lib/config-builder'
 import { withBase } from '../../../lib/url-safety'
@@ -14,6 +15,7 @@ export function getStaticPaths() {
   }))
 }
 const { client: c, model: m } = Astro.props
+const entry = catalog.find((item) => item.id === m.id)!
 const commands = buildConfig(c, m)
 const title = `${c.name} 接入 ${m.displayName}`
 const desc = `在 ${c.location} 配置 ${m.id}，使用 ${c.primaryProtocol} 接入卡皮词元并验证流式响应。`
@@ -21,26 +23,33 @@ const desc = `在 ${c.location} 配置 ${m.id}，使用 ${c.primaryProtocol} 接
 
 <BaseLayout title={title} description={desc}>
   <div class="intro">
-    <a href={withBase('/setup/')} class="eyebrow">← 接入指南</a>
+    <nav class="crumbs" aria-label="面包屑">
+      <a href={withBase('/')}>概览</a> / <a href={withBase('/setup/')}>客户端接入</a> / {c.name}
+    </nav>
     <h1>{title}</h1>
-    <div class="flex flex-wrap items-center gap-2 mt-3">
-      <StatusBadge ok>{availabilityLabel[m.availability]}</StatusBadge>
+    <div class="metadata">
+      <StatusBadge ok={m.availability !== 'pending_gateway_verification'}
+        >{availabilityLabel[m.availability]}</StatusBadge
+      >
       <span class="tag-muted">{c.primaryProtocol}</span>
-      <span class="tag-accent">{m.capyPricing.note}</span>
+      <span
+        >输入 {price(entry.inputMin, entry.inputMax)} · 输出 {price(entry.outputMin, entry.outputMax)} / 1M</span
+      ><span class="accent">{entry.discountLabel}</span>
     </div>
   </div>
   <QuickstartBuilder client={c} model={m} />
-  <div class="grid lg:grid-cols-2 gap-4 mt-5">
-    <section class="card pad">
-      <h2>{c.name} 配置步骤</h2>
-      <ol>{c.steps.map((s) => <li>{s}</li>)}</ol>
+  <div class="guide-grid">
+    <section class="guide-column">
+      <div class="section-kicker">01 / CONFIGURE</div><h2>{c.name} 配置步骤</h2>
+      <ol class="steps">{c.steps.map((s) => <li>{s}</li>)}</ol>
       <p>
-        模型 ID <code>{m.id}</code> · <a class="accent" href={c.sourceUrl} rel="noreferrer">官方文档 ↗</a>
+        模型 ID <code>{m.id}</code> · <a class="accent" href={c.sourceUrl} rel="noreferrer">官方文档 ↗</a
+        >
       </p>
       <p class="fine">{c.scope}</p>
     </section>
-    <section class="card pad">
-      <h2>流式验证与排错</h2>
+    <section class="guide-column">
+      <div class="section-kicker">02 / VERIFY</div><h2>流式验证与排错</h2>
       <p>
         先在终端写入 <code>CAPY_API_KEY</code>，再用下方 curl 命令向{' '}
         <code>{endpoints[c.primaryProtocol]}</code> 发起一次短文本流式验证。
@@ -62,8 +71,8 @@ const desc = `在 ${c.location} 配置 ${m.id}，使用 ${c.primaryProtocol} 接
       <a class="accent" href={withBase(`/fix/${c.fix}/`)}>查看相关报错排查 →</a>
     </section>
   </div>
-  <details class="card pad mt-5">
-    <summary class="cursor-pointer font-semibold">展开 {m.id} 终端验证命令 · {c.primaryProtocol}</summary>
+  <details class="panel verify">
+    <summary class="cursor-pointer font-semibold">{m.id} 终端验证命令 · {c.primaryProtocol}</summary>
     <p class="mt-2">
       请先设置环境变量 <code>CAPY_API_KEY</code>。{
         c.slug === 'claude-code' ? '此处为 X-Api-Key 写法，如需 Bearer 可在上方配置台切换。' : ''
@@ -80,6 +89,9 @@ const desc = `在 ${c.location} 配置 ${m.id}，使用 ${c.primaryProtocol} 接
     summary="在控制台创建专属 API Key，粘贴上方配置即可开始调用；团队批量接入或并发需求欢迎直接联系。"
   />
   <p class="fine mt-4">
-    参考档位 · {m.officialPricing.tierNote} · <a class="accent" href={withBase('/pricing/')}>计算月度成本 →</a>
+    {m.capyPricing.note} · 参考档位 · {m.officialPricing.tierNote} · <a
+      class="accent"
+      href={withBase('/pricing/')}>计算月度成本 →</a
+    >
   </p>
 </BaseLayout>

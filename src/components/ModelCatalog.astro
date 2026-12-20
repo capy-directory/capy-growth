@@ -1,193 +1,231 @@
 ---
-import { catalog } from '../lib/data'
+import { catalog, getCompatibleSetupPairs } from '../lib/data'
+import { billingLabels, price, tier } from '../lib/catalog-display'
 import { withBase } from '../lib/url-safety'
 interface Props {
   defaultLimit?: number
-  heading?: string
 }
-const { defaultLimit = 0, heading = '在售模型与实时参考价' } = Astro.props
-const vendors = ['Anthropic', 'OpenAI', 'Google', 'DeepSeek', '智谱', 'Moonshot', '阿里巴巴']
-const chatCount = catalog.filter((m) => m.category === 'chat').length
-const imageCount = catalog.filter((m) => m.category === 'image').length
-const maxTps = Math.max(...catalog.map((m) => m.throughputTps ?? 0), 200)
-const fmtNum = (n: number) => String(n)
-const fmtRange = (min?: number, max?: number) => {
-  if (typeof min !== 'number' || typeof max !== 'number') return '—'
-  return min === max ? `Ⓥ ${fmtNum(min)}` : `Ⓥ ${fmtNum(min)}–${fmtNum(max)}`
-}
-const tierOf = (item: (typeof catalog)[number]) => {
-  if (item.billing === 'per_call') return 'per_call'
-  const inp = item.inputMin ?? 999
-  if (inp <= 1) return 'economy'
-  if (inp <= 5) return 'standard'
-  return 'flagship'
+const { defaultLimit = 0 } = Astro.props
+const vendors = [...new Set(catalog.map((m) => m.vendor))]
+const pairs = getCompatibleSetupPairs()
+const count = (field: 'category' | 'vendor', value: string) =>
+  catalog.filter((m) => m[field] === value).length
+const tiers = {
+  all: '全部价格',
+  economy: '经济 ≤ Ⓥ 1',
+  standard: '主力 Ⓥ 1–5',
+  flagship: '旗舰 > Ⓥ 5',
+  per_call: '按次生图',
 }
 ---
 
-<section class="card catalog-card" data-catalog-root data-default-limit={String(defaultLimit)}>
-  <div class="catalog-toolbar">
-    <div class="catalog-filter-rows">
-      <div class="filter-group" role="group" aria-label="按类别筛选">
-        <span class="filter-label">类别</span>
-        <button type="button" class="pill-btn" data-cat-filter="all" aria-pressed="true">
-          全部 ({catalog.length})
-        </button>
-        <button type="button" class="pill-btn" data-cat-filter="chat" aria-pressed="false">
-          对话 ({chatCount})
-        </button>
-        <button type="button" class="pill-btn" data-cat-filter="image" aria-pressed="false">
-          生图 ({imageCount})
-        </button>
-      </div>
-      <div class="filter-group" role="group" aria-label="按厂商筛选">
-        <span class="filter-label">厂商</span>
-        <button type="button" class="pill-btn" data-vendor-filter="all" aria-pressed="true">
-          全部厂商
-        </button>
-        {
-          vendors.map((v) => (
-            <button type="button" class="pill-btn" data-vendor-filter={v} aria-pressed="false">
-              {v}
-            </button>
-          ))
-        }
-      </div>
+<section
+  class="catalog"
+  data-catalog-root
+  data-default-limit={defaultLimit}
+  data-layout="list"
+  aria-label="模型筛选与价格"
+>
+  <aside class="filters">
+    <div class="filter-head">
+      <button type="button" data-filter-toggle aria-expanded="false" aria-controls="dimensions"
+        >筛选条件</button
+      ><strong>筛选条件</strong><button type="button" data-reset>重置</button>
     </div>
-
-    <div class="catalog-controls">
-      <select class="catalog-sort" data-tier-filter aria-label="按价格档位筛选">
-        <option value="all">全部价格档位</option>
-        <option value="economy">经济对话（输入 ≤ Ⓥ 1 / 1M）</option>
-        <option value="standard">主力对话（输入 Ⓥ 1–5 / 1M）</option>
-        <option value="flagship">旗舰对话（输入 &gt; Ⓥ 5 / 1M）</option>
-        <option value="per_call">按次生图（Ⓥ 0.06–0.12 / 次）</option>
-      </select>
-      <select class="catalog-sort" data-catalog-sort aria-label="排序方式">
-        <option value="featured">推荐排序</option>
-        <option value="input_asc">输入/单次价：低 → 高（按区间下限）</option>
-        <option value="output_asc">输出/单次价：低 → 高（按区间下限）</option>
-        <option value="tps_desc">控制台参考吞吐：高 → 低</option>
-      </select>
-      <input
-        type="search"
-        class="catalog-search"
-        data-catalog-search
-        placeholder="搜索 sonnet / astra / deepseek / banana"
-        aria-label="搜索模型"
-      />
-    </div>
-  </div>
-  <div class="scroll">
-    <table>
-      <thead>
-        <tr>
-          <th>模型 ID / 厂商</th>
-          <th>通道分组</th>
-          <th>输入 / 1M（或单次）</th>
-          <th>输出 / 1M</th>
-          <th>折扣与控制台参考吞吐</th>
-          <th>操作</th>
-        </tr>
-      </thead>
-      <tbody>
-        {
-          catalog.map((item, idx) => {
-            const setupHref = item.setupSlug
-              ? withBase(
-                  `/setup/${item.vendor === 'OpenAI' ? 'codex-cli' : 'cline'}/${item.setupSlug}/`,
-                )
-              : 'https://api.capy.top/pricing'
-            const inputSort = item.billing === 'per_call' ? (item.callMin ?? 999) : (item.inputMin ?? 999)
-            const outputSort = item.billing === 'per_call' ? (item.callMin ?? 999) : (item.outputMin ?? 999)
-            const tpsPct = item.throughputTps ? Math.min(100, Math.round((item.throughputTps / maxTps) * 100)) : 0
-            return (
-              <tr
-                data-model-id={item.id}
-                data-vendor={item.vendor}
-                data-category={item.category}
-                data-billing={item.billing}
-                data-tier={tierOf(item)}
-                data-order={String(idx)}
-                data-input={String(inputSort)}
-                data-output={String(outputSort)}
-                data-tps={String(item.throughputTps ?? 0)}
-                data-search={`${item.id} ${item.vendor} ${item.group} ${item.category} ${item.discountLabel ?? ''}`}
+    <div id="dimensions">
+      <div>
+        <div class="filter-group" role="group" aria-label="模态">
+          <h3>模态</h3>
+          {
+            Object.entries({ all: '全部', chat: '对话', image: '生图' }).map(([key, label]) => (
+              <button
+                type="button"
+                data-cat-filter={key}
+                aria-pressed={key === 'all' ? 'true' : 'false'}
               >
-                <td>
-                  <div class="model-id-cell">
-                    <code>{item.id}</code>
-                    <button type="button" class="copy-mini" data-copy-text={item.id}>
-                      复制
-                    </button>
-                  </div>
-                  <small>
-                    {item.vendor}
-                    {item.score ? ` · 能力指数 ${item.score}` : ''}
-                  </small>
-                </td>
-                <td>
-                  <span class="tag-muted">{item.group}</span>
-                </td>
-                <td>
-                  <span class="num-strong">
-                    {item.billing === 'per_call'
-                      ? `${fmtRange(item.callMin, item.callMax)} / 次`
-                      : fmtRange(item.inputMin, item.inputMax)}
-                  </span>
-                  {item.cachePrice !== null && <small>缓存 Ⓥ {fmtNum(item.cachePrice)}</small>}
-                </td>
-                <td>
-                  <span class="num-strong">
-                    {item.billing === 'per_call'
-                      ? '按次计费'
-                      : fmtRange(item.outputMin, item.outputMax)}
-                  </span>
-                  {item.billing === 'offpeak' && <small>谷时 / 高峰两档</small>}
-                  {item.billing === 'tiered' && <small>按上下文档位阶梯</small>}
-                </td>
-                <td>
-                  <div class="metric-cell">
-                    {item.discountLabel && <span class="tag-accent">{item.discountLabel}</span>}
-                    {item.throughputTps && (
-                      <span class="tps-pill" title={`控制台参考吞吐 ${item.throughputTps} tokens/s`}>
-                        <span class="tps-bar" style={`width:${tpsPct}%`} aria-hidden="true"></span>
-                        <span class="tps-val">{item.throughputTps} t/s</span>
-                      </span>
+                {label}
+                <span>{key === 'all' ? catalog.length : count('category', key)}</span>
+              </button>
+            ))
+          }
+        </div>
+        <div class="filter-group" role="group" aria-label="价格档位">
+          <h3>价格档位 <small>按输入价下限 / 1M</small></h3>
+          {
+            Object.entries(tiers).map(([key, label]) => (
+              <button
+                type="button"
+                data-tier-filter={key}
+                aria-pressed={key === 'all' ? 'true' : 'false'}
+              >
+                {label}
+              </button>
+            ))
+          }
+        </div>
+        <div class="filter-group" role="group" aria-label="厂商系列">
+          <h3>厂商系列</h3>
+          {
+            ['all', ...vendors].map((v) => (
+              <button type="button" data-vendor-filter={v} aria-pressed={v === 'all' ? 'true' : 'false'}>
+                {v === 'all' ? '全部厂商' : v}
+                <span>{v === 'all' ? catalog.length : count('vendor', v)}</span>
+              </button>
+            ))
+          }
+        </div>
+        <div class="filter-group">
+          <h3>计费与特惠</h3>
+          <select data-billing-filter aria-label="计费方式">
+            <option value="all">全部计费方式</option>
+            {Object.entries(billingLabels).map(([key, label]) => <option value={key}>{label}</option>)}
+          </select>
+          <label class="check"><input type="checkbox" data-discount-filter />仅看特惠折扣</label>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="catalog-main">
+    <div class="catalog-tools">
+      <div class="search">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          aria-hidden="true"><circle cx="8" cy="8" r="6"></circle><path d="M12.5 12.5L18 18"></path></svg
+        ><input
+          type="search"
+          data-catalog-search
+          placeholder="搜索模型、厂商或通道"
+          aria-label="搜索模型、厂商或通道"
+        />
+      </div>
+      <select data-catalog-sort aria-label="排序方式">
+        <option value="featured">推荐排序</option>
+        <option value="input_asc">输入 / 单次价 ↑</option>
+        <option value="output_asc">输出 / 单次价 ↑</option>
+        <option value="tps_desc">参考吞吐 ↓</option>
+      </select>
+      <div class="segments" role="group" aria-label="目录视图">
+        <button type="button" data-catalog-view="list" aria-pressed="true">List 列表</button>
+        <button type="button" data-catalog-view="table" aria-pressed="false">Table 表格</button>
+      </div>
+    </div>
+    <div class="catalog-note">
+      <span data-catalog-count role="status">共 {catalog.length} 款</span><span
+        >对话按百万词元，生图按次。价格按区间下限分组排序，吞吐为控制台参考值。</span>
+    </div>
+    <div class="scroll">
+      <table aria-label="模型与公开价格">
+        <thead
+          ><tr
+            ><th>模型 ID</th><th>通道</th><th>厂商与计费</th><th>输入 / 单次</th><th>输出</th><th
+              >缓存</th
+            ><th>吞吐与折扣</th><th>接入</th></tr
+          ></thead
+        >
+        <tbody>
+          {
+            catalog.map((m, idx) => {
+              const perCall = m.billing === 'per_call'
+              const discount = m.discountLabel?.includes('折') ? m.discountLabel : null
+              const preferred =
+                m.vendor === 'OpenAI' ? 'codex-cli' : m.vendor === 'Anthropic' ? 'claude-code' : 'cline'
+              const setup = pairs.find(
+                (p) => p.model.slug === m.setupSlug && p.client.slug === preferred,
+              )
+              return (
+                <tr
+                  data-model-id={m.id}
+                  data-vendor={m.vendor}
+                  data-category={m.category}
+                  data-tier={tier(m)}
+                  data-billing={m.billing}
+                  data-discount={discount ? 'yes' : 'no'}
+                  data-input={perCall ? m.callMin : m.inputMin}
+                  data-output={perCall ? m.callMin : m.outputMin}
+                  data-tps={m.throughputTps ?? 0}
+                  data-order={idx}
+                  data-search={`${m.id} ${m.vendor} ${m.group} ${m.category} ${perCall ? '生图' : '对话'} ${billingLabels[m.billing]} ${discount ?? ''}`.toLowerCase()}
+                >
+                  <th scope="row">
+                    <div class="model-title">
+                      <>
+                        <span class="vendor-mark" aria-hidden="true">
+                          {m.vendor[0]}
+                        </span>
+                        <code>{m.id}</code>
+                        <span class="modality">{perCall ? 'T → 🖼' : 'T → T'}</span>
+                        <button type="button" data-copy-text={m.id} aria-label={`复制 ${m.id}`}>
+                          复制
+                        </button>
+                      </>
+                    </div>
+                  </th>
+                  <td class="summary">
+                    {m.group}
+                    <span class="list-only">
+                      {' '}
+                      · {perCall ? '文本生成图像' : '文本对话'}
+                      {m.score != null ? ` · 能力指数 ${m.score}` : ''}
+                    </span>
+                  </td>
+                  <td class="by">
+                    <span class="list-only">by </span>
+                    {m.vendor} · {billingLabels[m.billing]}
+                  </td>
+                  <td class="rate">
+                    <span class="list-only">{perCall ? '单次' : '输入'} </span>
+                    {perCall ? price(m.callMin, m.callMax) : price(m.inputMin, m.inputMax)}
+                  </td>
+                  <td class:list={['rate', { 'table-only': perCall }]}>
+                    <span class="list-only">输出 </span>
+                    {price(m.outputMin, m.outputMax)}
+                  </td>
+                  <td class:list={['rate', { 'table-only': m.cachePrice == null }]}>
+                    <span class="list-only">缓存 </span>
+                    {price(m.cachePrice ?? undefined)}
+                  </td>
+                  <td class="speed">
+                    {m.throughputTps != null && (
+                      <strong>
+                        {m.throughputTps} <small>t/s</small>
+                      </strong>
                     )}
-                    {!item.discountLabel && !item.throughputTps && <span class="fine">标准按量</span>}
-                  </div>
-                </td>
-                <td>
-                  {item.setupSlug ? (
-                    <a class="accent" href={setupHref}>
-                      接入 →
+                    {discount && <span class="tag-accent">{discount}</span>}
+                    {!discount && !m.throughputTps && <span class="table-only">—</span>}
+                  </td>
+                  <td class="connect">
+                    <a
+                      class="accent"
+                      href={setup ? withBase(setup.path) : 'https://api.capy.top/pricing'}
+                      rel="noreferrer"
+                    >
+                      {setup ? '接入 →' : '控制台接入 ↗'}
                     </a>
-                  ) : (
-                    <a class="accent" href="https://api.capy.top/pricing" rel="noreferrer">
-                      控制台 ↗
-                    </a>
-                  )}
-                </td>
-              </tr>
-            )
-          })
-        }
-      </tbody>
-    </table>
-  </div>
-  <div class="catalog-footer">
-    <span class="fine" data-catalog-count>{heading} · 共 {catalog.length} 款</span>
-    <div class="flex items-center gap-3 flex-wrap">
+                  </td>
+                </tr>
+              )
+            })
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="empty" data-empty hidden>
+      没有符合条件的模型。<button type="button" data-reset class="accent">清除筛选</button>
+    </div>
+    <div class="catalog-foot">
       {
         defaultLimit > 0 && (
           <button type="button" class="btn-secondary" data-catalog-expand>
-            展开全部 {catalog.length} 款在售模型
+            展开全部 {catalog.length} 款模型
           </button>
         )
       }
-      <a class="accent" href="https://api.capy.top/pricing" rel="noreferrer">
-        在控制台查看全部 77 款模型 ↗
-      </a>
+      <a class="accent" href="https://api.capy.top/pricing" rel="noreferrer">查看控制台价目 ↗</a>
     </div>
   </div>
 </section>

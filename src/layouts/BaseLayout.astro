@@ -14,9 +14,10 @@ const path = rawPath.startsWith('/token') ? rawPath : withBase(rawPath)
 const { url, ld } = pageSeo(origin, path, title, description)
 const nav = [
   [withBase('/'), '概览'],
-  [withBase('/pricing/'), '模型与价格'],
+  [withBase('/pricing/'), '模型目录'],
   [withBase('/setup/'), '客户端接入'],
   [withBase('/fix/'), '故障排查'],
+  [withBase('/status/'), '运行状态'],
   [withBase('/enterprise/'), '企业方案'],
 ]
 ---
@@ -28,7 +29,7 @@ const nav = [
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title} · 卡皮词元</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="theme-color" content="#08090a" />
     <meta name="referrer" content="no-referrer" />
     {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:type" content="website" />
@@ -40,7 +41,14 @@ const nav = [
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={`${title} · 卡皮词元`} />
     <meta name="twitter:description" content={description} />
-    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link
+      rel="preload"
+      href={withBase('/fonts/inter-400-7.woff2')}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="icon" href={withBase('/brand/capy-mark.svg')} type="image/svg+xml" />
     <link rel="canonical" href={url} />
     <link rel="alternate" type="text/plain" href={withBase('/llms.txt')} title="Capy Token llms.txt" />
     <link
@@ -52,6 +60,7 @@ const nav = [
     <script type="application/ld+json" is:inline set:html={safeJsonLd(ld)} />
   </head>
   <body>
+    <a class="skip" href="#main">跳到正文</a>
     <header class="site-nav">
       <div class="nav-inner">
         <a class="nav-logo" href={withBase('/')} aria-label="Capy Token 卡皮词元首页">
@@ -71,7 +80,7 @@ const nav = [
           />
           <span class="brand-sub">TOKEN</span>
         </a>
-        <nav class="nav-pages" aria-label="主导航">
+        <nav class="nav-pages" id="navigation" aria-label="主导航">
           {
             nav.map(([href, label]) => (
               <a
@@ -88,15 +97,12 @@ const nav = [
         </nav>
         <div class="nav-tools">
           <a class="nav-back" href="https://capy.top/" title="返回 Capy 资本情报主站">主站 ↗</a>
-          <button
-            type="button"
-            class="theme-btn"
-            data-theme-toggle
-            aria-label="切换到浅色模式"
-          >
+          <button type="button" class="theme-btn" data-theme-toggle aria-label="切换到浅色模式">
             <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="4"></circle>
-              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"></path>
+              <path
+                d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"
+              ></path>
             </svg>
             <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -109,10 +115,20 @@ const nav = [
           >
             获取 API Key →
           </a>
+          <button
+            class="menu-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="navigation"
+            aria-label="主导航菜单"
+            ><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"
+              ><path d="M2 6h16M2 14h16"></path></svg
+            ></button
+          >
         </div>
       </div>
     </header>
-    <main class="wrap"><slot /></main>
+    <main class="wrap" id="main"><slot /></main>
     <footer class="pfoot">
       <div class="pfoot-grid">
         <div class="pfoot-left">
@@ -133,7 +149,10 @@ const nav = [
             />
             <span class="brand-sub">TOKEN</span>
           </a>
-          <p>统一大模型词元与多模态推理接口，原生兼容 OpenAI / Anthropic 协议，面向高频 AI 编程与自动化 Agent 工作流。</p>
+          <p>
+            统一大模型词元与多模态推理接口，原生兼容 OpenAI / Anthropic 协议，面向高频 AI 编程与自动化
+            Agent 工作流。
+          </p>
           <div class="endpoint-pill">
             <code>https://api.capy.top/v1</code>
             <button type="button" data-copy-text="https://api.capy.top/v1">复制</button>
@@ -142,7 +161,7 @@ const nav = [
         <div class="pfoot-cols">
           <div class="pfoot-col">
             <h4>模型与开发</h4>
-            <a href={withBase('/pricing/')}>模型广场与价格</a>
+            <a href={withBase('/pricing/')}>模型目录与价格</a>
             <a href={withBase('/setup/')}>客户端接入指南</a>
             <a href={withBase('/fix/')}>报错急救与迁移</a>
             <a href={withBase('/status/')}>协议状态与基准</a>
@@ -168,6 +187,10 @@ const nav = [
         <span>OpenAI Chat / Responses · Anthropic Messages · 1 Ⓥ = $1.00 公开参考换算</span>
       </div>
     </footer>
-    <script is:inline type="module" src={withBase('/_astro/shell-client.js')}></script>
+    <script
+      is:inline
+      type="module"
+      src={withBase(import.meta.env.DEV ? '/src/lib/shell-client.ts' : '/_astro/shell-client.js')}
+    ></script>
   </body>
 </html>

@@ -1,11 +1,16 @@
 ---
 import { catalog } from '../lib/data'
+const presets = [
+  { name: '个人日用', input: 5, output: 1 },
+  { name: '重度 Agent', input: 30, output: 6 },
+  { name: '10 人团队', input: 150, output: 30 },
+]
 const chatModels = catalog.filter((m) => m.category === 'chat')
 ---
 
-<section class="card calculator" aria-label="月度用量成本估算">
+<section class="panel calculator" aria-label="月度用量成本估算">
   <div class="controls">
-    <label
+    <div class="section-kicker">USAGE / 月度用量</div><label
       >选择模型<select id="plan"
         >{
           chatModels.map((m) => (
@@ -16,6 +21,18 @@ const chatModels = catalog.filter((m) => m.category === 'chat')
         }</select
       ></label
     >
+    <div class="presets" role="group" aria-label="快捷用量预设">
+      {
+        presets.map(({ name, input, output }) => (
+          <button type="button" data-usage={`${input},${output}`}>
+            {name}
+            <small>
+              {input}M / {output}M
+            </small>
+          </button>
+        ))
+      }
+    </div>
     <div class="row">
       <label
         >月输入（百万词元）<input
@@ -45,11 +62,13 @@ const chatModels = catalog.filter((m) => m.category === 'chat')
     <p id="basis" class="fine"></p>
   </div>
   <div class="estimate" aria-live="polite">
-    <span id="method">月度预估费用</span>
+    <div class="section-kicker">ESTIMATE / 月度预估</div><span id="method">月度预估费用</span>
     <strong id="estimate">—</strong>
     <p id="official"></p>
     <p id="difference"></p>
-    <p class="fine">按 1 Ⓥ = $1.00 公开参考换算，未含缓存命中折扣；实际结算以 api.capy.top 控制台明细为准。</p>
+    <p class="fine">
+      按 1 Ⓥ = $1.00 公开参考换算，未含缓存命中折扣；实际结算以 api.capy.top 控制台明细为准。
+    </p>
   </div>
 </section>
 <script>
@@ -82,18 +101,27 @@ const chatModels = catalog.filter((m) => m.category === 'chat')
             saved >= 0
               ? `每月预计省 ${usd.format(saved)}（${item.discountLabel ?? '低于官方参考价'}）`
               : `与官方差额 ${usd.format(Math.abs(saved))}`
-          el('basis').textContent = `${flagship.officialPricing.tierNote} · ${item.group}${item.throughputTps ? ` · ${item.throughputTps} t/s` : ''}`
+          el('basis').textContent =
+            `${flagship.officialPricing.tierNote} · ${item.group}${item.throughputTps ? ` · ${item.throughputTps} t/s` : ''}`
         } else {
-          el('official').textContent = `单价：输入 Ⓥ ${item.inputMin} / 输出 Ⓥ ${item.outputMin}（每百万词元）`
-          el('difference').textContent = item.discountLabel ? `折扣参考：${item.discountLabel}` : '按实际词元用量扣费'
-          el('basis').textContent = `${item.group}${item.cachePrice !== null ? ` · 缓存 Ⓥ ${item.cachePrice}` : ''}`
+          el('official').textContent =
+            `单价：输入 Ⓥ ${item.inputMin} / 输出 Ⓥ ${item.outputMin}（每百万词元）`
+          el('difference').textContent = item.discountLabel
+            ? `折扣参考：${item.discountLabel}`
+            : '按实际词元用量扣费'
+          el('basis').textContent =
+            `${item.group}${item.cachePrice !== null ? ` · 缓存 Ⓥ ${item.cachePrice}` : ''}`
         }
       } else {
         el('method').textContent =
-          item.billing === 'offpeak' ? `${item.group} · 谷时–高峰区间月费` : `${item.group} · 阶梯档位区间月费`
+          item.billing === 'offpeak'
+            ? `${item.group} · 谷时–高峰区间月费`
+            : `${item.group} · 阶梯档位区间月费`
         el('estimate').textContent = `${usd.format(range.min)} – ${usd.format(range.max)}`
         if (flagship) {
-          const official = flagship.officialPricing.inputPer1MUsd * num('in') + flagship.officialPricing.outputPer1MUsd * num('out')
+          const official =
+            flagship.officialPricing.inputPer1MUsd * num('in') +
+            flagship.officialPricing.outputPer1MUsd * num('out')
           el('official').textContent = '官方标准档月费 ' + usd.format(official)
           const saveMin = official - range.max
           const saveMax = official - range.min
@@ -103,9 +131,13 @@ const chatModels = catalog.filter((m) => m.category === 'chat')
               : `按上下文长度或时段在区间内计费`
           el('basis').textContent = `${flagship.capyPricing.note}`
         } else {
-          el('official').textContent = `输入 Ⓥ ${item.inputMin}–${item.inputMax} · 输出 Ⓥ ${item.outputMin}–${item.outputMax}`
-          el('difference').textContent = item.discountLabel ? `折扣参考：${item.discountLabel}` : '按实际档位自动计费'
-          el('basis').textContent = `${item.group}${item.throughputTps ? ` · ${item.throughputTps} t/s` : ''}`
+          el('official').textContent =
+            `输入 Ⓥ ${item.inputMin}–${item.inputMax} · 输出 Ⓥ ${item.outputMin}–${item.outputMax}`
+          el('difference').textContent = item.discountLabel
+            ? `折扣参考：${item.discountLabel}`
+            : '按实际档位自动计费'
+          el('basis').textContent =
+            `${item.group}${item.throughputTps ? ` · ${item.throughputTps} t/s` : ''}`
         }
       }
     } catch {

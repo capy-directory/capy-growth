@@ -17,8 +17,9 @@ const model =
 const initial = buildConfig(client, model)
 ---
 
-<section class="builder card" data-builder aria-label="生成接入配置">
+<section class="builder panel" data-builder aria-label="生成接入配置">
   <div class="controls">
+    <div class="section-kicker">CONFIG / 本地配置</div>
     <div class="row">
       <label
         >客户端<select id="client"
@@ -51,7 +52,7 @@ const initial = buildConfig(client, model)
         ><option value="x-api-key">X-Api-Key</option><option value="bearer">Bearer</option></select
       >
     </label>
-    <label for="key">API Key <small>可选，仅在浏览器内存拼接复制</small></label>
+    <label for="key">API Key <small>可选，仅用于单独复制</small></label>
     <div class="key">
       <input
         type="password"
@@ -62,7 +63,7 @@ const initial = buildConfig(client, model)
         autocapitalize="none"
       /><button type="button" id="reveal">显示</button>
     </div>
-    <p class="fine" id="privacy">密钥不落盘、不上报。命令行片段统一读取环境变量。</p>
+    <p class="fine" id="privacy">密钥仅存于浏览器内存。预览保留占位符，命令行从环境变量读取。</p>
     <div class="fields">
       {
         ['Base URL', 'Model ID', 'API Key'].map((name, i) => (
@@ -78,7 +79,7 @@ const initial = buildConfig(client, model)
     >
   </div>
   <div class="terminal">
-    <div class="tabs">
+    <div class="tabs" role="group" aria-label="配置格式">
       {
         ['配置文件', 'Bash', 'PowerShell', 'curl', 'curl.exe'].map((t, i) => (
           <button type="button" data-view={i} aria-pressed={i === 0 ? 'true' : 'false'}>

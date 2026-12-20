@@ -1,0 +1,16 @@
+---
+interface Props {
+  slug: string
+}
+const labels: Record<string, string> = {
+  'anthropic-account-billing-verification': '账单',
+  'cursor-custom-api-key-model-not-found': '模型',
+  'gemini-api-region-quota-errors': '配额',
+  'deepseek-api-server-busy-timeout': '超时',
+  'roo-code-archived-migration': '迁移',
+}
+const { slug } = Astro.props
+const label = labels[slug] ?? slug.match(/-(\d{3})-/)?.[1]
+---
+
+<span class="incident" data-kind={label}>{label}</span>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
+import { withBase } from '../lib/url-safety'
 import InquiryForm from '../components/InquiryForm.astro'
 ---
 
@@ -7,33 +8,40 @@ import InquiryForm from '../components/InquiryForm.astro'
   title="企业与团队高并发词元方案"
   description="面向 AI 研发团队与高频 Agent 工作流，提供多模型统一词元接口、专属分组折扣、高并发保障与 1 对 1 接入支持。"
 >
-  <div class="intro">
-    <div class="eyebrow">ENTERPRISE &amp; TEAMS</div>
-    <h1>团队高并发方案与专属折扣</h1>
-    <p>
-      适合月消耗 $500+ 的 AI 创业团队、自动化工作流与重度 Claude Code / Codex / Cline 开发者。留下一条联系方式，直接沟通分组费率、并发额度与接入支持。
-    </p>
+  <div class="intro commercial">
+    <div>
+      <div class="eyebrow">ENTERPRISE &amp; TEAMS</div>
+      <h1>企业高并发与专属折扣</h1>
+    </div><div>
+      <p>
+        面向月消耗 $500+ 的 AI 产品研发团队、自动化 CI Agent 与重度 Claude Code / Codex 组织。统一结算、调用明细实时可查，直接沟通分组费率与通道配额。
+      </p>
+      <a class="accent" href={withBase('/pricing/')}>先估算团队月度成本 →</a>
+    </div>
   </div>
 
-  <div class="grid md:grid-cols-3 gap-4 mb-6">
-    <section class="card pad">
+  <div class="offerings">
+    <section>
+      <div class="section-kicker">01 / CUSTOM TIERS</div>
       <h2>专属分组费率</h2>
-      <p>按团队实际月度词元用量评估专属分组倍率，调用明细与账单实时可查。</p>
+      <p>按团队真实月度词元结构评估专属分组倍率，不绑死单一模型厂商，每笔调用账单透明可核对。</p>
     </section>
-    <section class="card pad">
-      <h2>多协议稳态调度</h2>
-      <p>原生覆盖 OpenAI Chat、Responses 与 Anthropic Messages 协议，降低单通道限流中断。</p>
+    <section>
+      <div class="section-kicker">02 / MULTI-PROTOCOL</div>
+      <h2>原生多协议稳态调度</h2>
+      <p>原生透传 OpenAI Chat、Responses 与 Anthropic Messages 协议，兼顾 Prompt Caching 与工具调用链。</p>
     </section>
-    <section class="card pad">
-      <h2>1 对 1 接入支持</h2>
-      <p>覆盖自托管 Open WebUI、团队统一网关与 CI Agent 场景，直接协助排错上线。</p>
+    <section>
+      <div class="section-kicker">03 / DIRECT SUPPORT</div>
+      <h2>工程师 1 对 1 上线支持</h2>
+      <p>覆盖自托管 Open WebUI、团队内部网关与高频自动化编码工作流，直接协助配置联调与排障。</p>
     </section>
   </div>
 
   <InquiryForm
     defaultIntent="enterprise"
     defaultBudget="500_2000"
-    title="留下联系方式，获取专属报价与测试额度"
-    subtitle="提交后立即生成咨询单号，工作日 2 小时内直接联系。"
+    title="咨询团队报价与测试额度"
+    subtitle="提交后可获得咨询单号。请留一个方便联系的账号，以便确认用量与并发需求。"
   />
 </BaseLayout>

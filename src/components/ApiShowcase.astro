@@ -1,4 +1,7 @@
 ---
+import CodeCanvas from './CodeCanvas.astro'
+import { withBase } from '../lib/url-safety'
+import { price } from '../lib/catalog-display'
 import { catalog } from '../lib/data'
 
 const byId = new Map(catalog.map((m) => [m.id, m]))
@@ -6,6 +9,9 @@ const sonnet = byId.get('claude-sonnet-5-5')!
 const opus = byId.get('claude-opus-5-5')!
 const astra = byId.get('gpt-6.3-astra')!
 const sol = byId.get('gpt-6.2-sol')!
+
+const image = byId.get('gemini-nano-banana-2.1-jpg')!
+const imageMeta = `${image.id} · ${price(image.callMin, image.callMax)} / 次`
 
 interface DemoTab {
   id: string
@@ -50,9 +56,7 @@ data: {"id":"chatcmpl_example","object":"chat.completion.chunk","model":"${sonne
 
 data: {"id":"chatcmpl_example","object":"chat.completion.chunk","model":"${sonnet.id}","choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":28,"completion_tokens":214,"total_tokens":242}}
 
-data: [DONE]
-
-`,
+data: [DONE]\n\n`,
     meta: `目录公开价：${sonnet.id} · 输入 Ⓥ ${sonnet.inputMin} / 1M · 输出 Ⓥ ${sonnet.outputMin} / 1M · ${sonnet.discountLabel}`,
   },
   {
@@ -96,7 +100,7 @@ print(msg.content[0].text)`,
   },
   {
     id: 'curl',
-    label: 'curl',
+    label: 'HTTP / curl',
     endpoint: 'POST https://api.capy.top/v1/responses',
     protocol: 'OpenAI Responses · JSON 响应样例',
     code: `curl https://api.capy.top/v1/responses \\
@@ -129,7 +133,7 @@ print(msg.content[0].text)`,
   {
     id: 'claude-code',
     label: 'Claude Code',
-    endpoint: '~/.claude/settings.json',
+    endpoint: 'Shell · 环境变量',
     protocol: 'Anthropic 原生协议 · 终端示意',
     code: `export ANTHROPIC_BASE_URL="https://api.capy.top"
 export ANTHROPIC_API_KEY="$CAPY_API_KEY"
@@ -171,79 +175,107 @@ wire_api = "responses"`,
 • Executed npm test          -> all tests passed`,
     meta: `目录公开价：${sol.id} · 输入 Ⓥ ${sol.inputMin}–${sol.inputMax} / 1M · ${sol.discountLabel}`,
   },
+  {
+    id: 'image',
+    label: 'Image API',
+    endpoint: 'POST https://api.capy.top/v1/images/generations',
+    protocol: 'OpenAI Images · 请求格式示例',
+    code: `# OpenAI Images 格式示例
+curl https://api.capy.top/v1/images/generations \\
+  -H "Authorization: Bearer $CAPY_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "${image.id}",
+    "prompt": "工业设计摄影，深色金属计算模块，柔和侧光",
+    "n": 1
+  }'`,
+    response: '',
+    meta: imageMeta,
+  },
 ]
 ---
 
-<section class="workbench card" data-api-showcase aria-label="API 协议调用与响应格式样例">
-  <div class="workbench-head">
-    <div class="workbench-tabs" role="tablist" aria-label="切换语言或客户端调用示例">
+<section class="workbench panel" data-api-showcase aria-label="请求与响应样例">
+  <div class="request-pane">
+    <div class="tabs" role="tablist" aria-label="选择调用方式">
       {
-        tabs.map((tab, idx) => (
+        tabs.map((tab, i) => (
           <button
             type="button"
             role="tab"
             id={`wb-tab-${tab.id}`}
-            aria-controls={`wb-panel-${tab.id}`}
-            tabindex={idx === 0 ? 0 : -1}
-            class="wb-tab"
+            aria-controls={`wb-panel-${tab.id} wb-output-${tab.id}`}
+            tabindex={i === 0 ? 0 : -1}
             data-demo-tab={tab.id}
-            aria-selected={idx === 0 ? 'true' : 'false'}
+            aria-selected={i === 0 ? 'true' : 'false'}
           >
             {tab.label}
           </button>
         ))
       }
     </div>
-    <div class="workbench-tools">
-      <button type="button" class="wb-action" data-demo-replay>按行预览样例</button>
-      <button type="button" class="wb-action" data-demo-copy>复制代码</button>
+    <div class="pane-bar">
+      <code data-demo-endpoint>{tabs[0].endpoint}</code><button
+        type="button"
+        data-demo-copy
+        aria-live="polite">复制代码</button>
     </div>
+    {
+      tabs.map((tab, i) => (
+        <div
+          id={`wb-panel-${tab.id}`}
+          role="tabpanel"
+          aria-labelledby={`wb-tab-${tab.id}`}
+          data-demo-code={tab.id}
+          data-endpoint={tab.endpoint}
+          data-protocol={tab.protocol}
+          data-meta={tab.meta}
+          hidden={i !== 0}
+        >
+          <CodeCanvas source={tab.code} />
+        </div>
+      ))
+    }
   </div>
-
-  <div class="workbench-grid">
-    <div class="workbench-pane">
+  <div class="result-pane">
+    <div data-response-tools>
       <div class="pane-bar">
-        <span class="pane-tag">REQUEST</span>
-        <code class="pane-meta" data-demo-endpoint>{tabs[0].endpoint}</code>
+        <span class="mono">OUTPUT / 静态格式样例</span><button type="button" data-demo-replay
+          >按行预览样例</button>
       </div>
-      {
-        tabs.map((tab, idx) => (
-          <div
-            class="demo-code"
-            id={`wb-panel-${tab.id}`}
-            role="tabpanel"
-            aria-labelledby={`wb-tab-${tab.id}`}
-            data-demo-code={tab.id}
-            data-endpoint={tab.endpoint}
-            data-protocol={tab.protocol}
-            data-meta={tab.meta}
-            hidden={idx !== 0}
-          ><code>{tab.code}</code></div>
-        ))
-      }
+      <div class="pane-bar" data-demo-protocol>{tabs[0].protocol}</div>
     </div>
-
-    <div class="workbench-pane workbench-pane-res">
-      <div class="pane-bar">
-        <span class="pane-tag pane-tag-ok">RESPONSE SAMPLE · 静态格式演示</span>
-        <span class="pane-meta" data-demo-protocol>{tabs[0].protocol}</span>
-      </div>
-      {
-        tabs.map((tab, idx) => (
-          <div
-            class="demo-code demo-code-res"
-            role="region"
-            aria-label={`${tab.label} 响应格式静态样例`}
-            data-demo-res={tab.id}
-            hidden={idx !== 0}
-          ><code>{tab.response}</code></div>
-        ))
-      }
-    </div>
+    {
+      tabs.map((tab, i) => (
+        <div
+          id={`wb-output-${tab.id}`}
+          role="region"
+          aria-label={`${tab.label} 静态样例`}
+          data-demo-res={tab.id}
+          hidden={i !== 0}
+        >
+          {tab.id === 'image' ? (
+            <figure class="sample-image">
+              <img
+                src={withBase('/gallery/hardware-node.webp')}
+                width="960"
+                height="720"
+                loading="lazy"
+                alt="工业硬件棚拍风格素材"
+              />
+              <figcaption>
+                <code>{imageMeta}</code>
+                <span>静态风格展示素材，非在线实时生成</span>
+              </figcaption>
+            </figure>
+          ) : (
+            <CodeCanvas source={tab.response} />
+          )}
+        </div>
+      ))
+    }
   </div>
-
   <div class="workbench-foot">
-    <span class="wb-foot-meta" data-demo-meta>{tabs[0].meta}</span>
-    <span class="wb-foot-hint">右侧为协议结构静态样例 · 实际调用请使用环境变量 <code>$CAPY_API_KEY</code></span>
+    <span data-demo-meta>{tabs[0].meta}</span><span>密钥从环境变量 <code>CAPY_API_KEY</code> 读取</span>
   </div>
 </section>

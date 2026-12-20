@@ -1,9 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
+import Metrics from '../components/Metrics.astro'
 import StatusBadge from '../components/StatusBadge.astro'
 import { benchmarks as b, catalog, models } from '../lib/data'
 const fmt = (n?: number | null) => (n == null ? '—' : n.toFixed(2))
+const monitored = models.filter((m) => m.benchmarkEnabled)
 const refTps = new Map(catalog.map((c) => [c.id, c.throughputTps]))
+const published = monitored.flatMap((m) => refTps.get(m.id) ?? [])
+const maxTps = Math.max(0, ...published)
+const attempts = b.results.reduce((total, row) => total + row.attempted, 0)
+const successes = b.results.reduce((total, row) => total + row.succeeded, 0)
 ---
 
 <BaseLayout
@@ -11,24 +17,33 @@ const refTps = new Map(catalog.map((c) => [c.id, c.throughputTps]))
   description="查看卡皮词元核心在售模型的控制台参考吞吐与流式探针采样记录。"
 >
   <div class="intro">
-    <div class="eyebrow">STATUS</div>
-    <h1>速率与运行状态</h1>
-    <div class="mt-3">
-      <StatusBadge ok={!b.stale}>
+    <div class="eyebrow">INFRASTRUCTURE / TELEMETRY</div>
+    <h1>模型吞吐参考与探针状态</h1>
+    <div class="metadata">
+      <StatusBadge ok={!b.stale && b.status === 'measured'}>
         {
           b.stale
             ? '探针快照待更新'
             : b.status === 'measured'
-              ? '自动探针运行正常'
-              : '控制台参考速率已核验'
+              ? '已有探针快照'
+              : b.status === 'partial'
+                ? '部分采样成功'
+                : '暂无探针采样'
         }
       </StatusBadge>
+      {b.measuredAt && <time datetime={b.measuredAt}>{b.measuredAt}</time>}
     </div>
-    <p>
-      下方汇总各主力模型的控制台公开参考吞吐；自动化流式探针启用后，将同步展示 TTFT 与端到端采样指标。
-    </p>
+    <p>进度条以表中最高参考吞吐为基准。实测列中的横线表示暂无样本，参考值不代表当前可用性。</p>
   </div>
-  <div class="card scroll">
+  <Metrics
+    items={[
+      [monitored.length, '纳入监测的模型'],
+      [published.length, '已公布参考吞吐'],
+      [maxTps ? `${maxTps} t/s` : '—', '最高参考吞吐'],
+      [attempts ? `${successes} / ${attempts}` : '—', '探针成功 / 尝试'],
+    ]}
+  />
+  <div class="panel scroll telemetry">
     <table>
       <thead>
         <tr>
@@ -42,26 +57,33 @@ const refTps = new Map(catalog.map((c) => [c.id, c.throughputTps]))
       </thead>
       <tbody>
         {
-          models
-            .filter((m) => m.benchmarkEnabled)
-            .map((m) => {
-              const r = b.results.find((r) => r.model === m.id),
-                v = r?.metrics,
-                tps = refTps.get(m.id)
-              return (
-                <tr>
-                  <td>
-                    <code>{m.id}</code>
-                    <small>{r?.protocol ?? m.protocols[0]}</small>
-                  </td>
-                  <td>{tps ? <span class="tag-ok">{tps} t/s</span> : <span class="fine">—</span>}</td>
-                  <td>{r ? `${r.succeeded} / ${r.attempted}` : '—'}</td>
-                  <td>{fmt(v?.ttftMs)}</td>
-                  <td>{fmt(v?.e2eTps)}</td>
-                  <td>{fmt(v?.genTps)}</td>
-                </tr>
-              )
-            })
+          monitored.map((m) => {
+            const r = b.results.find((r) => r.model === m.id),
+              v = r?.metrics,
+              tps = refTps.get(m.id)
+            return (
+              <tr>
+                <td>
+                  <code>{m.id}</code>
+                  <small>{r?.protocol ?? m.protocols[0]}</small>
+                </td>
+                <td>
+                  {tps ? (
+                    <div class="meter">
+                      <progress max={maxTps} value={tps} aria-label={m.id + ' 参考吞吐'} />
+                      {tps} t/s
+                    </div>
+                  ) : (
+                    <span class="fine">—</span>
+                  )}
+                </td>
+                <td>{r ? `${r.succeeded} / ${r.attempted}` : '—'}</td>
+                <td>{fmt(v?.ttftMs)}</td>
+                <td>{fmt(v?.e2eTps)}</td>
+                <td>{fmt(v?.genTps)}</td>
+              </tr>
+            )
+          })
         }
       </tbody>
     </table>

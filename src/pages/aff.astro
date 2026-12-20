@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
+import { withBase } from '../lib/url-safety'
 import InquiryForm from '../components/InquiryForm.astro'
 ---
 
@@ -7,24 +8,31 @@ import InquiryForm from '../components/InquiryForm.astro'
   title="开发者与博主返佣合作"
   description="加入卡皮词元推广合作计划：技术博主、AI 工具作者与开发者社群通过真实教程与开源工具推荐获得持续分成。"
 >
-  <div class="intro">
-    <div class="eyebrow">PARTNER &amp; AFFILIATE</div>
-    <h1>开发者与博主返佣合作</h1>
-    <p>
-      面向 AI 编程工具作者、独立开发者博主与技术社群主理人。基于真实接入教程与透明公开价推荐，提供独立邀请归因与持续复购分成。
-    </p>
+  <div class="intro commercial">
+    <div>
+      <div class="eyebrow">PARTNER &amp; AFFILIATE</div>
+      <h1>开发者与技术创作者返佣</h1>
+    </div><div>
+      <p>
+        面向开源工具作者、AI 编程博主与技术社群主理人。基于透明公开价与开箱即用的客户端接入教程做真实推荐，提供独立邀请归因与持续消耗分成。
+      </p>
+      <a class="accent" href={withBase('/setup/')}>查看开发者接入教程 →</a>
+    </div>
   </div>
 
-  <div class="grid md:grid-cols-3 gap-4 mb-6">
-    <section class="card pad">
+  <div class="offerings">
+    <section>
+      <div class="section-kicker">01</div>
       <h2>现成转化素材</h2>
-      <p>直接复用全套客户端接入指南、真实价目表与开源测速工具，读者 1 分钟内跑通首调。</p>
+      <p>直接复用全套客户端接入指南、真实价目表与开源测速工具，帮助读者完成第一次调用。</p>
     </section>
-    <section class="card pad">
+    <section>
+      <div class="section-kicker">02</div>
       <h2>清晰渠道归因</h2>
       <p>独立邀请码与专属链接，透明追踪有效注册、首调激活与持续消耗分成。</p>
     </section>
-    <section class="card pad">
+    <section>
+      <div class="section-kicker">03</div>
       <h2>联名体验配额</h2>
       <p>针对新模型发布与技术教程，提供读者专属体验额度与联合实测支持。</p>
     </section>

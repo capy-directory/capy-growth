@@ -1,17 +1,31 @@
-// Shared lightweight interactions: clean legacy ?card=1 URL in-place without redirect,
-// frosted navbar scroll state, dark/light toggle, copy buttons, Replicate-style API workbench,
-// and OpenRouter-style independent 3-axis filter + unit-safe sort for 45-model catalog.
 if (location.pathname.startsWith('/token') && new URLSearchParams(location.search).has('card')) {
   const clean = location.pathname.endsWith('/') ? location.pathname : location.pathname + '/'
   history.replaceState(null, '', clean + location.hash)
 }
 
-const nav = document.querySelector<HTMLElement>('.site-nav')
-if (nav) {
-  const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 8)
-  window.addEventListener('scroll', onScroll, { passive: true })
-  onScroll()
+const menu = document.querySelector<HTMLButtonElement>('.menu-toggle')!
+const header = document.querySelector<HTMLElement>('.site-nav')!
+function setMenu(open: boolean) {
+  menu.setAttribute('aria-expanded', String(open))
+  header.classList.toggle('open', open)
 }
+menu.onclick = (event) => {
+  const open = menu.getAttribute('aria-expanded') !== 'true'
+  setMenu(open)
+  if (open && event.detail === 0) header.querySelector<HTMLAnchorElement>('.nav-link')?.focus()
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && header.classList.contains('open')) {
+    setMenu(false)
+    menu.focus()
+  }
+})
+document.addEventListener('click', (e) => {
+  if (e.target instanceof Node && !menu.contains(e.target)) setMenu(false)
+})
+header.addEventListener('focusout', (e) => {
+  if (e.relatedTarget instanceof Node && !header.contains(e.relatedTarget)) setMenu(false)
+})
 
 const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')
 if (themeBtn) {
@@ -19,41 +33,34 @@ if (themeBtn) {
     const html = document.documentElement
     const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'
     html.setAttribute('data-theme', next)
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', next === 'dark' ? '#08090a' : '#fbfbfa')
     themeBtn.setAttribute('aria-label', next === 'dark' ? '切换到浅色模式' : '切换到深色模式')
   }
 }
 
-for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy-text]')) {
-  const isPill = btn.classList.contains('media-pill')
-  const pillSpan = isPill ? btn.querySelector<HTMLSpanElement>('span') : null
-  const original = isPill ? pillSpan?.textContent || '' : btn.textContent || '复制'
+function copyAction(button: HTMLButtonElement, getText: () => string) {
+  const label = button.querySelector<HTMLElement>('[data-copy-label]') ?? button
+  const original = label.textContent
   let timer: number | undefined
-  btn.onclick = async () => {
-    const text = btn.dataset.copyText || ''
+  button.onclick = async () => {
     try {
-      await navigator.clipboard.writeText(text)
-      if (isPill && pillSpan) {
-        btn.classList.add('is-copied')
-        pillSpan.textContent = '已复制 ✓'
-      } else {
-        btn.textContent = '已复制 ✓'
-      }
+      await navigator.clipboard.writeText(getText())
+      label.textContent = '已复制'
     } catch {
-      if (!isPill) btn.textContent = '请手动复制'
+      label.textContent = '请手动复制'
     }
     window.clearTimeout(timer)
     timer = window.setTimeout(() => {
-      if (isPill && pillSpan) {
-        btn.classList.remove('is-copied')
-        pillSpan.textContent = original
-      } else {
-        btn.textContent = original
-      }
+      label.textContent = original
     }, 1600)
   }
 }
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-text]')) {
+  copyAction(button, () => button.dataset.copyText!)
+}
 
-// Replicate-style API Showcase tab switcher (with keyboard Arrow/Home/End) + line-by-line sample preview
 const showcase = document.querySelector<HTMLElement>('[data-api-showcase]')
 if (showcase) {
   const tabBtns = Array.from(showcase.querySelectorAll<HTMLButtonElement>('[data-demo-tab]'))
@@ -64,45 +71,31 @@ if (showcase) {
   const metaEl = showcase.querySelector<HTMLElement>('[data-demo-meta]')
   const copyBtn = showcase.querySelector<HTMLButtonElement>('[data-demo-copy]')
   const replayBtn = showcase.querySelector<HTMLButtonElement>('[data-demo-replay]')
-  const fullResText = new Map<string, string>()
-  for (const pane of resPanes) {
-    const id = pane.dataset.demoRes || ''
-    fullResText.set(id, pane.querySelector('code')?.textContent || '')
-  }
-
-  let activeId = tabBtns[0]?.dataset.demoTab || 'node'
+  const tools = showcase.querySelector<HTMLElement>('[data-response-tools]')!
+  let activeId = tabBtns[0].dataset.demoTab!
   let replayTimer: number | undefined
-
-  function stopReplay(restore = true) {
+  function stopReplay() {
     window.clearInterval(replayTimer)
-    replayTimer = undefined
-    if (restore) {
-      const pane = resPanes.find((p) => p.dataset.demoRes === activeId)
-      const code = pane?.querySelector('code')
-      if (code) code.textContent = fullResText.get(activeId) || ''
+    for (const line of showcase!.querySelectorAll<HTMLElement>('[data-demo-res] .code-line')) {
+      line.style.visibility = ''
     }
   }
-
   function runReplay() {
-    stopReplay(true)
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (reduced) return
-    const pane = resPanes.find((p) => p.dataset.demoRes === activeId)
-    const code = pane?.querySelector('code')
-    const full = fullResText.get(activeId) || ''
-    if (!code || !full) return
-    const lines = full.split('\n')
-    let idx = 0
-    code.textContent = ''
+    stopReplay()
+    const pane = resPanes.find((p) => p.dataset.demoRes === activeId)!
+    const lines = Array.from(pane.querySelectorAll<HTMLElement>('.code-line'))
+    if (!lines.length || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    for (const line of lines) line.style.visibility = 'hidden'
+    let i = 0
     replayTimer = window.setInterval(() => {
-      idx++
-      code.textContent = lines.slice(0, idx).join('\n')
-      if (idx >= lines.length) stopReplay(false)
-    }, 95)
+      lines[i++].style.visibility = ''
+      if (i === lines.length) window.clearInterval(replayTimer)
+    }, 130)
   }
 
   function selectTab(id: string, focusTab = false) {
-    stopReplay(true)
+    stopReplay()
+    tools.hidden = id === 'image'
     activeId = id
     for (const btn of tabBtns) {
       const selected = btn.dataset.demoTab === id
@@ -137,128 +130,141 @@ if (showcase) {
     })
   })
   if (replayBtn) replayBtn.onclick = runReplay
-  if (copyBtn) {
-    let copyTimer: number | undefined
-    copyBtn.onclick = async () => {
-      const activePane = codePanes.find((p) => p.dataset.demoCode === activeId)
-      const text = activePane?.querySelector('code')?.textContent || ''
-      try {
-        await navigator.clipboard.writeText(text)
-        copyBtn.textContent = '已复制 ✓'
-      } catch {
-        copyBtn.textContent = '请手动复制'
-      }
-      window.clearTimeout(copyTimer)
-      copyTimer = window.setTimeout(() => {
-        copyBtn.textContent = '复制代码'
-      }, 1600)
-    }
-  }
+  if (copyBtn)
+    copyAction(
+      copyBtn,
+      () => codePanes.find((p) => p.dataset.demoCode === activeId)!.querySelector('code')!.textContent!,
+    )
 }
 
-// OpenRouter-style 45-model independent Category + Vendor + Price-Tier filter & unit-safe sort
+function singleChoice(
+  buttons: NodeListOf<HTMLButtonElement>,
+  onChange: (button: HTMLButtonElement) => void,
+) {
+  buttons.forEach(
+    (button) =>
+      (button.onclick = () => {
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)))
+        onChange(button)
+      }),
+  )
+}
+
 const catalogRoot = document.querySelector<HTMLElement>('[data-catalog-root]')
 if (catalogRoot) {
-  const tbody = catalogRoot.querySelector<HTMLTableSectionElement>('tbody')
-  const rows = Array.from(catalogRoot.querySelectorAll<HTMLTableRowElement>('tbody tr[data-model-id]'))
-  const catBtns = Array.from(catalogRoot.querySelectorAll<HTMLButtonElement>('[data-cat-filter]'))
-  const vendorBtns = Array.from(catalogRoot.querySelectorAll<HTMLButtonElement>('[data-vendor-filter]'))
-  const tierSel = catalogRoot.querySelector<HTMLSelectElement>('[data-tier-filter]')
-  const sortSel = catalogRoot.querySelector<HTMLSelectElement>('[data-catalog-sort]')
-  const search = catalogRoot.querySelector<HTMLInputElement>('[data-catalog-search]')
-  const countEl = catalogRoot.querySelector<HTMLElement>('[data-catalog-count]')
-  const toggleBtn = catalogRoot.querySelector<HTMLButtonElement>('[data-catalog-expand]')
-  const defaultLimit = Number(catalogRoot.dataset.defaultLimit || '0')
-  let activeCategory = 'all'
-  let activeVendor = 'all'
-  let expanded = defaultLimit === 0
+  const tbody = catalogRoot.querySelector('tbody')!
+  const rows = Array.from(tbody.rows)
+  const limit = Number(catalogRoot.dataset.defaultLimit)
+  let expanded = !limit
+  const search = catalogRoot.querySelector<HTMLInputElement>('[data-catalog-search]')!
+  const sort = catalogRoot.querySelector<HTMLSelectElement>('[data-catalog-sort]')!
+  const billing = catalogRoot.querySelector<HTMLSelectElement>('[data-billing-filter]')!
+  const deal = catalogRoot.querySelector<HTMLInputElement>('[data-discount-filter]')!
+  const count = catalogRoot.querySelector<HTMLElement>('[data-catalog-count]')!
+  const empty = catalogRoot.querySelector<HTMLElement>('[data-empty]')!
+  const more = catalogRoot.querySelector<HTMLButtonElement>('[data-catalog-expand]')
+  const filterToggle = catalogRoot.querySelector<HTMLButtonElement>('[data-filter-toggle]')!
+  const axes = ['cat', 'tier', 'vendor'] as const
+  const groups = axes.map((axis) =>
+    catalogRoot.querySelectorAll<HTMLButtonElement>(`[data-${axis}-filter]`),
+  )
+  const active = { category: 'all', tier: 'all', vendor: 'all' }
 
   function sortRows() {
-    if (!tbody) return
-    const mode = sortSel?.value || 'featured'
-    const sorted = [...rows].sort((a, b) => {
-      if (mode === 'input_asc' || mode === 'output_asc') {
-        // Keep token-billed models (Ⓥ/1M) cleanly separated from per-call image models (Ⓥ/次)
-        const aUnit = a.dataset.billing === 'per_call' ? 1 : 0
-        const bUnit = b.dataset.billing === 'per_call' ? 1 : 0
-        if (aUnit !== bUnit) return aUnit - bUnit
-        const key = mode === 'input_asc' ? 'input' : 'output'
-        const diff = Number(a.dataset[key] || 999) - Number(b.dataset[key] || 999)
-        return diff !== 0 ? diff : Number(a.dataset.order || 0) - Number(b.dataset.order || 0)
-      }
-      if (mode === 'tps_desc') {
-        const diff = Number(b.dataset.tps || 0) - Number(a.dataset.tps || 0)
-        return diff !== 0 ? diff : Number(a.dataset.order || 0) - Number(b.dataset.order || 0)
-      }
-      return Number(a.dataset.order || 0) - Number(b.dataset.order || 0)
+    rows.sort((a, b) => {
+      const x = a.dataset,
+        y = b.dataset
+      const order = Number(x.order) - Number(y.order)
+      if (sort.value === 'featured') return order
+      if (sort.value === 'tps_desc') return Number(y.tps) - Number(x.tps) || order
+      // Compare lower bounds only within the same billing unit.
+      const unit = Number(x.billing === 'per_call') - Number(y.billing === 'per_call')
+      const key = sort.value === 'input_asc' ? 'input' : 'output'
+      return unit || Number(x[key]) - Number(y[key]) || order
     })
-    for (const tr of sorted) tbody.append(tr)
+    tbody.append(...rows)
   }
-
-  function applyFilter() {
+  function filter() {
+    const query = search.value.trim().toLowerCase()
+    const filters = Object.entries({
+      ...active,
+      billing: billing.value,
+      discount: deal.checked ? 'yes' : 'all',
+    }).filter(([, v]) => v !== 'all')
+    const limited = !query && filters.length === 0 && sort.value === 'featured' && limit > 0
+    let matched = 0,
+      shown = 0
+    for (const row of rows) {
+      const match =
+        filters.every(([key, value]) => row.dataset[key] === value) &&
+        row.dataset.search!.includes(query)
+      if (match) matched++
+      row.hidden = !match || (limited && !expanded && matched > limit)
+      if (!row.hidden) shown++
+    }
+    count.textContent = `显示 ${shown} / ${matched} 款`
+    empty.hidden = matched !== 0
+    filterToggle.textContent = `筛选条件${filters.length ? ' (' + filters.length + ')' : ''}`
+    if (more) {
+      more.hidden = !limited || matched <= limit
+      more.textContent = expanded ? '收起模型列表' : `展开全部 ${matched} 款模型`
+      more.setAttribute('aria-expanded', String(expanded))
+    }
+  }
+  groups.forEach((group, i) => {
+    const axis = axes[i]
+    singleChoice(group, (button) => {
+      active[axis === 'cat' ? 'category' : axis] = button.dataset[axis + 'Filter']!
+      filter()
+    })
+  })
+  singleChoice(catalogRoot.querySelectorAll('[data-catalog-view]'), (button) => {
+    catalogRoot.dataset.layout = button.dataset.catalogView
+  })
+  filterToggle.onclick = () =>
+    filterToggle.setAttribute(
+      'aria-expanded',
+      String(filterToggle.getAttribute('aria-expanded') !== 'true'),
+    )
+  search.oninput = filter
+  billing.onchange = deal.onchange = filter
+  sort.onchange = () => {
     sortRows()
-    const orderedRows = tbody
-      ? Array.from(tbody.querySelectorAll<HTMLTableRowElement>('tr[data-model-id]'))
-      : rows
-    const q = (search?.value || '').trim().toLowerCase()
-    const activeTier = tierSel?.value || 'all'
-    const sorting = (sortSel?.value || 'featured') !== 'featured'
-    const filtering =
-      activeCategory !== 'all' ||
-      activeVendor !== 'all' ||
-      activeTier !== 'all' ||
-      q.length > 0 ||
-      sorting
-    let matched = 0
-    let shown = 0
-    for (const tr of orderedRows) {
-      const cat = tr.dataset.category || ''
-      const vendor = tr.dataset.vendor || ''
-      const tier = tr.dataset.tier || ''
-      const hay = (tr.dataset.search || '').toLowerCase()
-      const catMatch = activeCategory === 'all' || cat === activeCategory
-      const vendorMatch = activeVendor === 'all' || vendor === activeVendor
-      const tierMatch = activeTier === 'all' || tier === activeTier
-      const textMatch = !q || hay.includes(q)
-      const ok = catMatch && vendorMatch && tierMatch && textMatch
-      if (ok) {
-        matched++
-        const visible = filtering || expanded || shown < defaultLimit
-        tr.hidden = !visible
-        if (visible) shown++
-      } else {
-        tr.hidden = true
-      }
-    }
-    if (countEl) countEl.textContent = `显示 ${shown} / ${matched} 款`
-    if (toggleBtn) {
-      toggleBtn.hidden = filtering || defaultLimit === 0 || matched <= defaultLimit
-      toggleBtn.textContent = expanded ? '收起至主力模型' : `展开全部 ${matched} 款在售模型`
-    }
+    filter()
   }
-
-  for (const btn of catBtns) {
-    btn.onclick = () => {
-      activeCategory = btn.dataset.catFilter || 'all'
-      for (const b of catBtns) b.setAttribute('aria-pressed', String(b === btn))
-      applyFilter()
-    }
-  }
-  for (const btn of vendorBtns) {
-    btn.onclick = () => {
-      activeVendor = btn.dataset.vendorFilter || 'all'
-      for (const b of vendorBtns) b.setAttribute('aria-pressed', String(b === btn))
-      applyFilter()
-    }
-  }
-  tierSel?.addEventListener('change', applyFilter)
-  sortSel?.addEventListener('change', applyFilter)
-  search?.addEventListener('input', applyFilter)
-  if (toggleBtn) {
-    toggleBtn.onclick = () => {
+  if (more)
+    more.onclick = () => {
       expanded = !expanded
-      applyFilter()
+      filter()
+      if (!expanded) catalogRoot.scrollIntoView?.({ block: 'start' })
+    }
+  for (const reset of catalogRoot.querySelectorAll<HTMLButtonElement>('[data-reset]')) {
+    reset.onclick = () => {
+      active.category = active.tier = active.vendor = 'all'
+      groups.forEach((group) => group.forEach((b, i) => b.setAttribute('aria-pressed', String(i === 0))))
+      billing.value = 'all'
+      deal.checked = false
+      search.value = ''
+      sort.value = 'featured'
+      sortRows()
+      filter()
     }
   }
-  applyFilter()
+  filter()
+}
+
+singleChoice(document.querySelectorAll('[data-protocol-filter]'), (button) => {
+  const protocol = button.dataset.protocolFilter
+  for (const row of document.querySelectorAll<HTMLElement>('[data-client-protocol]')) {
+    row.hidden = protocol !== 'all' && row.dataset.clientProtocol !== protocol
+  }
+})
+
+for (const preset of document.querySelectorAll<HTMLButtonElement>('[data-usage]')) {
+  preset.onclick = () => {
+    const values = preset.dataset.usage!.split(',')
+    const fields = ['in', 'out'].map((id) => document.getElementById(id) as HTMLInputElement)
+    fields.forEach((field, i) => (field.value = values[i]))
+    fields.forEach((field) => field.dispatchEvent(new Event('input', { bubbles: true })))
+  }
 }

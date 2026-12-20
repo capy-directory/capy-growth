@@ -5,337 +5,151 @@ import ModelCatalog from '../components/ModelCatalog.astro'
 import ImageShowcase from '../components/ImageShowcase.astro'
 import QuickstartBuilder from '../components/QuickstartBuilder.astro'
 import InquiryForm from '../components/InquiryForm.astro'
-import { catalog, clients, errors, getCompatibleSetupPairs, models } from '../lib/data'
+import Metrics from '../components/Metrics.astro'
+import { catalog, clients, errors, getCompatibleSetupPairs } from '../lib/data'
 import { withBase } from '../lib/url-safety'
 
-const pairsCount = getCompatibleSetupPairs().length
-const chatCount = catalog.filter((m) => m.category === 'chat').length
-const imageCount = catalog.filter((m) => m.category === 'image').length
-
-const byCatId = new Map(catalog.map((m) => [m.id, m]))
-const byModelId = new Map(models.map((m) => [m.id, m]))
-const fmtRange = (min?: number, max?: number) =>
-  typeof min === 'number' && typeof max === 'number'
-    ? min === max
-      ? `Ⓥ ${String(min)}`
-      : `Ⓥ ${String(min)}–${String(max)}`
-    : '—'
-
-const cSonnet = byCatId.get('claude-sonnet-5-5')!
-const cAstra = byCatId.get('gpt-6.3-astra')!
-const cSol = byCatId.get('gpt-6.2-sol')!
-const cDeepseek = byCatId.get('deepseek-v4.1-flash')!
-const cBananaJpg = byCatId.get('gemini-nano-banana-2.1-jpg')!
-const mSonnet = byModelId.get('claude-sonnet-5-5')!
-const mSol = byModelId.get('gpt-6.2-sol')!
-const mDeepseek = byModelId.get('deepseek-v4.1-flash')!
-
-const routerTargets = [
-  {
-    id: cSonnet.id,
-    meta: `Ⓥ ${String(cSonnet.inputMin)} / ${String(cSonnet.outputMin)} · ${cSonnet.throughputTps} t/s`,
-    highlight: true,
-  },
-  {
-    id: cAstra.id,
-    meta: `${cAstra.discountLabel} · ${cAstra.throughputTps} t/s`,
-    highlight: false,
-  },
-  {
-    id: cDeepseek.id,
-    meta: `${cDeepseek.throughputTps} t/s · ${cDeepseek.discountLabel}`,
-    highlight: false,
-  },
-  {
-    id: cBananaJpg.id,
-    meta: `${fmtRange(cBananaJpg.callMin, cBananaJpg.callMax)} / 次 · ${cBananaJpg.throughputTps} t/s`,
-    highlight: false,
-  },
-]
-
-const sonnetSavePct =
-  typeof cSonnet.inputMin === 'number' &&
-  typeof mSonnet.officialPricing.inputPer1MUsd === 'number' &&
-  mSonnet.officialPricing.inputPer1MUsd > 0
-    ? Math.round((1 - cSonnet.inputMin / mSonnet.officialPricing.inputPer1MUsd) * 100)
-    : null
-
-const flagshipCards = [
-  {
-    vendor: `${cSonnet.vendor} · ${cSonnet.group}`,
-    id: cSonnet.id,
-    badge:
-      sonnetSavePct && sonnetSavePct > 0
-        ? `${cSonnet.discountLabel} · 省 ${sonnetSavePct}%`
-        : (cSonnet.discountLabel ?? '固定价'),
-    official: `官方 $${mSonnet.officialPricing.inputPer1MUsd} / $${mSonnet.officialPricing.outputPer1MUsd}`,
-    capy: `Ⓥ ${String(cSonnet.inputMin)} / ${String(cSonnet.outputMin)}`,
-    detail: `控制台参考吞吐 ${cSonnet.throughputTps} t/s · 缓存读取 Ⓥ ${String(cSonnet.cachePrice)} / 1M`,
-    href: withBase('/setup/claude-code/claude-sonnet-5-5/'),
-  },
-  {
-    vendor: `${cSol.vendor} · ${cSol.group}`,
-    id: cSol.id,
-    badge: cSol.discountLabel ?? '阶梯价',
-    official: `官方 $${mSol.officialPricing.inputPer1MUsd} / $${mSol.officialPricing.outputPer1MUsd}`,
-    capy: `${fmtRange(cSol.inputMin, cSol.inputMax)} 起`,
-    detail: `原生 Responses 协议 · 缓存读取 Ⓥ ${String(cSol.cachePrice)} / 1M`,
-    href: withBase('/setup/codex-cli/gpt-6-2-sol/'),
-  },
-  {
-    vendor: `${cDeepseek.vendor} · ${cDeepseek.group}`,
-    id: cDeepseek.id,
-    badge: `${cDeepseek.discountLabel}（对官方峰价）`,
-    official: `官方峰价 $${mDeepseek.officialPricing.inputPer1MUsd} / $${mDeepseek.officialPricing.outputPer1MUsd}`,
-    capy: `谷时 Ⓥ ${String(cDeepseek.inputMin)} / ${String(cDeepseek.outputMin)}`,
-    detail: `高峰 Ⓥ ${String(cDeepseek.inputMax)} / ${String(cDeepseek.outputMax)} · ${cDeepseek.throughputTps} t/s · 缓存 Ⓥ ${String(cDeepseek.cachePrice)}`,
-    href: withBase('/setup/cline/deepseek-v4-1-flash/'),
-  },
-]
-
-const archPillars = [
-  {
-    tag: '01 · MODEL API',
-    title: '全量模型与成本估算',
-    desc: `${catalog.length} 款公开价目（${chatCount} 对话 + ${imageCount} 生图），按月度用量对比官方与卡皮账单。`,
-    href: withBase('/pricing/'),
-    cta: '进入估算器 →',
-  },
-  {
-    tag: '02 · CLIENT SETUP',
-    title: '客户端零侵入接入',
-    desc: `${clients.length} 款主流 AI 编程客户端 × ${pairsCount} 组原生协议配置，不改代码、直接复制即用。`,
-    href: withBase('/setup/'),
-    cta: '查看接入矩阵 →',
-  },
-  {
-    tag: '03 · TROUBLESHOOT',
-    title: '高频报错与迁移急救',
-    desc: `${errors.length} 类生产报错（429 限流、529 过载、403 权限、Roo Code 迁移）标准排查路径。`,
-    href: withBase('/fix/'),
-    cta: '排查报错 →',
-  },
-  {
-    tag: '04 · ENTERPRISE',
-    title: '企业高并发与返佣合作',
-    desc: '面向月消耗 $500+ 团队提供专属分组倍率、多通道稳态调度与开发者返佣计划。',
-    href: withBase('/enterprise/'),
-    cta: '查看团队方案 →',
-  },
+const pairs = getCompatibleSetupPairs()
+const images = catalog.filter((m) => m.category === 'image')
+const sonnet = catalog.find((m) => m.id === 'claude-sonnet-5-5')!
+const family = sonnet.id.replace(/-sonnet-(\d+)-(\d+)$/, ' $1.$2').toUpperCase()
+const pillars = [
+  [
+    'MODEL API',
+    '价目表与成本估算',
+    `按月度输入/输出词元量实时核算 ${catalog.length} 款模型账单，直接对比官方差额。`,
+    '/pricing/',
+    '进入估算器',
+  ],
+  [
+    'INTEGRATIONS',
+    '客户端零侵入接入',
+    `覆盖 ${clients.length} 款主流 AI 编程工具 × ${pairs.length} 组原生协议配置，不改业务代码。`,
+    '/setup/',
+    '查看接入矩阵',
+  ],
+  [
+    'RUNBOOKS',
+    '故障排查与迁移',
+    `针对 429 限流、529 过载、403 权限与停运迁移，提供 ${errors.length} 份标准排障手册。`,
+    '/fix/',
+    '定位报错',
+  ],
+  [
+    'ENTERPRISE',
+    '团队与企业方案',
+    '面向月消耗 $500+ 研发团队，按真实模型组合评估专属分组倍率与并发规划。',
+    '/enterprise/',
+    '咨询团队方案',
+  ],
 ]
 ---
 
 <BaseLayout
-  title="让 Agent 放开干，统一大模型 API"
-  description="卡皮词元（Capy Token）：统一接口直连 Claude 5.5、GPT-6.3、Gemini 4 与 DeepSeek，Claude 约官方 4.2 折，原生兼容 Claude Code、Codex CLI 与 Cline。"
+  title="统一大模型 API 与多模态推理"
+  description={`卡皮词元统一接入 ${catalog.length} 款模型，兼容 OpenAI 与 Anthropic 协议。查看 Claude、GPT、Gemini、DeepSeek 的价格与客户端配置。`}
 >
-  <!-- 1. Together AI-inspired Split Hero + Capy Brand IP -->
   <section class="token-hero">
-    <div class="token-hero-copy">
-      <div class="eyebrow">
-        <span class="eyebrow-dot" aria-hidden="true"></span>
-        CAPY TOKEN · UNIFIED INFERENCE ROUTER
-      </div>
-      <h1>一个统一接口，<br />直连 <em>{catalog.length} 款</em> 一线大模型。</h1>
-      <p class="lead">
-        一个 API Key 调通 Claude 5.5（约官方 4.2 折）、GPT-6.3 Astra、Gemini 4、DeepSeek 与 {imageCount} 款按次生图模型。原生兼容 OpenAI / Anthropic 协议与 Claude Code、Codex CLI、Cline，无需多头开户与换卡。
+    <div class="hero-copy">
+      <div class="eyebrow">CAPY TOKEN &nbsp; / &nbsp; UNIFIED INFERENCE API</div>
+      <h1>一个统一接口，<br /><span>直连 <em>{catalog.length} 款</em>一线模型</span></h1>
+      <p>
+        单把 API Key 原生贯通 OpenAI Chat、Responses 与 Anthropic Messages 协议。Claude 5.5 固定约 4.2 折，GPT-6.2 / 6.3 阶梯 1.5–3 折，直接对接 Claude Code、Codex CLI 与自动化 Agent。
       </p>
-
       <div class="hero-actions">
         <a
-          class="button button-lg"
+          class="button"
           href="https://api.capy.top/register?utm_source=capy_token&utm_medium=hero"
-          rel="noreferrer"
+          rel="noreferrer">获取 API Key →</a
         >
-          获取 API Key →
-        </a>
-        <a class="btn-secondary btn-lg" href="#inquiry">联系销售 / 团队询价</a>
+        <a class="btn-secondary" href="#inquiry">联系销售</a>
       </div>
-
-      <div class="hero-endpoint-row">
-        <div class="endpoint-pill">
-          <span class="endpoint-tag">BASE URL</span>
-          <code>https://api.capy.top/v1</code>
-          <button type="button" data-copy-text="https://api.capy.top/v1">复制</button>
-        </div>
-        <span class="hero-note">OpenAI Chat · Responses · Anthropic Messages</span>
-      </div>
-
-      <div class="hero-metrics" aria-label="核心公开指标">
-        <div class="hm-item">
-          <b>{catalog.length} 款</b>
-          <span>公开价目（控制台 77 款）</span>
-        </div>
-        <div class="hm-item">
-          <b>约 4.2 折</b>
-          <span>Claude 5.5 固定费率</span>
-        </div>
-        <div class="hm-item">
-          <b>{cSonnet.throughputTps} t/s</b>
-          <span>Sonnet 5.5 控制台参考吞吐</span>
-        </div>
-        <div class="hm-item">
-          <b>1 Ⓥ = $1</b>
-          <span>按实际词元实时计费</span>
-        </div>
+      <div class="endpoint-pill">
+        <span>BASE URL</span><code>https://api.capy.top/v1</code><button
+          type="button"
+          data-copy-text="https://api.capy.top/v1">复制</button>
       </div>
     </div>
-
-    <!-- Together AI-style translucent geometric inference router visual -->
-    <div class="router-stage" aria-label="统一多模型推理路由示意">
-      <div class="router-grid-bg" aria-hidden="true"></div>
-      <div class="router-head">
-        <span class="router-badge">
-          <img src={withBase('/brand/capy-mark.svg')} alt="" width="16" height="16" />
-          api.capy.top/v1
-        </span>
-        <span class="router-proto">1 KEY · MULTI-PROTOCOL</span>
-      </div>
-
-      <div class="router-flow">
-        <div class="router-col router-clients">
-          <div class="r-node"><span>Claude Code</span><small>Messages</small></div>
-          <div class="r-node"><span>Codex CLI</span><small>Responses</small></div>
-          <div class="r-node"><span>OpenAI / Python</span><small>Chat / Image</small></div>
-        </div>
-
-        <svg class="router-lines" viewBox="0 0 100 220" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0,36 C46,36 52,110 100,110" class="r-path" />
-          <path d="M0,110 L100,110" class="r-path r-path-hi" />
-          <path d="M0,184 C46,184 52,110 100,110" class="r-path" />
-        </svg>
-
-        <div class="router-hub" aria-hidden="true">
-          <div class="router-hub-ring">
-            <img src={withBase('/brand/capy-mark.svg')} alt="" width="28" height="28" />
-          </div>
-          <span>ROUTER</span>
-        </div>
-
-        <svg class="router-lines" viewBox="0 0 100 220" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0,110 C48,110 54,28 100,28" class="r-path r-path-hi" />
-          <path d="M0,110 C48,110 54,84 100,84" class="r-path" />
-          <path d="M0,110 C48,110 54,140 100,140" class="r-path" />
-          <path d="M0,110 C48,110 54,194 100,194" class="r-path" />
-        </svg>
-
-        <div class="router-col router-targets">
-          {
-            routerTargets.map((t) => (
-              <div class={`r-target${t.highlight ? ' r-target-hi' : ''}`}>
-                <b>{t.id}</b>
-                <span>{t.meta}</span>
-              </div>
-            ))
-          }
-        </div>
-      </div>
-
-      <div class="router-foot">
-        <span>原生透传 Prompt Caching 与 SSE 流式协议</span>
-        <a class="router-link" href={withBase('/pricing/')}>全部 {catalog.length} 款价目 →</a>
-      </div>
-    </div>
+    <figure class="prism">
+      <img
+        src={withBase('/brand/hero-prism.webp')}
+        width="1080"
+        height="810"
+        fetchpriority="high"
+        alt="琥珀色箭头穿过磨砂玻璃棱镜"
+      />
+      <svg viewBox="0 0 1080 810" aria-hidden="true">
+        <path d="M22 143H268L391 266 M1058 205H801L683 323 M1058 690H864L728 554"></path>
+        <circle cx="391" cy="266" r="5"></circle><circle cx="683" cy="323" r="5"></circle><circle
+          cx="728"
+          cy="554"
+          r="5"></circle>
+      </svg>
+      <span>UNIFIED INFERENCE · {catalog.length} MODELS</span>
+      <span>{family} · {sonnet.discountLabel} · {sonnet.throughputTps} t/s</span>
+      <span>MULTIMODAL · {images.length} IMAGE APIs</span>
+    </figure>
   </section>
-
-  <!-- 2. Replicate-style Dual-Pane API Call & Response Sample Workbench -->
+  <Metrics
+    items={[
+      [catalog.length, '公开计价模型'],
+      [sonnet.discountLabel ?? '—', 'Sonnet 5.5 参考折扣'],
+      [`${sonnet.throughputTps} t/s`, 'Sonnet 5.5 控制台参考吞吐'],
+      [pairs.length, '客户端与模型兼容组合'],
+    ]}
+  />
   <section class="section-block" id="playground">
     <div class="sectionhead">
-      <div>
-        <div class="section-kicker">01 · DEVELOPER QUICKRUN</div>
-        <h2>改一行 Base URL，原生协议直接调用</h2>
-      </div>
-      <span>切换 SDK / CLI，对照查看请求代码与协议响应格式静态样例</span>
+      <div><div class="section-kicker">01 / API EXAMPLES</div><h2>改一行 Base URL，切入现有代码</h2></div><span
+        >切换 SDK、CLI 或 Image API，对照请求格式与静态响应样例。</span>
     </div>
     <ApiShowcase />
   </section>
-
-  <!-- 3. OpenRouter-style 45-Model Marketplace -->
   <section class="section-block" id="models">
     <div class="sectionhead">
-      <div>
-        <div class="section-kicker">02 · MODEL MARKETPLACE</div>
-        <h2>{catalog.length} 款在售模型与公开参考价目</h2>
-      </div>
-      <span>数据核验自 api.capy.top/pricing · 类别、厂商与价格档位可独立组合筛选</span>
+      <div><div class="section-kicker">02 / MODEL CATALOG</div><h2>全量模型与透明阶梯价目</h2></div><a
+        class="accent"
+        href={withBase('/pricing/')}>打开月度账单估算器 →</a>
     </div>
-
-    <div class="flagship-grid" aria-label="主力高性价比模型对比">
-      {
-        flagshipCards.map((c) => (
-          <a class="flagship-card card" href={c.href}>
-            <div class="fc-top">
-              <span class="fc-vendor">{c.vendor}</span>
-              <span class="tag-accent">{c.badge}</span>
-            </div>
-            <code class="fc-id">{c.id}</code>
-            <div class="fc-price">
-              <del>{c.official}</del>
-              <strong>{c.capy}</strong>
-            </div>
-            <div class="fc-meta">
-              <span>{c.detail}</span>
-              <span class="fc-arrow">→</span>
-            </div>
-          </a>
-        ))
-      }
-    </div>
-
-    <ModelCatalog defaultLimit={12} heading="主力在售模型" />
+    <ModelCatalog defaultLimit={12} />
   </section>
-
-  <!-- 4. fal-style Multimodal Image Generation Showcase -->
   <section class="section-block" id="media">
     <div class="sectionhead">
-      <div>
-        <div class="section-kicker">03 · MULTIMODAL IMAGE API</div>
-        <h2>{imageCount} 款按次生图模型，统一接口直接出图</h2>
-      </div>
-      <span>JPG Ⓥ 0.06–0.08 / 次 · PNG Ⓥ 0.10–0.12 / 次（下方图片为典型风格展示素材）</span>
+      <div><div class="section-kicker">03 / IMAGE API</div><h2>10 款按次生图模型，同接口出图</h2></div><span
+        >JPG Ⓥ 0.06–0.08 / 次 · PNG Ⓥ 0.10–0.12 / 次（下方为风格展示素材，非在线实时生成）</span>
     </div>
     <ImageShowcase />
   </section>
-
-  <!-- 5. Client Quickstart Workbench + Baseten-style Architecture Pillars -->
   <section class="section-block" id="setup">
     <div class="sectionhead">
-      <div>
-        <div class="section-kicker">04 · CLIENT WORKBENCH</div>
-        <h2>本地生成客户端配置（密钥仅存内存、零上报）</h2>
-      </div>
-      <span>支持 {clients.length} 款客户端 × {pairsCount} 组原生协议配置 · 复制即用</span>
+      <div><div class="section-kicker">04 / CLIENT SETUP</div><h2>本地配置台（密钥仅存内存、零上报）</h2></div><a
+        class="accent"
+        href={withBase('/setup/')}>浏览全部 {pairs.length} 组配置 →</a>
     </div>
     <QuickstartBuilder />
-
     <div class="pillars-grid">
       {
-        archPillars.map((p) => (
-          <a class="pillar-card card" href={p.href}>
-            <span class="pillar-tag">{p.tag}</span>
-            <h3>{p.title}</h3>
-            <p>{p.desc}</p>
-            <span class="accent">{p.cta}</span>
+        pillars.map(([tag, title, desc, path, action], i) => (
+          <a href={withBase(path)}>
+            <>
+              <span class="mono">
+                0{i + 1} / {tag}
+              </span>
+              <h3>{title}</h3>
+              <p>{desc}</p>
+              <span class="accent">{action} →</span>
+            </>
           </a>
         ))
       }
     </div>
   </section>
-
-  <!-- 6. Inline 1-on-1 Enterprise Inquiry (KV Contract 100% Preserved) -->
   <section id="inquiry" class="section-block">
-    <div class="sectionhead">
-      <div>
-        <div class="section-kicker">05 · ENTERPRISE &amp; TEAM ACCESS</div>
-        <h2>团队高并发方案与 1 对 1 专属报价</h2>
-      </div>
-      <span>月消耗 $500+ 专属分组折扣 · <a class="accent" href={withBase('/aff/')}>开发者返佣合作 →</a></span>
-    </div>
     <InquiryForm
       defaultIntent="enterprise"
       defaultBudget="500_2000"
-      title="不用跳转，直接留联系方式获取专属报价或测试额度"
-      subtitle="提交后立即生成咨询单号，工作日 2 小时内直接联系；个人按量使用可直接点击右上角进入控制台。"
+      title="为高频团队锁定专属费率与并发通道"
+      subtitle="面向月消耗 $500+ 的 AI 研发团队与重度 Agent 业务。留下联系方式与常用模型，评估专属分组报价与测试额度。"
     />
   </section>
 </BaseLayout>

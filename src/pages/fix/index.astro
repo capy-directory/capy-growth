@@ -1,4 +1,5 @@
 ---
+import IncidentTag from '../../components/IncidentTag.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { errors } from '../../lib/data'
 import { withBase } from '../../lib/url-safety'
@@ -9,19 +10,20 @@ import { withBase } from '../../lib/url-safety'
   description="快速定位 429 额度与限流、529 过载超时、403 权限以及 Roo Code 停运迁移的官方排查步骤与备用接入方案。"
 >
   <div class="intro">
-    <div class="eyebrow">TROUBLESHOOTING</div>
-    <h1>故障排查与迁移</h1>
-    <p>按报错状态码或客户端直接定位原因，提供官方排查路径与平滑切换方案。</p>
+    <div class="eyebrow">OPERATIONS / RUNBOOKS</div>
+    <h1>生产故障排查与平滑迁移</h1>
+    <p>覆盖 429 限流、529 上游过载、403 认证权限及客户端停运迁移场景。按状态码定位根因，先小流量验证再切换主力通道。</p>
   </div>
-  <div class="grid md:grid-cols-2 gap-4">
+  <div class="incident-list">
     {
       errors.map((e) => (
-        <a class="card tile" href={withBase(`/fix/${e.slug}/`)}>
-          <b>
-            {e.title}
-            <span>→</span>
-          </b>
-          <p>{e.summary}</p>
+        <a class="incident-row" href={withBase(`/fix/${e.slug}/`)}>
+          <>
+            <IncidentTag slug={e.slug} />
+            <strong>{e.title}</strong>
+            <span>{e.summary}</span>
+            <span class="accent">→</span>
+          </>
         </a>
       ))
     }

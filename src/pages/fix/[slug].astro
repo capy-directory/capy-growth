@@ -1,4 +1,5 @@
 ---
+import IncidentTag from '../../components/IncidentTag.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import ConversionBanner from '../../components/ConversionBanner.astro'
 import { errors, getCompatibleSetupPairs } from '../../lib/data'
@@ -17,31 +18,38 @@ const choices =
 <BaseLayout title={e.title + ' · ' + e.summary} description={e.summary + '。' + e.steps[0]}>
   <article class="reading">
     <div class="intro">
-      <a href={withBase('/fix/')} class="eyebrow">← 故障排查</a>
+      <nav class="crumbs" aria-label="面包屑">
+        <a href={withBase('/')}>概览</a> / <a href={withBase('/fix/')}>故障排查</a> / <IncidentTag
+          slug={e.slug}
+        />
+      </nav>
       <h1>{e.title}</h1>
       <p>{e.summary}</p>
     </div>
-    <section class="card pad">
-      <h2>排查步骤</h2>
-      <ol>{e.steps.map((s) => <li>{s}</li>)}</ol>
-      <a class="accent" href={e.sourceUrl} rel="noreferrer">查看官方文档 ↗</a>
-    </section>
-    <section class="card pad mt-4">
-      <h2>合规切换与容灾配置</h2>
-      <p>
-        在符合服务条款与数据处理要求的前提下，可先保留原配置并用低风险短请求验证备用端点，确认流式响应正常后再切换主力工作流。
-      </p>
-      <div class="chips">
-        {
-          choices.map((p) => (
-            <a href={withBase(p.path)}>
-              {p.client.name} · {p.model.displayName} →
-            </a>
-          ))
-        }
-      </div>
-    </section>
-    <ConversionBanner
+    <div class="runbook">
+      <section>
+        <div class="section-kicker">DIAGNOSIS</div>
+        <h2>排查步骤</h2>
+        <ol class="steps">{e.steps.map((s) => <li>{s}</li>)}</ol>
+        <a class="accent" href={e.sourceUrl} rel="noreferrer">查看官方文档 ↗</a>
+      </section>
+      <section class="failover panel">
+        <div class="section-kicker">FAILOVER</div>
+        <h2>合规切换与容灾配置</h2>
+        <p>
+          在符合服务条款与数据处理要求的前提下，可先保留原配置并用低风险短请求验证备用端点，确认流式响应正常后再切换主力工作流。
+        </p>
+        <div class="links">
+          {
+            choices.map((p) => (
+              <a href={withBase(p.path)}>
+                {p.client.name} · {p.model.displayName} →
+              </a>
+            ))
+          }
+        </div>
+      </section>
+    </div><ConversionBanner
       campaign={`fix-${e.slug}`}
       heading="线上业务遇到 429 / 529 限流或需要平滑迁移？"
       summary="个人开发者可直接注册使用统一词元接口；团队高并发业务可提交 1 对 1 接入咨询。"
