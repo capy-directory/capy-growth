@@ -1,0 +1,390 @@
+[
+  {
+    "id": "claude-sonnet-5-5",
+    "slug": "claude-sonnet-5-5",
+    "displayName": "Claude Sonnet 5.5",
+    "vendor": "Anthropic",
+    "lifecycle": "active",
+    "verifiedAt": "2026-12-20",
+    "requestedModel": "claude-sonnet-5-5",
+    "resolvedModel": null,
+    "availability": "pending_gateway_verification",
+    "protocols": [
+      "anthropic-messages",
+      "openai-chat"
+    ],
+    "contextWindow": 1000000,
+    "maxOutput": 128000,
+    "capabilities": [
+      "text",
+      "streaming"
+    ],
+    "requestParamProfile": {
+      "anthropic-messages": "max_tokens",
+      "openai-chat": "max_tokens"
+    },
+    "officialPricing": {
+      "inputPer1MUsd": 2,
+      "outputPer1MUsd": 10,
+      "currency": "USD",
+      "billingMode": "token",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "verifiedAt": "2026-12-20",
+      "tierNote": "全球标准档，未缓存"
+    },
+    "capyPricing": {
+      "inputPer1MUsd": null,
+      "outputPer1MUsd": null,
+      "currency": "USD",
+      "billingMode": "unknown",
+      "comparable": false,
+      "pricingStatus": "pending_sync",
+      "source": null,
+      "verifiedAt": null,
+      "syncedAt": null,
+      "stale": false,
+      "note": "尚未同步授权价格"
+    },
+    "benchmarkEnabled": true,
+    "troubleshooting": "提示词过长时，检查是否把完整项目日志重复加入历史。"
+  },
+  {
+    "id": "claude-opus-5-5",
+    "slug": "claude-opus-5-5",
+    "displayName": "Claude Opus 5.5",
+    "vendor": "Anthropic",
+    "lifecycle": "active",
+    "verifiedAt": "2026-12-20",
+    "requestedModel": "claude-opus-5-5",
+    "resolvedModel": null,
+    "availability": "pending_gateway_verification",
+    "protocols": [
+      "anthropic-messages",
+      "openai-chat"
+    ],
+    "contextWindow": 1000000,
+    "maxOutput": 128000,
+    "capabilities": [
+      "text",
+      "streaming"
+    ],
+    "requestParamProfile": {
+      "anthropic-messages": "max_tokens",
+      "openai-chat": "max_tokens"
+    },
+    "officialPricing": {
+      "inputPer1MUsd": 4,
+      "outputPer1MUsd": 20,
+      "currency": "USD",
+      "billingMode": "token",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "verifiedAt": "2026-12-20",
+      "tierNote": "全球标准档，未缓存"
+    },
+    "capyPricing": {
+      "inputPer1MUsd": null,
+      "outputPer1MUsd": null,
+      "currency": "USD",
+      "billingMode": "unknown",
+      "comparable": false,
+      "pricingStatus": "pending_sync",
+      "source": null,
+      "verifiedAt": null,
+      "syncedAt": null,
+      "stale": false,
+      "note": "尚未同步授权价格"
+    },
+    "benchmarkEnabled": true,
+    "troubleshooting": "若模型未授权，核对分组权限后再发起长任务。"
+  },
+  {
+    "id": "claude-haiku-5-5",
+    "slug": "claude-haiku-5-5",
+    "displayName": "Claude Haiku 5.5",
+    "vendor": "Anthropic",
+    "lifecycle": "active",
+    "verifiedAt": "2026-12-20",
+    "requestedModel": "claude-haiku-5-5",
+    "resolvedModel": null,
+    "availability": "pending_gateway_verification",
+    "protocols": [
+      "anthropic-messages",
+      "openai-chat"
+    ],
+    "contextWindow": 1000000,
+    "maxOutput": 128000,
+    "capabilities": [
+      "text",
+      "streaming"
+    ],
+    "requestParamProfile": {
+      "anthropic-messages": "max_tokens",
+      "openai-chat": "max_tokens"
+    },
+    "officialPricing": {
+      "inputPer1MUsd": 0.1,
+      "outputPer1MUsd": 0.5,
+      "currency": "USD",
+      "billingMode": "token",
+      "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "verifiedAt": "2026-12-20",
+      "tierNote": "单次输入 ≤100K，超出按 $0.50 / $2.50"
+    },
+    "capyPricing": {
+      "inputPer1MUsd": null,
+      "outputPer1MUsd": null,
+      "currency": "USD",
+      "billingMode": "unknown",
+      "comparable": false,
+      "pricingStatus": "pending_sync",
+      "source": null,
+      "verifiedAt": null,
+      "syncedAt": null,
+      "stale": false,
+      "note": "尚未同步授权价格"
+    },
+    "benchmarkEnabled": true,
+    "troubleshooting": "单次输入超过 100K 会切换计费档位，请核对历史消息长度。"
+  },
+  {
+    "id": "gpt-6.3-astra",
+    "slug": "gpt-6-3-astra",
+    "displayName": "GPT-6.3 Astra",
+    "vendor": "OpenAI",
+    "lifecycle": "active",
+    "verifiedAt": "2026-12-20",
+    "requestedModel": "gpt-6.3-astra",
+    "resolvedModel": null,
+    "availability": "pending_gateway_verification",
+    "protocols": [
+      "openai-responses",
+      "openai-chat"
+    ],
+    "contextWindow": 1050000,
+    "maxOutput": 128000,
+    "capabilities": [
+      "text",
+      "streaming"
+    ],
+    "requestParamProfile": {
+      "openai-responses": "max_output_tokens",
+      "openai-chat": "max_completion_tokens"
+    },
+    "officialPricing": {
+      "inputPer1MUsd": 8,
+      "outputPer1MUsd": 40,
+      "currency": "USD",
+      "billingMode": "token",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "verifiedAt": "2026-12-20",
+      "tierNote": "标准档，单次输入 ≤272K"
+    },
+    "capyPricing": {
+      "inputPer1MUsd": null,
+      "outputPer1MUsd": null,
+      "currency": "USD",
+      "billingMode": "unknown",
+      "comparable": false,
+      "pricingStatus": "pending_sync",
+      "source": null,
+      "verifiedAt": null,
+      "syncedAt": null,
+      "stale": false,
+      "note": "尚未同步授权价格"
+    },
+    "benchmarkEnabled": true,
+    "troubleshooting": "若只收到推理事件，先检查输出预算是否足够生成可见文本。"
+  },
+  {
+    "id": "gpt-6.2-sol",
+    "slug": "gpt-6-2-sol",
+    "displayName": "GPT-6.2 Sol",
+    "vendor": "OpenAI",
+    "lifecycle": "active",
+    "verifiedAt": "2026-12-20",
+    "requestedModel": "gpt-6.2-sol",
+    "resolvedModel": null,
+    "availability": "pending_gateway_verification",
+    "protocols": [
+      "openai-responses",
+      "openai-chat"
+    ],
+    "contextWindow": 1050000,
+    "maxOutput": 128000,
+    "capabilities": [
+      "text",
+      "streaming"
+    ],
+    "requestParamProfile": {
+      "openai-responses": "max_output_tokens",
+      "openai-chat": "max_completion_tokens"
+    },
+    "officialPricing": {
+      "inputPer1MUsd": 2,
+      "outputPer1MUsd": 10,
+      "currency": "USD",
+      "billingMode": "token",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "verifiedAt": "2026-12-20",
+      "tierNote": "标准档，单次输入 ≤272K"
+    },
+    "capyPricing": {
+      "inputPer1MUsd": null,
+      "outputPer1MUsd": null,
+      "currency": "USD",
+      "billingMode": "unknown",
+      "comparable": false,
+      "pricingStatus": "pending_sync",
+      "source": null,
+      "verifiedAt": null,
+      "syncedAt": null,
+      "stale": false,
+      "note": "尚未同步授权价格"
+    },
+    "benchmarkEnabled": true,
+    "troubleshooting": "若提示参数不支持，去掉客户端预设的采样参数后复测。"
+  },
+  {
+    "id": "gpt-6-luna",
+    "slug": "gpt-6-luna",
+    "displayName": "GPT-6 Luna",
+    "vendor": "OpenAI",
+    "lifecycle": "active",
+    "verifiedAt": "2026-12-20",
+    "requestedModel": "gpt-6-luna",
+    "resolvedModel": null,
+    "availability": "pending_gateway_verification",
+    "protocols": [
+      "openai-responses",
+      "openai-chat"
+    ],
+    "contextWindow": 1050000,
+    "maxOutput": 128000,
+    "capabilities": [
+      "text",
+      "streaming"
+    ],
+    "requestParamProfile": {
+      "openai-responses": "max_output_tokens",
+      "openai-chat": "max_completion_tokens"
+    },
+    "officialPricing": {
+      "inputPer1MUsd": 0.1,
+      "outputPer1MUsd": 0.5,
+      "currency": "USD",
+      "billingMode": "token",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "verifiedAt": "2026-12-20",
+      "tierNote": "标准档，单次输入 ≤272K"
+    },
+    "capyPricing": {
+      "inputPer1MUsd": null,
+      "outputPer1MUsd": null,
+      "currency": "USD",
+      "billingMode": "unknown",
+      "comparable": false,
+      "pricingStatus": "pending_sync",
+      "source": null,
+      "verifiedAt": null,
+      "syncedAt": null,
+      "stale": false,
+      "note": "尚未同步授权价格"
+    },
+    "benchmarkEnabled": true,
+    "troubleshooting": "若长输入费用有差异，按每次请求核对 272K 分界线。"
+  },
+  {
+    "id": "gemini-4-carbon",
+    "slug": "gemini-4-carbon",
+    "displayName": "Gemini 4 Carbon",
+    "vendor": "Google",
+    "lifecycle": "active",
+    "verifiedAt": "2026-12-20",
+    "requestedModel": "gemini-4-carbon",
+    "resolvedModel": null,
+    "availability": "pending_gateway_verification",
+    "protocols": [
+      "openai-chat"
+    ],
+    "contextWindow": 1048576,
+    "maxOutput": 65536,
+    "capabilities": [
+      "text",
+      "streaming"
+    ],
+    "requestParamProfile": {
+      "openai-chat": "max_tokens"
+    },
+    "officialPricing": {
+      "inputPer1MUsd": 4,
+      "outputPer1MUsd": 20,
+      "currency": "USD",
+      "billingMode": "token",
+      "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing#gemini-4-carbon",
+      "verifiedAt": "2026-12-20",
+      "tierNote": "标准档，输出含思考词元，默认同步上限"
+    },
+    "capyPricing": {
+      "inputPer1MUsd": null,
+      "outputPer1MUsd": null,
+      "currency": "USD",
+      "billingMode": "unknown",
+      "comparable": false,
+      "pricingStatus": "pending_sync",
+      "source": null,
+      "verifiedAt": null,
+      "syncedAt": null,
+      "stale": false,
+      "note": "尚未同步授权价格"
+    },
+    "benchmarkEnabled": true,
+    "troubleshooting": "先移除搜索工具与多模态附件，排查兼容层的字段转换。"
+  },
+  {
+    "id": "deepseek-v4-pro",
+    "slug": "deepseek-v4-pro",
+    "displayName": "DeepSeek-V4 Pro",
+    "vendor": "DeepSeek",
+    "lifecycle": "active",
+    "verifiedAt": "2026-12-20",
+    "requestedModel": "deepseek-v4-pro",
+    "resolvedModel": null,
+    "availability": "pending_gateway_verification",
+    "protocols": [
+      "openai-chat"
+    ],
+    "contextWindow": 1000000,
+    "maxOutput": 384000,
+    "capabilities": [
+      "text",
+      "streaming"
+    ],
+    "requestParamProfile": {
+      "openai-chat": "max_tokens"
+    },
+    "officialPricing": {
+      "inputPer1MUsd": 1.32,
+      "outputPer1MUsd": 3.96,
+      "currency": "USD",
+      "billingMode": "token",
+      "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
+      "verifiedAt": "2026-12-20",
+      "tierNote": "高峰未命中缓存，非高峰半价"
+    },
+    "capyPricing": {
+      "inputPer1MUsd": null,
+      "outputPer1MUsd": null,
+      "currency": "USD",
+      "billingMode": "unknown",
+      "comparable": false,
+      "pricingStatus": "pending_sync",
+      "source": null,
+      "verifiedAt": null,
+      "syncedAt": null,
+      "stale": false,
+      "note": "尚未同步授权价格"
+    },
+    "benchmarkEnabled": true,
+    "troubleshooting": "推理片段不计入首字，请检查是否等待到了可见正文。"
+  }
+]

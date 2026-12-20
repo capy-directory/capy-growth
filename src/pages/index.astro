@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import QuickstartBuilder from '../components/QuickstartBuilder.astro'
+import { clients, models, getCompatibleSetupPairs } from '../lib/data'
+const links = [
+  ['/setup/', '接入指南', `查看 ${getCompatibleSetupPairs().length} 组兼容配置，按客户端逐步操作。`],
+  ['/pricing/', '词元成本计算器', '用每月输入与输出量，估算不同模型的成本。'],
+  ['/fix/', '排查常见报错', '从状态码、账单和客户端设置定位问题。'],
+]
+---
+
+<BaseLayout
+  title="多模型 API 快速接入"
+  description="为开发者生成兼容的多模型 API 接入配置，复制终端命令、核算词元成本并排查常见报错。"
+>
+  <div class="hero">
+    <div>
+      <div class="eyebrow">CAPY API &nbsp; / &nbsp; 快速开始</div>
+      <h1>接入模型，<em>从一条命令开始。</em></h1>
+      <p>选择客户端和模型，生成本地配置。先设置终端环境变量，再用 curl 验证连接。</p>
+    </div>
+    <div class="stamp" aria-hidden="true">
+      <img src="/favicon.svg" width="110" height="110" alt="" /><i></i>
+    </div>
+  </div>
+  <div class="sectionhead">
+    <h2>30 秒接入配置器</h2><span>{clients.length} 款客户端 · {models.length} 款模型</span>
+  </div>
+  <QuickstartBuilder />
+  <div class="grid md:grid-cols-3 gap-4 mt-6">
+    {
+      links.map(([href, name, text]) => (
+        <a class="card tile" href={href}>
+          <>
+            <b>
+              {name}
+              <span>↗</span>
+            </b>
+            <p>{text}</p>
+          </>
+        </a>
+      ))
+    }
+  </div>
+  <p class="fine mt-6">
+    配置基于客户端文档。网关可用性请以实调为准，发送请求前请确认权限、费用及数据处理要求。
+  </p>
+</BaseLayout>

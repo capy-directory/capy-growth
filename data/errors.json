@@ -1,0 +1,106 @@
+[
+  {
+    "slug": "openai-429-insufficient-quota",
+    "title": "OpenAI 429",
+    "summary": "区分余额不足与请求限流",
+    "sourceUrl": "https://platform.openai.com/settings/organization/billing/overview",
+    "steps": [
+      "打开官方账单与项目限额页，核对项目、余额、付款状态和用量上限。",
+      "若为 insufficient_quota，先补足额度或联系管理员。若为 rate_limit_exceeded，按 Retry-After 等待并降低并发。",
+      "只对可重试请求使用带随机抖动的指数退避，限定重试次数。"
+    ],
+    "client": "codex-cli",
+    "model": "gpt-6.2-sol"
+  },
+  {
+    "slug": "anthropic-account-billing-verification",
+    "title": "Anthropic 账单审核",
+    "summary": "支付失败或账号受限时如何申诉",
+    "sourceUrl": "https://support.claude.com/",
+    "steps": [
+      "先查官方通知与账单地址，确认所在地区、持卡人及支付方式符合服务条款。",
+      "通过官方支持渠道提交订单号、时间及脱敏报错，等待审核。不要发送卡号或密钥。",
+      "暂停重复扣款和重试。完成合规核验后，再为获准的业务评估独立备用服务。"
+    ],
+    "client": "claude-code",
+    "model": "claude-sonnet-5-5"
+  },
+  {
+    "slug": "openai-403-region-restrictions",
+    "title": "OpenAI 403",
+    "summary": "核对服务区域与项目权限",
+    "sourceUrl": "https://platform.openai.com/docs/supported-countries",
+    "steps": [
+      "先在官方支持列表核对实际使用地与部署地，确认组织和项目权限。",
+      "若不符合条件，停止相关请求。若被误判，请保留请求 ID 并向官方支持申诉。",
+      "仅在当地法规、供应商条款及数据处理要求均允许时，评估获授权的备选服务。"
+    ],
+    "client": "cursor",
+    "model": "gpt-6-luna"
+  },
+  {
+    "slug": "claude-code-529-overloaded-timeout",
+    "title": "Claude Code 529",
+    "summary": "排查上游过载与流式超时",
+    "sourceUrl": "https://status.claude.com/",
+    "steps": [
+      "先查看官方状态与事件时间，区分上游过载、客户端超时和本地网络中断。",
+      "缩短输入并暂停并发任务。检查反向代理是否缓冲 SSE，核对读取超时。",
+      "恢复前检查已执行的工具操作，避免重复写入。仅重试幂等步骤。"
+    ],
+    "client": "claude-code",
+    "model": "claude-haiku-5-5"
+  },
+  {
+    "slug": "cursor-custom-api-key-model-not-found",
+    "title": "Cursor (Grok Build) 模型未找到",
+    "summary": "检查自定义地址、BYOK 路由与 Model ID",
+    "sourceUrl": "https://cursor.com/docs/settings/api-keys",
+    "steps": [
+      "2026-11-30 起 Cursor 已更名为 Grok Build。先按当前版本文档确认支持自定义密钥与目标 Chat 模式。",
+      "核对 Override OpenAI Base URL 仅有一个 /v1，删除模型名称两侧空格；Anthropic/Gemini 受客户端独立路由限制，勿直接套用 OpenAI 覆盖路径。",
+      "显式选择 OpenAI 兼容模型并单独测试 Chat；若仅补全或 Agent 失败，检查专用通道要求。"
+    ],
+    "client": "cursor",
+    "model": "gpt-6.3-astra"
+  },
+  {
+    "slug": "gemini-api-region-quota-errors",
+    "title": "Gemini API 配额",
+    "summary": "辨别地区限制与项目额度错误",
+    "sourceUrl": "https://ai.google.dev/gemini-api/docs/available-regions",
+    "steps": [
+      "先查 Google 官方支持地区，未获支持时停止使用并咨询官方。",
+      "在 AI Studio 核对项目、结算层级、每分钟词元和每日请求上限。",
+      "等待额度重置或申请提额，获准后用短文本验证，单独核算工具用量。"
+    ],
+    "client": "cherry-studio",
+    "model": "gemini-4-carbon"
+  },
+  {
+    "slug": "deepseek-api-server-busy-timeout",
+    "title": "DeepSeek 服务繁忙",
+    "summary": "处理请求排队与超时",
+    "sourceUrl": "https://status.deepseek.com/",
+    "steps": [
+      "先查看官方运行状态，记录脱敏请求 ID、状态码和等待时长。",
+      "减少并发与上下文长度，用流式请求区分连接延迟、心跳等待和生成停滞。",
+      "设置总超时与有限重试，连续失败时暂停该通道，避免引发更多排队。"
+    ],
+    "client": "open-webui",
+    "model": "deepseek-v4-pro"
+  },
+  {
+    "slug": "roo-code-archived-migration",
+    "title": "Roo Code 归档",
+    "summary": "从已停运客户端迁移开发环境",
+    "sourceUrl": "https://github.com/RooCodeInc/Roo-Code",
+    "steps": [
+      "Roo Code 已于 2026-05-15 停运归档。先查看官方归档说明，备份项目规则与忽略文件。",
+      "撤销旧凭证，不复制含密钥的设置。编辑器工作流可迁往 Cline，命令行可选 Claude Code 或 Codex CLI。",
+      "逐项迁移工具权限与项目规则，在只读项目验证问答、补丁预览与人工审批。"
+    ],
+    "client": "cline",
+    "model": "claude-sonnet-5-5"
+  }
+]

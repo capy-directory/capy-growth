@@ -1,0 +1,142 @@
+name: Refresh public metrics
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    concurrency:
+      group: capy-growth-main
+      queue: max
+      cancel-in-progress: false
+    outputs:
+      revision: ${{ steps.commit.outputs.revision }}
+      pricing_outcome: ${{ steps.pricing.outcome }}
+      benchmark_outcome: ${{ steps.benchmark.outcome }}
+      push_conflict: ${{ steps.commit.outputs.conflict }}
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
+      SITE_URL: ${{ vars.SITE_URL || 'https://docs.capy.top' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: base
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.20.0
+          cache: npm
+      - run: npm ci
+      - id: pricing
+        name: Sync authorized pricing and listing
+        continue-on-error: true
+        env:
+          CAPY_ACCESS_TOKEN: ${{ secrets.CAPY_ACCESS_TOKEN }}
+          CAPY_USER_ID: ${{ secrets.CAPY_USER_ID }}
+          CAPY_API_KEY: ${{ secrets.CAPY_API_KEY }}
+          CAPY_CONFIRMED_USD: ${{ vars.CAPY_CONFIRMED_USD }}
+          CAPY_CONFIRMED_PUBLIC_GROUP: ${{ vars.CAPY_CONFIRMED_PUBLIC_GROUP }}
+        run: |
+          if [[ -n "$CAPY_ACCESS_TOKEN" || -n "$CAPY_USER_ID" || -n "$CAPY_API_KEY" ]]; then
+            npm run sync-pricing -- --strict
+          else
+            echo "No pricing/listing credentials configured; skipped."
+          fi
+      - id: benchmark
+        name: Collect stream samples
+        continue-on-error: true
+        env:
+          CAPY_API_KEY: ${{ secrets.CAPY_API_KEY }}
+          CAPY_ANTHROPIC_AUTH: ${{ vars.CAPY_ANTHROPIC_AUTH }}
+        run: |
+          if [[ -n "$CAPY_API_KEY" ]]; then
+            npm run run-benchmark -- --strict
+          else
+            echo "No benchmark credential configured; skipped."
+          fi
+      - id: compare
+        run: |
+          node --import tsx --input-type=module <<'NODE'
+          import { execFileSync } from 'node:child_process'
+          import { readFileSync, appendFileSync } from 'node:fs'
+          import { semantic } from './src/lib/pricing-sync-core.ts'
+          const changed = ['data/models.json','data/benchmarks.latest.json'].some(path => {
+            const before = JSON.parse(execFileSync('git',['show','HEAD:'+path],{encoding:'utf8'}))
+            return semantic(before) !== semantic(JSON.parse(readFileSync(path,'utf8')))
+          })
+          if (changed) appendFileSync(process.env.GITHUB_OUTPUT,'changed=true\n')
+          NODE
+      - if: steps.compare.outputs.changed == 'true'
+        run: npm run check
+      - if: steps.compare.outputs.changed == 'true'
+        id: commit
+        run: |
+          git fetch origin main
+          REMOTE_SHA="$(git rev-parse origin/main)"
+          if [[ "$REMOTE_SHA" != "${{ steps.base.outputs.sha }}" ]]; then
+            echo "::warning::origin/main advanced during refresh ($REMOTE_SHA != ${{ steps.base.outputs.sha }}); skipping commit to avoid non-fast-forward conflict."
+            echo "conflict=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/models.json data/benchmarks.latest.json public/llms.txt public/llms-full.txt public/SKILL.md public/pricing.json public/.well-known/agent.json
+          if git diff --cached --quiet; then
+            echo "No staged changes to commit."
+            exit 0
+          fi
+          git commit -m "Refresh verified pricing and stream metrics"
+          git push origin HEAD:main
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  publish:
+    needs: refresh
+    if: needs.refresh.outputs.revision != ''
+    uses: ./.github/workflows/ci-deploy.yml
+    with:
+      revision: ${{ needs.refresh.outputs.revision }}
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  report:
+    needs: [refresh, publish]
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Surface collector and publish failures
+        env:
+          PRICING_OUTCOME: ${{ needs.refresh.outputs.pricing_outcome }}
+          BENCHMARK_OUTCOME: ${{ needs.refresh.outputs.benchmark_outcome }}
+          PUSH_CONFLICT: ${{ needs.refresh.outputs.push_conflict }}
+          REFRESH_RESULT: ${{ needs.refresh.result }}
+          PUBLISH_RESULT: ${{ needs.publish.result }}
+        run: |
+          FAILED=0
+          if [[ "$PRICING_OUTCOME" == "failure" ]]; then
+            echo "::error::Pricing or model listing sync failed (check credentials, auth status, or payload schema)."
+            FAILED=1
+          fi
+          if [[ "$BENCHMARK_OUTCOME" == "failure" ]]; then
+            echo "::error::Stream benchmark failed strict health gate (auth failure or zero succeeded probes)."
+            FAILED=1
+          fi
+          if [[ "$PUSH_CONFLICT" == "true" ]]; then
+            echo "::warning::Commit skipped because origin/main moved during refresh; next run will recompute."
+          fi
+          if [[ "$REFRESH_RESULT" != "success" ]]; then
+            echo "::error::Refresh job did not succeed ($REFRESH_RESULT)."
+            FAILED=1
+          fi
+          if [[ "$PUBLISH_RESULT" != "success" && "$PUBLISH_RESULT" != "skipped" ]]; then
+            echo "::error::Publish job did not succeed ($PUBLISH_RESULT)."
+            FAILED=1
+          fi
+          exit "$FAILED"

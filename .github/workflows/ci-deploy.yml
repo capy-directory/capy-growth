@@ -1,0 +1,80 @@
+name: Check and deploy docs
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+    inputs:
+      revision:
+        type: string
+        required: true
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: false
+      CLOUDFLARE_ACCOUNT_ID:
+        required: false
+permissions:
+  contents: read
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
+  SITE_URL: ${{ vars.SITE_URL || 'https://docs.capy.top' }}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.20.0
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-build
+          path: dist/
+          include-hidden-files: true
+          retention-days: 1
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: capy-growth-main
+      queue: max
+      cancel-in-progress: false
+    steps:
+      - id: gate
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [[ -n "$TOKEN" && -n "$ACCOUNT" ]]; then echo 'ready=true' >> "$GITHUB_OUTPUT"; fi
+      - if: steps.gate.outputs.ready == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - if: steps.gate.outputs.ready == 'true'
+        id: head
+        env:
+          EXPECTED: ${{ inputs.revision || github.sha }}
+        run: |
+          if [[ "$(git rev-parse HEAD)" == "$EXPECTED" ]]; then echo 'current=true' >> "$GITHUB_OUTPUT"; fi
+      - if: steps.head.outputs.current == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: docs-build
+          path: dist
+      - if: steps.head.outputs.current == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=capy-growth --branch=main

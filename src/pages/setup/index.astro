@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { clients, getCompatibleSetupPairs } from '../../lib/data'
+const pairs = getCompatibleSetupPairs()
+---
+
+<BaseLayout
+  title="客户端与模型接入指南"
+  description="按客户端查看支持的协议、模型、分步配置与流式验证命令。"
+>
+  <div class="intro">
+    <div class="eyebrow">SETUP</div><h1>接入指南</h1><p>
+      选择客户端，再选择匹配的模型。共 {pairs.length} 种协议兼容组合，实调状态见详情。
+    </p>
+  </div>
+  <div class="grid lg:grid-cols-2 gap-5">
+    {
+      clients.map((c) => (
+        <section class="card pad">
+          <div class="sectionhead">
+            <>
+              <h2>{c.name}</h2>
+              <code>{c.primaryProtocol}</code>
+            </>
+          </div>
+          <p>{c.scope}</p>
+          <div class="chips">
+            {pairs
+              .filter((p) => p.client === c)
+              .map(({ model, path }) => (
+                <a href={path}>{model.displayName} →</a>
+              ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>

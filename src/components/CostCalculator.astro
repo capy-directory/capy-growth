@@ -1,0 +1,84 @@
+---
+import { models } from '../lib/data'
+---
+
+<section class="card calculator">
+  <div class="controls">
+    <label
+      >估算模型<select id="plan"
+        >{models.map((m) => <option value={m.id}>{m.displayName}</option>)}</select
+      ></label
+    >
+    <div class="row">
+      <label
+        >月输入（百万词元）<input
+          type="number"
+          id="in"
+          value="10"
+          step="any"
+          min="0"
+          max="1000000"
+        /></label
+      >
+      <label
+        >月输出（百万词元）<input
+          type="number"
+          id="out"
+          value="2"
+          step="any"
+          min="0"
+          max="1000000"
+        /></label
+      >
+    </div>
+    <label id="simulate"
+      >自定义倍率模拟 <span id="multiple"></span>
+      <input id="factor" type="range" min="0" max="3" step="0.05" value="1" />
+    </label>
+    <p id="basis" class="fine"></p>
+  </div>
+  <div class="estimate" aria-live="polite">
+    <span id="method">自定义倍率模拟</span>
+    <strong id="estimate">—</strong>
+    <p id="official"></p><p id="difference"></p>
+    <p class="fine">按单一档位估算，未计缓存、工具和税费。模拟金额不代表卡皮实时报价或折扣承诺。</p>
+  </div>
+</section>
+<script>
+  import { models } from '../lib/data'
+  import { calculate } from '../lib/cost-calculator'
+  const el = (id: string) => document.getElementById(id)!
+  const num = (id: string) => (el(id) as HTMLInputElement).valueAsNumber
+  const usd = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 6,
+  })
+  function update() {
+    const m = models.find((m) => m.id === (el('plan') as HTMLSelectElement).value)!
+    el('basis').textContent = m.officialPricing.tierNote
+    el('multiple').textContent = num('factor').toFixed(2) + ' × 官方参考价'
+    try {
+      const r = calculate(m, num('in'), num('out'), num('factor'))
+      el('simulate').hidden = r.mode !== 'simulation'
+      el('method').textContent = {
+        simulation: '自定义倍率模拟 · 每月',
+        incomparable: '计费方式不可比',
+        synced: '卡皮同步价估算 · 每月',
+      }[r.mode]
+      el('estimate').textContent = r.estimate === null ? '—' : usd.format(r.estimate)
+      el('official').textContent = '官方参考月费 ' + usd.format(r.official)
+      el('difference').textContent =
+        r.difference === null
+          ? m.capyPricing.note
+          : '较参考价' + (r.difference >= 0 ? '少 ' : '多 ') + usd.format(Math.abs(r.difference))
+    } catch {
+      el('estimate').textContent = '—'
+      el('method').textContent = '请检查用量'
+      el('official').textContent = '请输入 0 到 1,000,000 之间的有限数值。'
+      el('difference').textContent = ''
+    }
+  }
+  document.querySelector('.calculator')!.addEventListener('input', update)
+  update()
+</script>

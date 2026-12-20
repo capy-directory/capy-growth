@@ -1,0 +1,69 @@
+# 卡皮词元 · CapyAPI
+
+> 多模型词元 API 接入与成本估算。列出模型不代表网关已实调。
+
+- [接入指南](https://docs.capy.top/setup/)
+- [价格及档位](https://docs.capy.top/pricing/)
+- [机器可读价格](https://docs.capy.top/pricing.json)
+- [实测状态](https://docs.capy.top/status/)
+- [故障排查](https://docs.capy.top/fix/)
+- [接入技能](https://docs.capy.top/SKILL.md)
+- [完整索引](https://docs.capy.top/llms-full.txt)
+
+## 协议
+
+- openai-chat → https://api.capy.top/v1/chat/completions
+- openai-responses → https://api.capy.top/v1/responses
+- anthropic-messages → https://api.capy.top/v1/messages
+
+## Cursor (Grok Build) · openai-chat · docs_verified
+
+- [gpt-6.3-astra](https://docs.capy.top/setup/cursor/gpt-6-3-astra/) · pending_gateway_verification
+- [gpt-6.2-sol](https://docs.capy.top/setup/cursor/gpt-6-2-sol/) · pending_gateway_verification
+- [gpt-6-luna](https://docs.capy.top/setup/cursor/gpt-6-luna/) · pending_gateway_verification
+- [deepseek-v4-pro](https://docs.capy.top/setup/cursor/deepseek-v4-pro/) · pending_gateway_verification
+
+## Claude Code · anthropic-messages · docs_verified
+
+- [claude-sonnet-5-5](https://docs.capy.top/setup/claude-code/claude-sonnet-5-5/) · pending_gateway_verification
+- [claude-opus-5-5](https://docs.capy.top/setup/claude-code/claude-opus-5-5/) · pending_gateway_verification
+- [claude-haiku-5-5](https://docs.capy.top/setup/claude-code/claude-haiku-5-5/) · pending_gateway_verification
+
+## Codex CLI · openai-responses · docs_verified
+
+- [gpt-6.3-astra](https://docs.capy.top/setup/codex-cli/gpt-6-3-astra/) · pending_gateway_verification
+- [gpt-6.2-sol](https://docs.capy.top/setup/codex-cli/gpt-6-2-sol/) · pending_gateway_verification
+- [gpt-6-luna](https://docs.capy.top/setup/codex-cli/gpt-6-luna/) · pending_gateway_verification
+
+## Cline · openai-chat · docs_verified
+
+- [claude-sonnet-5-5](https://docs.capy.top/setup/cline/claude-sonnet-5-5/) · pending_gateway_verification
+- [claude-opus-5-5](https://docs.capy.top/setup/cline/claude-opus-5-5/) · pending_gateway_verification
+- [claude-haiku-5-5](https://docs.capy.top/setup/cline/claude-haiku-5-5/) · pending_gateway_verification
+- [gpt-6.3-astra](https://docs.capy.top/setup/cline/gpt-6-3-astra/) · pending_gateway_verification
+- [gpt-6.2-sol](https://docs.capy.top/setup/cline/gpt-6-2-sol/) · pending_gateway_verification
+- [gpt-6-luna](https://docs.capy.top/setup/cline/gpt-6-luna/) · pending_gateway_verification
+- [gemini-4-carbon](https://docs.capy.top/setup/cline/gemini-4-carbon/) · pending_gateway_verification
+- [deepseek-v4-pro](https://docs.capy.top/setup/cline/deepseek-v4-pro/) · pending_gateway_verification
+
+## Cherry Studio · openai-chat · docs_verified
+
+- [claude-sonnet-5-5](https://docs.capy.top/setup/cherry-studio/claude-sonnet-5-5/) · pending_gateway_verification
+- [claude-opus-5-5](https://docs.capy.top/setup/cherry-studio/claude-opus-5-5/) · pending_gateway_verification
+- [claude-haiku-5-5](https://docs.capy.top/setup/cherry-studio/claude-haiku-5-5/) · pending_gateway_verification
+- [gpt-6.3-astra](https://docs.capy.top/setup/cherry-studio/gpt-6-3-astra/) · pending_gateway_verification
+- [gpt-6.2-sol](https://docs.capy.top/setup/cherry-studio/gpt-6-2-sol/) · pending_gateway_verification
+- [gpt-6-luna](https://docs.capy.top/setup/cherry-studio/gpt-6-luna/) · pending_gateway_verification
+- [gemini-4-carbon](https://docs.capy.top/setup/cherry-studio/gemini-4-carbon/) · pending_gateway_verification
+- [deepseek-v4-pro](https://docs.capy.top/setup/cherry-studio/deepseek-v4-pro/) · pending_gateway_verification
+
+## Open WebUI · openai-chat · docs_verified
+
+- [claude-sonnet-5-5](https://docs.capy.top/setup/open-webui/claude-sonnet-5-5/) · pending_gateway_verification
+- [claude-opus-5-5](https://docs.capy.top/setup/open-webui/claude-opus-5-5/) · pending_gateway_verification
+- [claude-haiku-5-5](https://docs.capy.top/setup/open-webui/claude-haiku-5-5/) · pending_gateway_verification
+- [gpt-6.3-astra](https://docs.capy.top/setup/open-webui/gpt-6-3-astra/) · pending_gateway_verification
+- [gpt-6.2-sol](https://docs.capy.top/setup/open-webui/gpt-6-2-sol/) · pending_gateway_verification
+- [gpt-6-luna](https://docs.capy.top/setup/open-webui/gpt-6-luna/) · pending_gateway_verification
+- [gemini-4-carbon](https://docs.capy.top/setup/open-webui/gemini-4-carbon/) · pending_gateway_verification
+- [deepseek-v4-pro](https://docs.capy.top/setup/open-webui/deepseek-v4-pro/) · pending_gateway_verification

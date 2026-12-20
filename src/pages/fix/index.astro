@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { errors } from '../../lib/data'
+---
+
+<BaseLayout
+  title="API 报错排查与客户端迁移"
+  description="查找额度、限流、权限、服务过载和归档迁移的官方排查路径与备用接入方案。"
+>
+  <div class="intro">
+    <div class="eyebrow">TROUBLESHOOTING</div><h1>故障排查</h1><p>
+      先确认官方状态和账号权限，再逐项检查连接。
+    </p>
+  </div>
+  <div class="grid md:grid-cols-2 gap-4">
+    {
+      errors.map((e) => (
+        <a class="card tile" href={`/fix/${e.slug}/`}>
+          <>
+            <b>
+              {e.title}
+              <span>→</span>
+            </b>
+            <p>{e.summary}</p>
+          </>
+        </a>
+      ))
+    }
+  </div>
+</BaseLayout>

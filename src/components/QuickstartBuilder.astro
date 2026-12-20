@@ -1,0 +1,199 @@
+---
+import CodeBlock from './CodeBlock.astro'
+import { clients, models, isCompatible, defaultSetupPair } from '../lib/data'
+import type { Client, Model } from '../lib/types'
+import { buildConfig } from '../lib/config-builder'
+interface Props {
+  client?: Client
+  model?: Model
+}
+const fallback = defaultSetupPair()
+const client = Astro.props.client ?? fallback.client
+const model =
+  Astro.props.model && isCompatible(client, Astro.props.model)
+    ? Astro.props.model
+    : (models.find((m) => isCompatible(client, m)) ?? fallback.model)
+const initial = buildConfig(client, model)
+---
+
+<section class="builder card" data-builder aria-label="生成接入配置">
+  <div class="controls">
+    <div class="row">
+      <label
+        >客户端<select id="client"
+          >{
+            clients.map((c) => (
+              <option value={c.slug} selected={c === client}>
+                {c.name}
+              </option>
+            ))
+          }</select
+        ></label
+      >
+      <label
+        >兼容模型<select id="model"
+          >{
+            models
+              .filter((m) => isCompatible(client, m))
+              .map((m) => (
+                <option value={m.id} selected={m === model}>
+                  {m.displayName}
+                </option>
+              ))
+          }</select
+        ></label
+      >
+    </div>
+    <label id="auth-label" hidden={client.slug !== 'claude-code'}
+      >网关认证方式
+      <select id="auth"
+        ><option value="x-api-key">X-Api-Key</option><option value="bearer">Bearer</option></select
+      >
+    </label>
+    <label for="key">API Key <small>可选，仅用于分字段复制</small></label>
+    <div class="key">
+      <input
+        type="password"
+        id="key"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="YOUR_CAPY_API_KEY"
+        autocapitalize="none"
+      /><button type="button" id="reveal">显示</button>
+    </div>
+    <p class="fine" id="privacy">密钥仅保留在当前页面内存。命令运行时在终端输入，配置使用占位符。</p>
+    <div class="fields">
+      {
+        ['Base URL', 'Model ID', 'API Key'].map((name, i) => (
+          <button type="button" data-field={i}>
+            复制 {name}
+          </button>
+        ))
+      }
+    </div>
+    <small id="feedback" role="status"></small>
+    <a class="accent" id="guide" href={`/setup/${client.slug}/${model.slug}/`}
+      >查看 {client.name} 详细步骤 →</a
+    >
+  </div>
+  <div class="terminal">
+    <div class="tabs">
+      {
+        ['配置文件', 'Bash', 'PowerShell', 'curl', 'curl.exe'].map((t, i) => (
+          <button type="button" data-view={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {t}
+          </button>
+        ))
+      }
+    </div>
+    <CodeBlock code={initial.file} label={client.location} />
+    <p class="fine" id="scope">{client.scope}</p>
+  </div>
+</section>
+<script>
+  import { clients, models, isCompatible } from '../lib/data'
+  import { buildConfig, validKey } from '../lib/config-builder'
+  const select = (name: string) => document.querySelector<HTMLSelectElement>('#' + name)!
+  const client = select('client'),
+    model = select('model'),
+    auth = select('auth')
+  const key = document.querySelector<HTMLInputElement>('#key')!
+  const reveal = document.querySelector<HTMLButtonElement>('#reveal')!
+  const feedback = document.querySelector('#feedback')!
+  const root = document.querySelector('[data-builder]')!
+  const tabs = root.querySelectorAll<HTMLButtonElement>('[data-view]')
+  const fields = root.querySelectorAll<HTMLButtonElement>('[data-field]')
+  const current = () => clients.find((c) => c.slug === client.value)!
+  const chosen = () => models.find((m) => m.id === model.value)!
+  const config = () =>
+    buildConfig(current(), chosen(), '', auth.value === 'bearer' ? 'bearer' : 'x-api-key')
+  let view = 0
+  function render() {
+    const c = current(),
+      m = chosen(),
+      cfg = config()
+    document.querySelector<HTMLElement>('#auth-label')!.hidden = c.slug !== 'claude-code'
+    const guide = document.querySelector<HTMLAnchorElement>('#guide')!
+    guide.href = '/setup/' + c.slug + '/' + m.slug + '/'
+    guide.textContent = '查看 ' + c.name + ' 详细步骤 →'
+    root.querySelector('#scope')!.textContent = c.scope
+    root.querySelector('[data-label]')!.textContent = [
+      c.location,
+      'Bash',
+      'PowerShell',
+      'Bash · ' + c.primaryProtocol,
+      'PowerShell · ' + c.primaryProtocol,
+    ][view]
+    root.querySelector('code')!.textContent = [cfg.file, cfg.bash, cfg.powershell, cfg.curl, cfg.curlPS][
+      view
+    ]
+    tabs.forEach((t, i) => t.setAttribute('aria-pressed', String(view === i)))
+  }
+  function options() {
+    const prev = model.value
+    model.replaceChildren()
+    for (const m of models.filter((m) => isCompatible(current(), m))) {
+      const option = document.createElement('option')
+      option.textContent = m.displayName
+      option.value = m.id
+      option.selected = m.id === prev
+      model.append(option)
+    }
+    render()
+  }
+  client.onchange = options
+  model.onchange = auth.onchange = render
+  tabs.forEach(
+    (t, i) =>
+      (t.onclick = () => {
+        view = i
+        render()
+      }),
+  )
+  key.addEventListener('paste', (e) => {
+    // Password inputs otherwise silently discard pasted line breaks.
+    const text = e.clipboardData?.getData('text/plain')
+    if (!text || !validKey(text)) {
+      e.preventDefault()
+      key.value = ''
+      fields[2].disabled = false
+      feedback.textContent = '粘贴内容含非法字符或长度超限，已清空输入。请检查换行和空格。'
+    }
+  })
+  key.oninput = () => {
+    fields[2].disabled = !!key.value && !validKey(key.value)
+    feedback.textContent = fields[2].disabled
+      ? '仅支持 1–256 个英文字母、数字、点、下划线和短横线。'
+      : ''
+  }
+  reveal.onclick = () => {
+    key.type = key.type === 'password' ? 'text' : 'password'
+    reveal.textContent = key.type === 'password' ? '显示' : '隐藏'
+  }
+  fields.forEach(
+    (btn, i) =>
+      (btn.onclick = async () => {
+        if (i === 2 && key.value && !validKey(key.value)) return
+        const cfg = config()
+        try {
+          await navigator.clipboard.writeText([cfg.base, cfg.id, key.value || cfg.key][i])
+          feedback.textContent =
+            i === 2 && key.value
+              ? '密钥已复制，请及时清理剪贴板。'
+              : i === 2
+                ? '已复制占位符。'
+                : '已复制。'
+        } catch {
+          feedback.textContent = '剪贴板不可用，请手动复制。'
+        }
+      }),
+  )
+  addEventListener('pagehide', () => {
+    key.value = ''
+    key.type = 'password'
+    reveal.textContent = '显示'
+    feedback.textContent = ''
+    fields[2].disabled = false
+  })
+  options()
+</script>

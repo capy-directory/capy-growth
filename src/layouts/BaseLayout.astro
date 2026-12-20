@@ -1,0 +1,62 @@
+---
+import '../styles/global.css'
+import { pageSeo } from '../lib/seo'
+import { safeJsonLd } from '../lib/url-safety'
+interface Props {
+  title: string
+  description: string
+  noindex?: boolean
+}
+const { title, description, noindex } = Astro.props
+const path = noindex ? '/404.html' : Astro.url.pathname
+const { url, ld } = pageSeo(Astro.site!.origin, path, title, description)
+const nav = [
+  ['/', '快速开始'],
+  ['/setup/', '接入指南'],
+  ['/pricing/', '价格计算'],
+  ['/status/', '测速看板'],
+  ['/fix/', '故障排查'],
+]
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · 卡皮词元</title>
+    <meta name="description" content={description} />
+    <meta name="referrer" content="no-referrer" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={url} />
+    <script type="application/ld+json" is:inline set:html={safeJsonLd(ld)} />
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="/"><img width="40" height="40" src="/favicon.svg" alt="" />卡皮词元</a>
+        <nav aria-label="主导航">
+          {
+            nav.map(([href, label]) => (
+              <a
+                href={href}
+                aria-current={
+                  (href === '/' ? path === href : path.startsWith(href)) ? 'page' : undefined
+                }
+              >
+                {label}
+              </a>
+            ))
+          }
+        </nav>
+        <a class="button" href="https://api.capy.top" rel="noreferrer">API 控制台 ↗</a>
+      </div>
+    </header>
+    <main class="wrap"><slot /></main>
+    <footer class="wrap">
+      <span>卡皮词元 · 开发者文档</span><a href="/llms.txt">llms.txt</a><a href="/SKILL.md">SKILL.md</a
+      ><a href="/pricing.json">pricing.json</a><a href="/.well-known/agent.json">Agent 清单</a>
+    </footer>
+  </body>
+</html>

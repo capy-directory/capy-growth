@@ -1,0 +1,251 @@
+{
+  "unit": "USD per 1M tokens unless per_call",
+  "models": [
+    {
+      "id": "claude-sonnet-5-5",
+      "displayName": "Claude Sonnet 5.5",
+      "vendor": "Anthropic",
+      "availability": "pending_gateway_verification",
+      "protocols": [
+        "anthropic-messages",
+        "openai-chat"
+      ],
+      "lifecycle": "active",
+      "officialPricing": {
+        "inputPer1MUsd": 2,
+        "outputPer1MUsd": 10,
+        "currency": "USD",
+        "billingMode": "token",
+        "tierNote": "全球标准档，未缓存",
+        "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "verifiedAt": "2026-12-20"
+      },
+      "capyPricing": {
+        "pricingStatus": "pending_sync",
+        "comparable": false,
+        "billingMode": "unknown",
+        "currency": "USD",
+        "inputPer1MUsd": null,
+        "outputPer1MUsd": null,
+        "pricePerCallUsd": null,
+        "stale": false,
+        "syncedAt": null
+      }
+    },
+    {
+      "id": "claude-opus-5-5",
+      "displayName": "Claude Opus 5.5",
+      "vendor": "Anthropic",
+      "availability": "pending_gateway_verification",
+      "protocols": [
+        "anthropic-messages",
+        "openai-chat"
+      ],
+      "lifecycle": "active",
+      "officialPricing": {
+        "inputPer1MUsd": 4,
+        "outputPer1MUsd": 20,
+        "currency": "USD",
+        "billingMode": "token",
+        "tierNote": "全球标准档，未缓存",
+        "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "verifiedAt": "2026-12-20"
+      },
+      "capyPricing": {
+        "pricingStatus": "pending_sync",
+        "comparable": false,
+        "billingMode": "unknown",
+        "currency": "USD",
+        "inputPer1MUsd": null,
+        "outputPer1MUsd": null,
+        "pricePerCallUsd": null,
+        "stale": false,
+        "syncedAt": null
+      }
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "displayName": "Claude Haiku 5.5",
+      "vendor": "Anthropic",
+      "availability": "pending_gateway_verification",
+      "protocols": [
+        "anthropic-messages",
+        "openai-chat"
+      ],
+      "lifecycle": "active",
+      "officialPricing": {
+        "inputPer1MUsd": 0.1,
+        "outputPer1MUsd": 0.5,
+        "currency": "USD",
+        "billingMode": "token",
+        "tierNote": "单次输入 ≤100K，超出按 $0.50 / $2.50",
+        "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "verifiedAt": "2026-12-20"
+      },
+      "capyPricing": {
+        "pricingStatus": "pending_sync",
+        "comparable": false,
+        "billingMode": "unknown",
+        "currency": "USD",
+        "inputPer1MUsd": null,
+        "outputPer1MUsd": null,
+        "pricePerCallUsd": null,
+        "stale": false,
+        "syncedAt": null
+      }
+    },
+    {
+      "id": "gpt-6.3-astra",
+      "displayName": "GPT-6.3 Astra",
+      "vendor": "OpenAI",
+      "availability": "pending_gateway_verification",
+      "protocols": [
+        "openai-responses",
+        "openai-chat"
+      ],
+      "lifecycle": "active",
+      "officialPricing": {
+        "inputPer1MUsd": 8,
+        "outputPer1MUsd": 40,
+        "currency": "USD",
+        "billingMode": "token",
+        "tierNote": "标准档，单次输入 ≤272K",
+        "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+        "verifiedAt": "2026-12-20"
+      },
+      "capyPricing": {
+        "pricingStatus": "pending_sync",
+        "comparable": false,
+        "billingMode": "unknown",
+        "currency": "USD",
+        "inputPer1MUsd": null,
+        "outputPer1MUsd": null,
+        "pricePerCallUsd": null,
+        "stale": false,
+        "syncedAt": null
+      }
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "displayName": "GPT-6.2 Sol",
+      "vendor": "OpenAI",
+      "availability": "pending_gateway_verification",
+      "protocols": [
+        "openai-responses",
+        "openai-chat"
+      ],
+      "lifecycle": "active",
+      "officialPricing": {
+        "inputPer1MUsd": 2,
+        "outputPer1MUsd": 10,
+        "currency": "USD",
+        "billingMode": "token",
+        "tierNote": "标准档，单次输入 ≤272K",
+        "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+        "verifiedAt": "2026-12-20"
+      },
+      "capyPricing": {
+        "pricingStatus": "pending_sync",
+        "comparable": false,
+        "billingMode": "unknown",
+        "currency": "USD",
+        "inputPer1MUsd": null,
+        "outputPer1MUsd": null,
+        "pricePerCallUsd": null,
+        "stale": false,
+        "syncedAt": null
+      }
+    },
+    {
+      "id": "gpt-6-luna",
+      "displayName": "GPT-6 Luna",
+      "vendor": "OpenAI",
+      "availability": "pending_gateway_verification",
+      "protocols": [
+        "openai-responses",
+        "openai-chat"
+      ],
+      "lifecycle": "active",
+      "officialPricing": {
+        "inputPer1MUsd": 0.1,
+        "outputPer1MUsd": 0.5,
+        "currency": "USD",
+        "billingMode": "token",
+        "tierNote": "标准档，单次输入 ≤272K",
+        "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+        "verifiedAt": "2026-12-20"
+      },
+      "capyPricing": {
+        "pricingStatus": "pending_sync",
+        "comparable": false,
+        "billingMode": "unknown",
+        "currency": "USD",
+        "inputPer1MUsd": null,
+        "outputPer1MUsd": null,
+        "pricePerCallUsd": null,
+        "stale": false,
+        "syncedAt": null
+      }
+    },
+    {
+      "id": "gemini-4-carbon",
+      "displayName": "Gemini 4 Carbon",
+      "vendor": "Google",
+      "availability": "pending_gateway_verification",
+      "protocols": [
+        "openai-chat"
+      ],
+      "lifecycle": "active",
+      "officialPricing": {
+        "inputPer1MUsd": 4,
+        "outputPer1MUsd": 20,
+        "currency": "USD",
+        "billingMode": "token",
+        "tierNote": "标准档，输出含思考词元，默认同步上限",
+        "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing#gemini-4-carbon",
+        "verifiedAt": "2026-12-20"
+      },
+      "capyPricing": {
+        "pricingStatus": "pending_sync",
+        "comparable": false,
+        "billingMode": "unknown",
+        "currency": "USD",
+        "inputPer1MUsd": null,
+        "outputPer1MUsd": null,
+        "pricePerCallUsd": null,
+        "stale": false,
+        "syncedAt": null
+      }
+    },
+    {
+      "id": "deepseek-v4-pro",
+      "displayName": "DeepSeek-V4 Pro",
+      "vendor": "DeepSeek",
+      "availability": "pending_gateway_verification",
+      "protocols": [
+        "openai-chat"
+      ],
+      "lifecycle": "active",
+      "officialPricing": {
+        "inputPer1MUsd": 1.32,
+        "outputPer1MUsd": 3.96,
+        "currency": "USD",
+        "billingMode": "token",
+        "tierNote": "高峰未命中缓存，非高峰半价",
+        "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
+        "verifiedAt": "2026-12-20"
+      },
+      "capyPricing": {
+        "pricingStatus": "pending_sync",
+        "comparable": false,
+        "billingMode": "unknown",
+        "currency": "USD",
+        "inputPer1MUsd": null,
+        "outputPer1MUsd": null,
+        "pricePerCallUsd": null,
+        "stale": false,
+        "syncedAt": null
+      }
+    }
+  ]
+}

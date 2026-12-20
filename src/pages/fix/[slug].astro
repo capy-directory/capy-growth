@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { errors, getCompatibleSetupPairs } from '../../lib/data'
+export function getStaticPaths() {
+  return errors.map((e) => ({ params: { slug: e.slug }, props: { e } }))
+}
+const { e } = Astro.props
+const pairs = getCompatibleSetupPairs()
+const choices =
+  e.slug === 'roo-code-archived-migration'
+    ? ['cline', 'claude-code', 'codex-cli'].map((id) => pairs.find((p) => p.client.slug === id)!)
+    : pairs.filter((p) => p.client.slug === e.client && p.model.id === e.model)
+---
+
+<BaseLayout title={e.title + ' · ' + e.summary} description={e.summary + '。' + e.steps[0]}>
+  <article class="reading">
+    <div class="intro">
+      <a href="/fix/" class="eyebrow">← 故障排查</a><h1>{e.title}</h1><p>{e.summary}</p>
+    </div>
+    <section class="card pad">
+      <h2>先查官方信息</h2><ol>{e.steps.map((s) => <li>{s}</li>)}</ol><a
+        class="accent"
+        href={e.sourceUrl}>查看官方说明 ↗</a>
+    </section>
+    <section class="card pad mt-5">
+      <h2>合规迁移与容灾参考</h2><p>
+        仅在符合服务条款、地区和数据处理要求的前提下，为已授权业务配置独立凭证。先保存原配置，验证一个低风险请求后再切换，异常时恢复原设置。
+      </p>
+      <div class="chips">
+        {
+          choices.map((p) => (
+            <a href={p.path}>
+              {p.client.name} · {p.model.displayName} →
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </article>
+</BaseLayout>

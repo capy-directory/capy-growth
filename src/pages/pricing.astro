@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import CostCalculator from '../components/CostCalculator.astro'
+import { models } from '../lib/data'
+---
+
+<BaseLayout
+  title="模型价格与词元成本计算器"
+  description="按每百万输入和输出词元查看官方参考价、卡皮同步状态，并模拟每月预算。"
+>
+  <div class="intro">
+    <div class="eyebrow">PRICING</div><h1>词元成本计算器</h1><p>
+      按每月用量估算。卡皮价格未同步或已过期时，可调节倍率模拟预算。
+    </p>
+  </div>
+  <CostCalculator />
+  <div class="sectionhead mt-10"><h2>模型价格</h2><span>USD / 百万词元 · 输入 / 输出</span></div>
+  <div class="card scroll">
+    <table>
+      <thead
+        ><tr><th>模型 / 官方出处</th><th>官方参考价</th><th>适用档位</th><th>卡皮价格</th></tr></thead
+      >
+      <tbody
+        >{
+          models.map((m) => {
+            const o = m.officialPricing,
+              c = m.capyPricing
+            return (
+              <tr>
+                <td>
+                  <>
+                    <a class="accent" href={o.sourceUrl}>
+                      {m.displayName} ↗
+                    </a>
+                    <small>{o.verifiedAt}</small>
+                  </>
+                </td>
+                <>
+                  <td>
+                    {o.inputPer1MUsd.toFixed(2)} / {o.outputPer1MUsd.toFixed(2)}
+                  </td>
+                  <td>{o.tierNote}</td>
+                </>
+                <td>
+                  {c.stale
+                    ? '已过期'
+                    : c.pricingStatus !== 'live_synced'
+                      ? '待同步'
+                      : c.comparable
+                        ? `${c.inputPer1MUsd} / ${c.outputPer1MUsd}`
+                        : c.note}
+                  <small>{c.syncedAt}</small>
+                </td>
+              </tr>
+            )
+          })
+        }</tbody
+      >
+    </table>
+  </div>
+</BaseLayout>
