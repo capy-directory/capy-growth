@@ -170,6 +170,19 @@ test('built calculator updates the estimate and rejects invalid volumes', async 
     update('in', '5')
     update('factor', '0.5')
     assert.equal(get('estimate').textContent, '$5.00')
+  } else if (
+    models[0].capyPricing.pricingStatus === 'reference' &&
+    models[0].capyPricing.comparable &&
+    models[0].capyPricing.inputPer1MUsd !== null
+  ) {
+    assert.equal(get('estimate').textContent, '$0.00')
+    update('in', '5')
+    const expected = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 6,
+    }).format(5 * models[0].capyPricing.inputPer1MUsd)
+    assert.equal(get('estimate').textContent, expected)
   }
   w.close()
 })

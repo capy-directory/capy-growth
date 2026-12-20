@@ -10,8 +10,8 @@ import { models } from '../lib/data'
   description="按每百万输入和输出词元查看官方参考价、卡皮同步状态，并模拟每月预算。"
 >
   <div class="intro">
-    <div class="eyebrow">PRICING</div><h1>词元成本计算器</h1><p>
-      按每月用量估算。卡皮价格未同步或已过期时，可调节倍率模拟预算。
+    <div class="eyebrow">PRICING · 2026-12-20 控制台实查</div><h1>词元成本计算器</h1><p>
+      已核验 api.capy.top/pricing 公开价格（控制台共 77 款在售模型，1 Ⓥ = $1.00 参考换算）。固定词元价模型自动按卡皮价对比官方原价；阶梯计费与待同步模型请按分组实结为准。
     </p>
   </div>
   <CostCalculator />
@@ -43,14 +43,29 @@ import { models } from '../lib/data'
                   <td>{o.tierNote}</td>
                 </>
                 <td>
-                  {c.stale
-                    ? '已过期'
-                    : c.pricingStatus !== 'live_synced'
-                      ? '待同步'
-                      : c.comparable
-                        ? `${c.inputPer1MUsd} / ${c.outputPer1MUsd}`
-                        : c.note}
-                  <small>{c.syncedAt}</small>
+                  {c.stale ? (
+                    '已过期'
+                  ) : c.pricingStatus === 'pending_sync' ? (
+                    <>
+                      待同步
+                      <small>{c.note}</small>
+                    </>
+                  ) : c.comparable && c.inputPer1MUsd !== null && c.outputPer1MUsd !== null ? (
+                    <>
+                      <strong>
+                        Ⓥ {c.inputPer1MUsd.toFixed(2)} / {c.outputPer1MUsd.toFixed(2)}
+                      </strong>
+                      <small>
+                        {c.note}
+                        {c.verifiedAt ? ` · ${c.verifiedAt}` : ''}
+                      </small>
+                    </>
+                  ) : (
+                    <>
+                      {c.note}
+                      <small>{c.verifiedAt ?? c.syncedAt}</small>
+                    </>
+                  )}
                 </td>
               </tr>
             )

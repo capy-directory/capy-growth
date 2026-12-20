@@ -5,7 +5,7 @@
       "id": "claude-sonnet-5-5",
       "displayName": "Claude Sonnet 5.5",
       "vendor": "Anthropic",
-      "availability": "pending_gateway_verification",
+      "availability": "listed",
       "protocols": [
         "anthropic-messages",
         "openai-chat"
@@ -21,22 +21,22 @@
         "verifiedAt": "2026-12-20"
       },
       "capyPricing": {
-        "pricingStatus": "pending_sync",
-        "comparable": false,
-        "billingMode": "unknown",
+        "pricingStatus": "reference",
+        "comparable": true,
+        "billingMode": "token",
         "currency": "USD",
-        "inputPer1MUsd": null,
-        "outputPer1MUsd": null,
+        "inputPer1MUsd": 0.84,
+        "outputPer1MUsd": 4.2,
         "pricePerCallUsd": null,
         "stale": false,
-        "syncedAt": null
+        "syncedAt": "2026-12-20T08:08:00Z"
       }
     },
     {
       "id": "claude-opus-5-5",
       "displayName": "Claude Opus 5.5",
       "vendor": "Anthropic",
-      "availability": "pending_gateway_verification",
+      "availability": "listed",
       "protocols": [
         "anthropic-messages",
         "openai-chat"
@@ -52,22 +52,22 @@
         "verifiedAt": "2026-12-20"
       },
       "capyPricing": {
-        "pricingStatus": "pending_sync",
-        "comparable": false,
-        "billingMode": "unknown",
+        "pricingStatus": "reference",
+        "comparable": true,
+        "billingMode": "token",
         "currency": "USD",
-        "inputPer1MUsd": null,
-        "outputPer1MUsd": null,
+        "inputPer1MUsd": 1.68,
+        "outputPer1MUsd": 8.4,
         "pricePerCallUsd": null,
         "stale": false,
-        "syncedAt": null
+        "syncedAt": "2026-12-20T08:08:00Z"
       }
     },
     {
       "id": "claude-haiku-5-5",
       "displayName": "Claude Haiku 5.5",
       "vendor": "Anthropic",
-      "availability": "pending_gateway_verification",
+      "availability": "listed",
       "protocols": [
         "anthropic-messages",
         "openai-chat"
@@ -83,22 +83,22 @@
         "verifiedAt": "2026-12-20"
       },
       "capyPricing": {
-        "pricingStatus": "pending_sync",
+        "pricingStatus": "reference",
         "comparable": false,
-        "billingMode": "unknown",
+        "billingMode": "tiered",
         "currency": "USD",
         "inputPer1MUsd": null,
         "outputPer1MUsd": null,
         "pricePerCallUsd": null,
         "stale": false,
-        "syncedAt": null
+        "syncedAt": "2026-12-20T08:08:00Z"
       }
     },
     {
       "id": "gpt-6.3-astra",
       "displayName": "GPT-6.3 Astra",
       "vendor": "OpenAI",
-      "availability": "pending_gateway_verification",
+      "availability": "listed",
       "protocols": [
         "openai-responses",
         "openai-chat"
@@ -114,22 +114,22 @@
         "verifiedAt": "2026-12-20"
       },
       "capyPricing": {
-        "pricingStatus": "pending_sync",
+        "pricingStatus": "reference",
         "comparable": false,
-        "billingMode": "unknown",
+        "billingMode": "tiered",
         "currency": "USD",
         "inputPer1MUsd": null,
         "outputPer1MUsd": null,
         "pricePerCallUsd": null,
         "stale": false,
-        "syncedAt": null
+        "syncedAt": "2026-12-20T08:08:00Z"
       }
     },
     {
       "id": "gpt-6.2-sol",
       "displayName": "GPT-6.2 Sol",
       "vendor": "OpenAI",
-      "availability": "pending_gateway_verification",
+      "availability": "listed",
       "protocols": [
         "openai-responses",
         "openai-chat"
@@ -145,15 +145,15 @@
         "verifiedAt": "2026-12-20"
       },
       "capyPricing": {
-        "pricingStatus": "pending_sync",
+        "pricingStatus": "reference",
         "comparable": false,
-        "billingMode": "unknown",
+        "billingMode": "tiered",
         "currency": "USD",
         "inputPer1MUsd": null,
         "outputPer1MUsd": null,
         "pricePerCallUsd": null,
         "stale": false,
-        "syncedAt": null
+        "syncedAt": "2026-12-20T08:08:00Z"
       }
     },
     {
@@ -191,7 +191,7 @@
       "id": "gemini-4-carbon",
       "displayName": "Gemini 4 Carbon",
       "vendor": "Google",
-      "availability": "pending_gateway_verification",
+      "availability": "listed",
       "protocols": [
         "openai-chat"
       ],
@@ -206,15 +206,15 @@
         "verifiedAt": "2026-12-20"
       },
       "capyPricing": {
-        "pricingStatus": "pending_sync",
-        "comparable": false,
-        "billingMode": "unknown",
+        "pricingStatus": "reference",
+        "comparable": true,
+        "billingMode": "token",
         "currency": "USD",
-        "inputPer1MUsd": null,
-        "outputPer1MUsd": null,
+        "inputPer1MUsd": 1.3,
+        "outputPer1MUsd": 6.5,
         "pricePerCallUsd": null,
         "stale": false,
-        "syncedAt": null
+        "syncedAt": "2026-12-20T08:08:00Z"
       }
     },
     {

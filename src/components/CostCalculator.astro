@@ -41,7 +41,9 @@ import { models } from '../lib/data'
     <span id="method">自定义倍率模拟</span>
     <strong id="estimate">—</strong>
     <p id="official"></p><p id="difference"></p>
-    <p class="fine">按单一档位估算，未计缓存、工具和税费。模拟金额不代表卡皮实时报价或折扣承诺。</p>
+    <p class="fine">
+      按单一档位估算，未计缓存、工具和税费。控制台实查价按 1 Ⓥ = $1.00 公开参考换算，实际结算以 api.capy.top 分组费率为准。
+    </p>
   </div>
 </section>
 <script>
@@ -56,14 +58,15 @@ import { models } from '../lib/data'
   })
   function update() {
     const m = models.find((m) => m.id === (el('plan') as HTMLSelectElement).value)!
-    el('basis').textContent = m.officialPricing.tierNote
+    el('basis').textContent = `${m.officialPricing.tierNote} · ${m.capyPricing.note}`
     el('multiple').textContent = num('factor').toFixed(2) + ' × 官方参考价'
     try {
       const r = calculate(m, num('in'), num('out'), num('factor'))
       el('simulate').hidden = r.mode !== 'simulation'
       el('method').textContent = {
         simulation: '自定义倍率模拟 · 每月',
-        incomparable: '计费方式不可比',
+        incomparable: '阶梯/非固定计费（不可单一折算）',
+        reference: '卡皮控制台实查价 · 每月',
         synced: '卡皮同步价估算 · 每月',
       }[r.mode]
       el('estimate').textContent = r.estimate === null ? '—' : usd.format(r.estimate)

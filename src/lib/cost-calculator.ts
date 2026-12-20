@@ -17,15 +17,15 @@ export function calculate(model: Model, input: number, output: number, factor = 
     return sum
   }
   const official = total(o.inputPer1MUsd, o.outputPer1MUsd)
-  const synced = c.pricingStatus === 'live_synced' && !c.stale
+  const verified = (c.pricingStatus === 'live_synced' || c.pricingStatus === 'reference') && !c.stale
   if (
-    synced &&
+    verified &&
     (!c.comparable || c.billingMode !== 'token' || c.inputPer1MUsd === null || c.outputPer1MUsd === null)
   )
     return { mode: 'incomparable', official, estimate: null, difference: null } as const
-  const estimate = synced ? total(c.inputPer1MUsd!, c.outputPer1MUsd!) : official * factor
+  const estimate = verified ? total(c.inputPer1MUsd!, c.outputPer1MUsd!) : official * factor
   return {
-    mode: synced ? 'synced' : 'simulation',
+    mode: !verified ? 'simulation' : c.pricingStatus === 'live_synced' ? 'synced' : 'reference',
     official,
     estimate,
     difference: official - estimate,

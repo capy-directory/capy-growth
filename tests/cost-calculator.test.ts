@@ -18,7 +18,22 @@ test('invalid volumes and multipliers rejected', () => {
     assert.throws(() => calculate(model, 1, 1, n))
   }
 })
-test('synced, stale and incomparable modes', () => {
+test('synced, reference, stale and incomparable modes', () => {
+  Object.assign(c, {
+    pricingStatus: 'reference',
+    billingMode: 'token',
+    comparable: true,
+    inputPer1MUsd: 0.84,
+    outputPer1MUsd: 4.2,
+    stale: false,
+  })
+  const ref = calculate(model, 10, 2, 2)
+  assert.equal(ref.mode, 'reference')
+  assert.equal(Number(ref.estimate?.toFixed(2)), 16.8)
+  c.billingMode = 'tiered'
+  c.comparable = false
+  assert.equal(calculate(model, 10, 2).mode, 'incomparable')
+
   Object.assign(c, {
     pricingStatus: 'live_synced',
     billingMode: 'token',

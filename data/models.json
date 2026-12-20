@@ -8,7 +8,7 @@
     "verifiedAt": "2026-12-20",
     "requestedModel": "claude-sonnet-5-5",
     "resolvedModel": null,
-    "availability": "pending_gateway_verification",
+    "availability": "listed",
     "protocols": [
       "anthropic-messages",
       "openai-chat"
@@ -33,17 +33,17 @@
       "tierNote": "全球标准档，未缓存"
     },
     "capyPricing": {
-      "inputPer1MUsd": null,
-      "outputPer1MUsd": null,
+      "inputPer1MUsd": 0.84,
+      "outputPer1MUsd": 4.2,
       "currency": "USD",
-      "billingMode": "unknown",
-      "comparable": false,
-      "pricingStatus": "pending_sync",
-      "source": null,
-      "verifiedAt": null,
-      "syncedAt": null,
+      "billingMode": "token",
+      "comparable": true,
+      "pricingStatus": "reference",
+      "source": "https://api.capy.top/pricing",
+      "verifiedAt": "2026-12-20",
+      "syncedAt": "2026-12-20T08:08:00Z",
       "stale": false,
-      "note": "尚未同步授权价格"
+      "note": "Claude-Kiro 分组公开实查价（约官方 4.2 折，控制台参考吞吐 149.4 t/s）"
     },
     "benchmarkEnabled": true,
     "troubleshooting": "提示词过长时，检查是否把完整项目日志重复加入历史。"
@@ -57,7 +57,7 @@
     "verifiedAt": "2026-12-20",
     "requestedModel": "claude-opus-5-5",
     "resolvedModel": null,
-    "availability": "pending_gateway_verification",
+    "availability": "listed",
     "protocols": [
       "anthropic-messages",
       "openai-chat"
@@ -82,17 +82,17 @@
       "tierNote": "全球标准档，未缓存"
     },
     "capyPricing": {
-      "inputPer1MUsd": null,
-      "outputPer1MUsd": null,
+      "inputPer1MUsd": 1.68,
+      "outputPer1MUsd": 8.4,
       "currency": "USD",
-      "billingMode": "unknown",
-      "comparable": false,
-      "pricingStatus": "pending_sync",
-      "source": null,
-      "verifiedAt": null,
-      "syncedAt": null,
+      "billingMode": "token",
+      "comparable": true,
+      "pricingStatus": "reference",
+      "source": "https://api.capy.top/pricing",
+      "verifiedAt": "2026-12-20",
+      "syncedAt": "2026-12-20T08:08:00Z",
       "stale": false,
-      "note": "尚未同步授权价格"
+      "note": "Claude-Kiro 分组公开实查价（约官方 4.2 折，控制台参考吞吐 137.8 t/s）"
     },
     "benchmarkEnabled": true,
     "troubleshooting": "若模型未授权，核对分组权限后再发起长任务。"
@@ -106,7 +106,7 @@
     "verifiedAt": "2026-12-20",
     "requestedModel": "claude-haiku-5-5",
     "resolvedModel": null,
-    "availability": "pending_gateway_verification",
+    "availability": "listed",
     "protocols": [
       "anthropic-messages",
       "openai-chat"
@@ -134,14 +134,14 @@
       "inputPer1MUsd": null,
       "outputPer1MUsd": null,
       "currency": "USD",
-      "billingMode": "unknown",
+      "billingMode": "tiered",
       "comparable": false,
-      "pricingStatus": "pending_sync",
-      "source": null,
-      "verifiedAt": null,
-      "syncedAt": null,
+      "pricingStatus": "reference",
+      "source": "https://api.capy.top/pricing",
+      "verifiedAt": "2026-12-20",
+      "syncedAt": "2026-12-20T08:08:00Z",
       "stale": false,
-      "note": "尚未同步授权价格"
+      "note": "Claude-Ultra(限客户端) 阶梯价：输入 Ⓥ 0.17–0.85 / 输出 Ⓥ 0.85–4.25（按上下文档位计费）"
     },
     "benchmarkEnabled": true,
     "troubleshooting": "单次输入超过 100K 会切换计费档位，请核对历史消息长度。"
@@ -155,7 +155,7 @@
     "verifiedAt": "2026-12-20",
     "requestedModel": "gpt-6.3-astra",
     "resolvedModel": null,
-    "availability": "pending_gateway_verification",
+    "availability": "listed",
     "protocols": [
       "openai-responses",
       "openai-chat"
@@ -183,14 +183,14 @@
       "inputPer1MUsd": null,
       "outputPer1MUsd": null,
       "currency": "USD",
-      "billingMode": "unknown",
+      "billingMode": "tiered",
       "comparable": false,
-      "pricingStatus": "pending_sync",
-      "source": null,
-      "verifiedAt": null,
-      "syncedAt": null,
+      "pricingStatus": "reference",
+      "source": "https://api.capy.top/pricing",
+      "verifiedAt": "2026-12-20",
+      "syncedAt": "2026-12-20T08:08:00Z",
       "stale": false,
-      "note": "尚未同步授权价格"
+      "note": "GPT-Pro 20x 阶梯价：输入 Ⓥ 1.20–2.40 / 输出 Ⓥ 6.00–9.00（低至约 1.5–3 折，控制台参考吞吐 49.7 t/s）"
     },
     "benchmarkEnabled": true,
     "troubleshooting": "若只收到推理事件，先检查输出预算是否足够生成可见文本。"
@@ -204,7 +204,7 @@
     "verifiedAt": "2026-12-20",
     "requestedModel": "gpt-6.2-sol",
     "resolvedModel": null,
-    "availability": "pending_gateway_verification",
+    "availability": "listed",
     "protocols": [
       "openai-responses",
       "openai-chat"
@@ -232,14 +232,14 @@
       "inputPer1MUsd": null,
       "outputPer1MUsd": null,
       "currency": "USD",
-      "billingMode": "unknown",
+      "billingMode": "tiered",
       "comparable": false,
-      "pricingStatus": "pending_sync",
-      "source": null,
-      "verifiedAt": null,
-      "syncedAt": null,
+      "pricingStatus": "reference",
+      "source": "https://api.capy.top/pricing",
+      "verifiedAt": "2026-12-20",
+      "syncedAt": "2026-12-20T08:08:00Z",
       "stale": false,
-      "note": "尚未同步授权价格"
+      "note": "GPT-Pro 20x 阶梯价：输入 Ⓥ 0.30–0.60 / 输出 Ⓥ 1.50–2.25（低至约 1.5–3 折）"
     },
     "benchmarkEnabled": true,
     "troubleshooting": "若提示参数不支持，去掉客户端预设的采样参数后复测。"
@@ -288,7 +288,7 @@
       "verifiedAt": null,
       "syncedAt": null,
       "stale": false,
-      "note": "尚未同步授权价格"
+      "note": "控制台当前在售同系模型为 gpt-6-sol / gpt-6.1-sol / gpt-6.2-sol（Ⓥ 0.30–0.60 / 1.50–2.25）"
     },
     "benchmarkEnabled": true,
     "troubleshooting": "若长输入费用有差异，按每次请求核对 272K 分界线。"
@@ -302,7 +302,7 @@
     "verifiedAt": "2026-12-20",
     "requestedModel": "gemini-4-carbon",
     "resolvedModel": null,
-    "availability": "pending_gateway_verification",
+    "availability": "listed",
     "protocols": [
       "openai-chat"
     ],
@@ -325,17 +325,17 @@
       "tierNote": "标准档，输出含思考词元，默认同步上限"
     },
     "capyPricing": {
-      "inputPer1MUsd": null,
-      "outputPer1MUsd": null,
+      "inputPer1MUsd": 1.3,
+      "outputPer1MUsd": 6.5,
       "currency": "USD",
-      "billingMode": "unknown",
-      "comparable": false,
-      "pricingStatus": "pending_sync",
-      "source": null,
-      "verifiedAt": null,
-      "syncedAt": null,
+      "billingMode": "token",
+      "comparable": true,
+      "pricingStatus": "reference",
+      "source": "https://api.capy.top/pricing",
+      "verifiedAt": "2026-12-20",
+      "syncedAt": "2026-12-20T08:08:00Z",
       "stale": false,
-      "note": "尚未同步授权价格"
+      "note": "Gemini-Ultra(企业号池) 公开实查价（控制台标约 6.5 折，参考吞吐 81.7 t/s）"
     },
     "benchmarkEnabled": true,
     "troubleshooting": "先移除搜索工具与多模态附件，排查兼容层的字段转换。"
@@ -382,7 +382,7 @@
       "verifiedAt": null,
       "syncedAt": null,
       "stale": false,
-      "note": "尚未同步授权价格"
+      "note": "控制台当前在售 DeepSeek 模型为 deepseek-v4.1-flash（谷时 Ⓥ 0.30 / 1.20，约 3 折，参考吞吐 196.9 t/s）"
     },
     "benchmarkEnabled": true,
     "troubleshooting": "推理片段不计入首字，请检查是否等待到了可见正文。"
