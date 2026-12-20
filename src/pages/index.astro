@@ -17,15 +17,15 @@ const officialRefCount = chats.filter((c) => models.some((m) => m.id === c.id)).
 const sonnet = catalog.find((m) => m.id === 'claude-sonnet-5-5')!
 const opus = catalog.find((m) => m.id === 'claude-opus-5-5')!
 const gptSol = catalog.find((m) => m.id === 'gpt-6.2-sol')!
+const labelOf = (m: (typeof catalog)[number]) =>
+  m.discountLabel ?? (m.billing === 'fixed' ? '固定公开价' : '按量公开价')
 const claudeOffer =
-  sonnet.discountLabel && sonnet.discountLabel === opus.discountLabel
+  sonnet.discountLabel &&
+  sonnet.discountLabel === opus.discountLabel &&
+  sonnet.billing === 'fixed' &&
+  opus.billing === 'fixed'
     ? `Claude Sonnet 5.5 / Opus 5.5 固定 ${sonnet.discountLabel}`
-    : [
-        sonnet.discountLabel && `Claude Sonnet 5.5 ${sonnet.discountLabel}`,
-        opus.discountLabel && `Claude Opus 5.5 ${opus.discountLabel}`,
-      ]
-        .filter(Boolean)
-        .join('、') || 'Claude 5.5 公开按量计费'
+    : `Claude Sonnet 5.5 ${labelOf(sonnet)}、Claude Opus 5.5 ${labelOf(opus)}`
 const jpgImgs = images.filter((m) => m.group.includes('JPG'))
 const pngImgs = images.filter((m) => m.group.includes('PNG'))
 const jpgRange = price(
@@ -78,7 +78,7 @@ const pillars = [
       <div class="eyebrow">CAPY TOKEN &nbsp; / &nbsp; UNIFIED INFERENCE API</div>
       <h1>一个统一接口，<br /><span>直连 <em>{catalog.length} 款</em>一线模型</span></h1>
       <p>
-        单把 API Key 原生贯通 OpenAI Chat、Responses 与 Anthropic Messages 协议。{claudeOffer}，GPT-6.2 Sol {gptSol.discountLabel}，直接对接 Claude Code、Codex CLI 与自动化 Agent。
+        单把 API Key 原生贯通 OpenAI Chat、Responses 与 Anthropic Messages 协议。{claudeOffer}，GPT-6.2 Sol {labelOf(gptSol)}，直接对接 Claude Code、Codex CLI 与自动化 Agent。
       </p>
       <div class="hero-actions">
         <a
