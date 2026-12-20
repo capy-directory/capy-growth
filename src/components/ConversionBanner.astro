@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../lib/url-safety'
 interface Props {
   campaign: string
   heading?: string
@@ -6,21 +7,18 @@ interface Props {
 }
 const {
   campaign,
-  heading = '准备开始调用？30 秒自助开户或预约大额通道',
-  summary = '个人与轻量团队可直接前往控制台充值按量计费；月消耗 $500+、需要并发保障、对公发票或专属折扣的团队可直接提交 1 对 1 咨询。',
+  heading = '月消耗 $500+ 或团队批量接入？',
+  summary = '个人开发者可直接注册按量充值；高频 Agent 研发团队可预约专属分组费率与 1 对 1 接入支持。',
 } = Astro.props
-const registerUrl = `https://api.capy.top/register?utm_source=docs_capy&utm_medium=cta&utm_campaign=${encodeURIComponent(campaign)}`
+const registerUrl = `https://api.capy.top/register?utm_source=capy_token&utm_medium=cta&utm_campaign=${encodeURIComponent(campaign)}`
 ---
 
-<section class="card pad mt-6" aria-label="转化与咨询入口">
-  <div class="sectionhead">
-    <h2>{heading}</h2>
-    <span>自助按量 · 企业专属</span>
-  </div>
-  <p>{summary}</p>
-  <div class="flex flex-wrap gap-3 mt-4">
-    <a class="button" href={registerUrl} rel="noreferrer">立即注册 / 控制台充值 ↗</a>
-    <a class="accent self-center font-semibold" href="/enterprise/">企业大额采购与 1 对 1 咨询 →</a>
-    <a class="accent self-center" href="/aff/">开发者 / 博主推广返佣合作 →</a>
+<section class="shell-cta" aria-label="开始使用或联系团队">
+  <p class="shell-cta-line">{heading}</p>
+  <p class="shell-cta-sub">{summary}</p>
+  <div class="shell-cta-actions">
+    <a class="button" href={registerUrl} rel="noreferrer">进入控制台获取 Key →</a>
+    <a class="btn-secondary" href={withBase('/enterprise/')}>团队与大额询价</a>
+    <a class="accent" href={withBase('/aff/')}>返佣合作 →</a>
   </div>
 </section>

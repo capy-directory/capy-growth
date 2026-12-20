@@ -89,6 +89,26 @@ export interface Result {
   errorCode: ErrorCode | null
   metrics: Metrics | null
 }
+export interface CatalogEntry {
+  id: string
+  vendor: string
+  category: 'chat' | 'image'
+  group: string
+  billing: 'fixed' | 'tiered' | 'offpeak' | 'per_call'
+  inputMin?: number
+  inputMax?: number
+  outputMin?: number
+  outputMax?: number
+  callMin?: number
+  callMax?: number
+  cachePrice: number | null
+  discountLabel: string | null
+  throughputTps: number | null
+  score: number | null
+  setupSlug: string | null
+  featured: boolean
+}
+
 export interface Snapshot {
   status: 'unmeasured' | 'measured' | 'partial'
   measuredAt: string | null

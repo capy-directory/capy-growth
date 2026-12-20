@@ -2,13 +2,14 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { paths } from './verify-dist'
-import { siteOrigin } from '../src/lib/url-safety'
+import { siteOrigin, siteRoot } from '../src/lib/url-safety'
 
 export const INDEXNOW_KEY = 'capyindexnow20261220docscapytop01'
 
 export function buildIndexNowPayload(origin = siteOrigin()) {
   const host = new URL(origin).host
-  const keyLocation = `${origin}/${INDEXNOW_KEY}.txt`
+  const root = siteRoot(origin)
+  const keyLocation = `${root}/${INDEXNOW_KEY}.txt`
   const urlList = paths.map((p) => `${origin}${p}`)
   return { host, key: INDEXNOW_KEY, keyLocation, urlList }
 }

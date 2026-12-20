@@ -16,7 +16,7 @@
         "outputPer1MUsd": 10,
         "currency": "USD",
         "billingMode": "token",
-        "tierNote": "全球标准档，未缓存",
+        "tierNote": "标准档，未缓存",
         "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
         "verifiedAt": "2026-12-20"
       },
@@ -47,7 +47,7 @@
         "outputPer1MUsd": 20,
         "currency": "USD",
         "billingMode": "token",
-        "tierNote": "全球标准档，未缓存",
+        "tierNote": "标准档，未缓存",
         "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
         "verifiedAt": "2026-12-20"
       },
@@ -157,18 +157,18 @@
       }
     },
     {
-      "id": "gpt-6-luna",
-      "displayName": "GPT-6 Luna",
+      "id": "gpt-6.1-sol",
+      "displayName": "GPT-6.1 Sol",
       "vendor": "OpenAI",
-      "availability": "pending_gateway_verification",
+      "availability": "listed",
       "protocols": [
         "openai-responses",
         "openai-chat"
       ],
       "lifecycle": "active",
       "officialPricing": {
-        "inputPer1MUsd": 0.1,
-        "outputPer1MUsd": 0.5,
+        "inputPer1MUsd": 2,
+        "outputPer1MUsd": 10,
         "currency": "USD",
         "billingMode": "token",
         "tierNote": "标准档，单次输入 ≤272K",
@@ -176,15 +176,15 @@
         "verifiedAt": "2026-12-20"
       },
       "capyPricing": {
-        "pricingStatus": "pending_sync",
+        "pricingStatus": "reference",
         "comparable": false,
-        "billingMode": "unknown",
+        "billingMode": "tiered",
         "currency": "USD",
         "inputPer1MUsd": null,
         "outputPer1MUsd": null,
         "pricePerCallUsd": null,
         "stale": false,
-        "syncedAt": null
+        "syncedAt": "2026-12-20T08:08:00Z"
       }
     },
     {
@@ -201,7 +201,7 @@
         "outputPer1MUsd": 20,
         "currency": "USD",
         "billingMode": "token",
-        "tierNote": "标准档，输出含思考词元，默认同步上限",
+        "tierNote": "标准档，输出含思考词元",
         "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing#gemini-4-carbon",
         "verifiedAt": "2026-12-20"
       },
@@ -218,33 +218,33 @@
       }
     },
     {
-      "id": "deepseek-v4-pro",
-      "displayName": "DeepSeek-V4 Pro",
+      "id": "deepseek-v4.1-flash",
+      "displayName": "DeepSeek V4.1 Flash",
       "vendor": "DeepSeek",
-      "availability": "pending_gateway_verification",
+      "availability": "listed",
       "protocols": [
         "openai-chat"
       ],
       "lifecycle": "active",
       "officialPricing": {
-        "inputPer1MUsd": 1.32,
-        "outputPer1MUsd": 3.96,
+        "inputPer1MUsd": 1,
+        "outputPer1MUsd": 4,
         "currency": "USD",
         "billingMode": "token",
-        "tierNote": "高峰未命中缓存，非高峰半价",
+        "tierNote": "高峰未命中缓存，谷时半价",
         "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing",
         "verifiedAt": "2026-12-20"
       },
       "capyPricing": {
-        "pricingStatus": "pending_sync",
+        "pricingStatus": "reference",
         "comparable": false,
-        "billingMode": "unknown",
+        "billingMode": "tiered",
         "currency": "USD",
         "inputPer1MUsd": null,
         "outputPer1MUsd": null,
         "pricePerCallUsd": null,
         "stale": false,
-        "syncedAt": null
+        "syncedAt": "2026-12-20T08:08:00Z"
       }
     }
   ]

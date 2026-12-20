@@ -1,14 +1,20 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
+import { withBase } from '../lib/url-safety'
 ---
 
 <BaseLayout
-  title="404 · 找不到页面"
-  description="链接可能已变更，请从接入指南重新选择兼容的客户端和模型。"
+  title="找不到页面"
+  description="该链接可能已变更，请返回卡皮词元首页查看在售模型与客户端接入指南。"
   noindex
 >
   <div class="intro">
-    <div class="eyebrow">404</div><h1>找不到这个页面</h1><a class="accent" href="/setup/"
-      >返回接入指南 →</a>
+    <div class="eyebrow">404</div>
+    <h1>找不到这个页面</h1>
+    <p>链接可能已更新，请返回首页或重新选择客户端接入指南。</p>
+    <div class="hero-actions">
+      <a class="button" href={withBase('/')}>返回卡皮词元首页</a>
+      <a class="btn-secondary" href={withBase('/setup/')}>查看接入指南</a>
+    </div>
   </div>
 </BaseLayout>

@@ -9,6 +9,7 @@ if (root) {
   const hp = document.getElementById('inq-hp') as HTMLInputElement
   const submit = document.getElementById('inq-submit') as HTMLButtonElement
   const status = document.getElementById('inq-status')!
+  const endpoint = root.dataset.apiUrl || '/token/api/inquiry'
 
   submit.onclick = async () => {
     const payload = {
@@ -28,7 +29,7 @@ if (root) {
     submit.disabled = true
     status.textContent = '正在提交咨询…'
     try {
-      const res = await fetch('/api/inquiry', {
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(payload),

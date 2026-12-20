@@ -14,7 +14,7 @@
 3. 专门写了 8 个高频报错急救手册（429 额度/限流区分、529 过载、Roo Code 停运迁移）
 4. 安全洁癖友好：密钥只留在页面内存、不做任何上报、禁用会写日志的 Deep Link
 
-在线直达（免梯秒开）：https://docs.capy.top/
+在线直达（免梯秒开）：https://capy.top/token/
 开源代码与本地测速 CLI：https://github.com/capy-directory/capy-growth
 高频团队/大额采购或博主返佣合作可直接点右上角「团队咨询」或私信交流。
 

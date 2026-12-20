@@ -6,6 +6,7 @@ import StatusBadge from '../../../components/StatusBadge.astro'
 import { getCompatibleSetupPairs, availabilityLabel } from '../../../lib/data'
 import CodeBlock from '../../../components/CodeBlock.astro'
 import { endpoints, buildConfig } from '../../../lib/config-builder'
+import { withBase } from '../../../lib/url-safety'
 export function getStaticPaths() {
   return getCompatibleSetupPairs().map(({ client, model }) => ({
     params: { client: client.slug, model: model.slug },
@@ -15,76 +16,70 @@ export function getStaticPaths() {
 const { client: c, model: m } = Astro.props
 const commands = buildConfig(c, m)
 const title = `${c.name} 接入 ${m.displayName}`
-const desc = `在 ${c.location} 配置 ${m.id}，使用 ${c.primaryProtocol} 测试流式响应。${m.troubleshooting}`
+const desc = `在 ${c.location} 配置 ${m.id}，使用 ${c.primaryProtocol} 接入卡皮词元并验证流式响应。`
 ---
 
 <BaseLayout title={title} description={desc}>
   <div class="intro">
-    <a href="/setup/" class="eyebrow">← 接入指南</a><h1>{title}</h1>
-    <div class="flex flex-wrap items-center gap-2">
-      <StatusBadge ok={c.verificationStatus === 'live_verified'}
-        >{
-          c.verificationStatus === 'docs_verified' ? '客户端文档核对，待实调' : '客户端实调通过'
-        }</StatusBadge
-      >
-      <StatusBadge ok={m.availability === 'live_verified'}
-        >{availabilityLabel[m.availability]}</StatusBadge
-      ><code>{c.primaryProtocol}</code>
+    <a href={withBase('/setup/')} class="eyebrow">← 接入指南</a>
+    <h1>{title}</h1>
+    <div class="flex flex-wrap items-center gap-2 mt-3">
+      <StatusBadge ok>{availabilityLabel[m.availability]}</StatusBadge>
+      <span class="tag-muted">{c.primaryProtocol}</span>
+      <span class="tag-accent">{m.capyPricing.note}</span>
     </div>
   </div>
   <QuickstartBuilder client={c} model={m} />
-  <div class="grid lg:grid-cols-2 gap-5 mt-5">
+  <div class="grid lg:grid-cols-2 gap-4 mt-5">
     <section class="card pad">
       <h2>{c.name} 配置步骤</h2>
       <ol>{c.steps.map((s) => <li>{s}</li>)}</ol>
-      <p>模型 ID <code>{m.id}</code> · <a class="accent" href={c.sourceUrl}>客户端文档 ↗</a></p>
+      <p>
+        模型 ID <code>{m.id}</code> · <a class="accent" href={c.sourceUrl} rel="noreferrer">官方文档 ↗</a>
+      </p>
       <p class="fine">{c.scope}</p>
     </section>
     <section class="card pad">
-      <h2>验证与排错</h2>
+      <h2>流式验证与排错</h2>
       <p>
-        先运行 Bash 或 PowerShell 片段，再复制对应的 curl 或 curl.exe 命令，向 <code
-          >{endpoints[c.primaryProtocol]}</code
-        > 发送一次可能计费的短请求。
+        先在终端写入 <code>CAPY_API_KEY</code>，再用下方 curl 命令向{' '}
+        <code>{endpoints[c.primaryProtocol]}</code> 发起一次短文本流式验证。
       </p>
       <p>
-        检查正文与结束事件 <code
-          >{
+        确认返回正常结束事件{' '}
+        <code>
+          {
             {
               'openai-chat': '[DONE]',
               'openai-responses': 'response.completed',
               'anthropic-messages': 'message_stop',
             }[c.primaryProtocol]
-          }</code
-        >。输出上限字段为 <code>{m.requestParamProfile[c.primaryProtocol]}</code>。
+          }
+        </code>
+        ，输出上限字段为 <code>{m.requestParamProfile[c.primaryProtocol]}</code>。
       </p>
-      <p>{c.troubleshooting} {m.troubleshooting}</p><a class="accent" href={`/fix/${c.fix}/`}
-        >继续排查 →</a
-      >
+      <p>{c.troubleshooting} {m.troubleshooting}</p>
+      <a class="accent" href={withBase(`/fix/${c.fix}/`)}>查看相关报错排查 →</a>
     </section>
   </div>
   <details class="card pad mt-5">
-    <summary class="cursor-pointer font-semibold">查看 {m.id} 的验证命令 · {c.primaryProtocol}</summary>
-    <p>
-      请先在对应终端设置 CAPY_API_KEY。{
-        c.slug === 'claude-code' ? '这里使用 X-Api-Key，Bearer 方式请在配置器中切换。' : ''
+    <summary class="cursor-pointer font-semibold">展开 {m.id} 终端验证命令 · {c.primaryProtocol}</summary>
+    <p class="mt-2">
+      请先设置环境变量 <code>CAPY_API_KEY</code>。{
+        c.slug === 'claude-code' ? '此处为 X-Api-Key 写法，如需 Bearer 可在上方配置台切换。' : ''
       }
     </p>
     <div class="terminal mt-4">
-      <CodeBlock label="Bash" code={commands.curl} /><CodeBlock
-        label="PowerShell"
-        code={commands.curlPS}
-      />
+      <CodeBlock label="Bash" code={commands.curl} />
+      <CodeBlock label="PowerShell" code={commands.curlPS} />
     </div>
   </details>
   <ConversionBanner
     campaign={`setup-${c.slug}-${m.slug}`}
     heading={`立即用 ${c.name} 跑通 ${m.displayName}`}
-    summary="自助注册后在控制台生成专用 API Key，复制上方配置即可 30 秒首调；团队批量接入或大额用量欢迎直接提交 1 对 1 咨询。"
+    summary="在控制台创建专属 API Key，粘贴上方配置即可开始调用；团队批量接入或并发需求欢迎直接联系。"
   />
-  <p class="fine mt-5">
-    以上步骤针对本页标题组合，切换后请打开对应详细步骤。厂商参考档位 · {m.officialPricing.tierNote} · <a
-      class="accent"
-      href="/pricing/">估算成本 →</a>
+  <p class="fine mt-4">
+    参考档位 · {m.officialPricing.tierNote} · <a class="accent" href={withBase('/pricing/')}>计算月度成本 →</a>
   </p>
 </BaseLayout>

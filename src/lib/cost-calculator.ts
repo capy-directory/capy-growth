@@ -1,5 +1,6 @@
-import type { Model } from './types'
+import type { CatalogEntry, Model } from './types'
 export const maxVolume = 1_000_000
+
 export function calculate(model: Model, input: number, output: number, factor = 1) {
   if (
     ![input, output].every((n) => Number.isFinite(n) && n >= 0 && n <= maxVolume) ||
@@ -30,4 +31,26 @@ export function calculate(model: Model, input: number, output: number, factor = 
     estimate,
     difference: official - estimate,
   } as const
+}
+
+export function estimateCatalogRange(item: CatalogEntry, input: number, output: number) {
+  if (![input, output].every((n) => Number.isFinite(n) && n >= 0 && n <= maxVolume))
+    throw new RangeError('Invalid volume')
+  if (
+    item.category !== 'chat' ||
+    typeof item.inputMin !== 'number' ||
+    typeof item.inputMax !== 'number' ||
+    typeof item.outputMin !== 'number' ||
+    typeof item.outputMax !== 'number'
+  ) {
+    return null
+  }
+  const min = item.inputMin * input + item.outputMin * output
+  const max = item.inputMax * input + item.outputMax * output
+  if (!Number.isFinite(min) || !Number.isFinite(max)) throw new RangeError('Invalid estimate')
+  return {
+    min,
+    max,
+    isRange: min !== max,
+  }
 }

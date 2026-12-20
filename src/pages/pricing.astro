@@ -1,82 +1,33 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import CostCalculator from '../components/CostCalculator.astro'
+import ModelCatalog from '../components/ModelCatalog.astro'
 import ConversionBanner from '../components/ConversionBanner.astro'
-import { models } from '../lib/data'
 ---
 
 <BaseLayout
-  title="模型价格与词元成本计算器"
-  description="按每百万输入和输出词元查看官方参考价、卡皮同步状态，并模拟每月预算。"
+  title="模型价目表与月度成本估算"
+  description="查看卡皮词元全部 45 款在售对话与生图模型公开价格、折扣与参考吞吐，按每月输入/输出词元量即时估算账单。"
 >
   <div class="intro">
-    <div class="eyebrow">PRICING · 2026-12-20 控制台实查</div><h1>词元成本计算器</h1><p>
-      已核验 api.capy.top/pricing 公开价格（控制台共 77 款在售模型，1 Ⓥ = $1.00 参考换算）。固定词元价模型自动按卡皮价对比官方原价；阶梯计费与待同步模型请按分组实结为准。
+    <div class="eyebrow">PRICING</div>
+    <h1>模型价目与成本估算</h1>
+    <p>
+      选择任意在售对话模型，输入预计月度用量即可看到实际月费或档位区间；下方完整价目表支持按厂商筛选与一键复制模型 ID。
     </p>
   </div>
+
   <CostCalculator />
-  <div class="sectionhead mt-10"><h2>模型价格</h2><span>USD / 百万词元 · 输入 / 输出</span></div>
-  <div class="card scroll">
-    <table>
-      <thead
-        ><tr><th>模型 / 官方出处</th><th>官方参考价</th><th>适用档位</th><th>卡皮价格</th></tr></thead
-      >
-      <tbody
-        >{
-          models.map((m) => {
-            const o = m.officialPricing,
-              c = m.capyPricing
-            return (
-              <tr>
-                <td>
-                  <>
-                    <a class="accent" href={o.sourceUrl}>
-                      {m.displayName} ↗
-                    </a>
-                    <small>{o.verifiedAt}</small>
-                  </>
-                </td>
-                <>
-                  <td>
-                    {o.inputPer1MUsd.toFixed(2)} / {o.outputPer1MUsd.toFixed(2)}
-                  </td>
-                  <td>{o.tierNote}</td>
-                </>
-                <td>
-                  {c.stale ? (
-                    '已过期'
-                  ) : c.pricingStatus === 'pending_sync' ? (
-                    <>
-                      待同步
-                      <small>{c.note}</small>
-                    </>
-                  ) : c.comparable && c.inputPer1MUsd !== null && c.outputPer1MUsd !== null ? (
-                    <>
-                      <strong>
-                        Ⓥ {c.inputPer1MUsd.toFixed(2)} / {c.outputPer1MUsd.toFixed(2)}
-                      </strong>
-                      <small>
-                        {c.note}
-                        {c.verifiedAt ? ` · ${c.verifiedAt}` : ''}
-                      </small>
-                    </>
-                  ) : (
-                    <>
-                      {c.note}
-                      <small>{c.verifiedAt ?? c.syncedAt}</small>
-                    </>
-                  )}
-                </td>
-              </tr>
-            )
-          })
-        }</tbody
-      >
-    </table>
+
+  <div class="sectionhead mt-10">
+    <h2>完整在售模型价目表</h2>
+    <span>Ⓥ / 百万词元（1 Ⓥ = $1.00 参考换算）· 生图按次</span>
   </div>
+  <ModelCatalog defaultLimit={0} heading="全部公开价目" />
+
   <ConversionBanner
     campaign="pricing"
     heading="月消耗 $500+？申请团队专属分组费率"
-    summary="个人按量充值即开即用；月度高频 Agent 研发团队与企业客户可直接提交咨询，获取对应模型组合的专属报价与并发保障。"
+    summary="个人按量充值即开即用；月度高频 Agent 研发团队与企业客户可直接沟通专属分组折扣与并发通道。"
   />
 </BaseLayout>

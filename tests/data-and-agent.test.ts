@@ -192,10 +192,11 @@ test('origin and path validation rejects lookalikes, credentials and normalized 
     assert.throws(() => apiOrigin(raw))
   assert.throws(() => apiOrigin('https://api.capy.top.example.org'))
   for (const v of [
-    'https://capy.top',
-    'http://docs.capy.top',
-    'https://docs.capy.top/dir',
-    'https://docs.capy.top?test',
+    'https://www.capy.top',
+    'https://api.capy.top',
+    'http://capy.top',
+    'https://capy.top/dir',
+    'https://capy.top?test',
     'https://user@a.com',
   ])
     assert.throws(() => siteOrigin(v))
@@ -220,7 +221,7 @@ test('discovery uses explicit public fields, deterministic links and honest pric
   assert.deepEqual(a, renderAgents(siteOrigin(), models, clients))
   assert.equal(Object.keys(a).length, 5)
   assert(!JSON.stringify(a).includes('PRIVATE_VALUE'))
-  for (const p of getCompatibleSetupPairs()) assert(a['llms-full.txt'].includes(siteOrigin() + p.path))
+  for (const p of getCompatibleSetupPairs()) assert(a['llms-full.txt'].includes(siteOrigin() + '/token' + p.path))
   assert(!a['llms-full.txt'].includes('/setup/cursor/claude-sonnet-5-5/'))
   assert.equal(JSON.parse(a['.well-known/agent.json']).kind, 'custom-discovery')
   for (const m of JSON.parse(a['pricing.json']).models)

@@ -3,7 +3,7 @@
 1/ Tired of hitting 429 rate limits, card declines, or broken wire protocols when switching between Claude Code, Codex CLI, and Cline?
 
 We built & open-sourced a zero-bloat setup configurator, token cost calculator & troubleshooting hub for developers:
-Site: https://docs.capy.top/
+Site: https://capy.top/token/
 Repo + capy-bench CLI: https://github.com/capy-directory/capy-growth
 
 2/ Every snippet is protocol-accurate (no fake compatibility):
@@ -16,11 +16,11 @@ Repo + capy-bench CLI: https://github.com/capy-directory/capy-growth
 - Claude Opus 5.5: Ⓥ 1.68 / 8.40 per 1M (~42% of official, 137.8 t/s console ref)
 - GPT-6.2 Sol / 6.3 Astra (tiered): from Ⓥ 0.30 / 1.50 (~15%–30% of official)
 - Gemini 4 Carbon: Ⓥ 1.30 / 6.50 per 1M (81.7 t/s console ref)
-Compare your monthly bill: https://docs.capy.top/pricing/
+Compare your monthly bill: https://capy.top/token/pricing/
 
 4/ Privacy-first by design:
 - API keys never leave browser memory (zero storage, zero cookies, zero network calls)
 - We block API keys inside `cherrystudio://` deep links due to client debug-log exposure
 - Running a high-volume AI agent team ($500+/mo) or migrating off archived Roo Code?
-Migration guide: https://docs.capy.top/fix/roo-code-archived-migration/
-Team volume routing & 1:1 setup inquiry: https://docs.capy.top/enterprise/
+Migration guide: https://capy.top/token/fix/roo-code-archived-migration/
+Team volume routing & 1:1 setup inquiry: https://capy.top/token/enterprise/

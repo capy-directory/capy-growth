@@ -1,28 +1,27 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { errors } from '../../lib/data'
+import { withBase } from '../../lib/url-safety'
 ---
 
 <BaseLayout
-  title="API 报错排查与客户端迁移"
-  description="查找额度、限流、权限、服务过载和归档迁移的官方排查路径与备用接入方案。"
+  title="报错排查与客户端迁移"
+  description="快速定位 429 额度与限流、529 过载超时、403 权限以及 Roo Code 停运迁移的官方排查步骤与备用接入方案。"
 >
   <div class="intro">
-    <div class="eyebrow">TROUBLESHOOTING</div><h1>故障排查</h1><p>
-      先确认官方状态和账号权限，再逐项检查连接。
-    </p>
+    <div class="eyebrow">TROUBLESHOOTING</div>
+    <h1>故障排查与迁移</h1>
+    <p>按报错状态码或客户端直接定位原因，提供官方排查路径与平滑切换方案。</p>
   </div>
   <div class="grid md:grid-cols-2 gap-4">
     {
       errors.map((e) => (
-        <a class="card tile" href={`/fix/${e.slug}/`}>
-          <>
-            <b>
-              {e.title}
-              <span>→</span>
-            </b>
-            <p>{e.summary}</p>
-          </>
+        <a class="card tile" href={withBase(`/fix/${e.slug}/`)}>
+          <b>
+            {e.title}
+            <span>→</span>
+          </b>
+          <p>{e.summary}</p>
         </a>
       ))
     }

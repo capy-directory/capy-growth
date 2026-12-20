@@ -90,14 +90,19 @@ test('worker persists inquiries to KV, enforces origin/rate-limit, notifies webh
     return new Response('ok', { status: 200 })
   }) as typeof fetch
 
-  // Health endpoint
-  const health = await handleRequest(new Request('https://docs.capy.top/api/health'), env, fakeFetch)
+  // Health endpoint (supports both /api/health and /token/api/health)
+  const health = await handleRequest(new Request('https://capy.top/token/api/health'), env, fakeFetch)
   assert.equal(health.status, 200)
   assert.equal((await health.json()).hasKv, true)
 
+  // Legacy docs.capy.top cleanly 301 redirects to https://capy.top/token/*
+  const legacyRedirect = await handleRequest(new Request('https://docs.capy.top/pricing/'), env, fakeFetch)
+  assert.equal(legacyRedirect.status, 301)
+  assert.equal(legacyRedirect.headers.get('location'), 'https://capy.top/token/pricing/')
+
   // Cross-origin inquiry rejected
   const crossOrigin = await handleRequest(
-    new Request('https://docs.capy.top/api/inquiry', {
+    new Request('https://capy.top/token/api/inquiry', {
       method: 'POST',
       headers: { origin: 'https://evil.example', 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -114,10 +119,10 @@ test('worker persists inquiries to KV, enforces origin/rate-limit, notifies webh
 
   // Valid inquiry persists to KV and fires webhook
   const makeInquiryReq = () =>
-    new Request('https://docs.capy.top/api/inquiry', {
+    new Request('https://capy.top/token/api/inquiry', {
       method: 'POST',
       headers: {
-        origin: 'https://docs.capy.top',
+        origin: 'https://capy.top',
         'content-type': 'application/json',
         'cf-connecting-ip': '203.0.113.9',
       },
@@ -127,7 +132,7 @@ test('worker persists inquiries to KV, enforces origin/rate-limit, notifies webh
         monthlyBudget: 'over_2000',
         intent: 'enterprise',
         useCase: 'Codex + Claude Code 20 seats',
-        sourcePath: '/enterprise/',
+        sourcePath: '/token/enterprise/',
       }),
     })
 
@@ -174,7 +179,7 @@ test('worker persists inquiries to KV, enforces origin/rate-limit, notifies webh
   assert.equal(tracked.status, 204)
 
   // Non-API path falls back to ASSETS
-  const page = await handleRequest(new Request('https://docs.capy.top/setup/'), env, fakeFetch)
+  const page = await handleRequest(new Request('https://capy.top/token/setup/'), env, fakeFetch)
   assert.equal(await page.text(), 'static-ok')
 })
 
@@ -201,14 +206,15 @@ test('hot-event monitor detects incidents and trips anti-idle circuit breaker', 
 })
 
 test('IndexNow payload and multi-platform campaign pack include new conversion pages', () => {
-  const indexNow = buildIndexNowPayload('https://docs.capy.top')
+  const indexNow = buildIndexNowPayload('https://capy.top')
   assert.equal(indexNow.key, INDEXNOW_KEY)
-  assert(indexNow.urlList.includes('https://docs.capy.top/enterprise/'))
-  assert(indexNow.urlList.includes('https://docs.capy.top/aff/'))
+  assert.equal(indexNow.keyLocation, `https://capy.top/token/${INDEXNOW_KEY}.txt`)
+  assert(indexNow.urlList.includes('https://capy.top/token/enterprise/'))
+  assert(indexNow.urlList.includes('https://capy.top/token/aff/'))
 
-  const pack = renderCampaignPack('https://docs.capy.top')
+  const pack = renderCampaignPack('https://capy.top/token')
   assert.equal(Object.keys(pack).length, 4)
-  assert(pack['v2ex-linuxdo.md'].includes('https://docs.capy.top/enterprise/'))
+  assert(pack['v2ex-linuxdo.md'].includes('https://capy.top/token/enterprise/'))
 })
 
 test('capy-bench CLI parses args, builds protocol specs and measures streaming SSE', async () => {

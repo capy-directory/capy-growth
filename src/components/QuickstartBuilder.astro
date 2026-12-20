@@ -3,6 +3,7 @@ import CodeBlock from './CodeBlock.astro'
 import { clients, models, isCompatible, defaultSetupPair } from '../lib/data'
 import type { Client, Model } from '../lib/types'
 import { buildConfig } from '../lib/config-builder'
+import { withBase } from '../lib/url-safety'
 interface Props {
   client?: Client
   model?: Model
@@ -31,7 +32,7 @@ const initial = buildConfig(client, model)
         ></label
       >
       <label
-        >兼容模型<select id="model"
+        >模型<select id="model"
           >{
             models
               .filter((m) => isCompatible(client, m))
@@ -45,12 +46,12 @@ const initial = buildConfig(client, model)
       >
     </div>
     <label id="auth-label" hidden={client.slug !== 'claude-code'}
-      >网关认证方式
+      >认证请求头
       <select id="auth"
         ><option value="x-api-key">X-Api-Key</option><option value="bearer">Bearer</option></select
       >
     </label>
-    <label for="key">API Key <small>可选，仅用于分字段复制</small></label>
+    <label for="key">API Key <small>可选，仅在浏览器内存拼接复制</small></label>
     <div class="key">
       <input
         type="password"
@@ -61,7 +62,7 @@ const initial = buildConfig(client, model)
         autocapitalize="none"
       /><button type="button" id="reveal">显示</button>
     </div>
-    <p class="fine" id="privacy">密钥仅保留在当前页面内存。命令运行时在终端输入，配置使用占位符。</p>
+    <p class="fine" id="privacy">密钥不落盘、不上报。命令行片段统一读取环境变量。</p>
     <div class="fields">
       {
         ['Base URL', 'Model ID', 'API Key'].map((name, i) => (
@@ -72,8 +73,8 @@ const initial = buildConfig(client, model)
       }
     </div>
     <small id="feedback" role="status"></small>
-    <a class="accent" id="guide" href={`/setup/${client.slug}/${model.slug}/`}
-      >查看 {client.name} 详细步骤 →</a
+    <a class="accent" id="guide" href={withBase(`/setup/${client.slug}/${model.slug}/`)}
+      >查看 {client.name} 完整接入步骤 →</a
     >
   </div>
   <div class="terminal">
@@ -93,6 +94,7 @@ const initial = buildConfig(client, model)
 <script>
   import { clients, models, isCompatible } from '../lib/data'
   import { buildConfig, validKey } from '../lib/config-builder'
+  import { withBase } from '../lib/url-safety'
   const select = (name: string) => document.querySelector<HTMLSelectElement>('#' + name)!
   const client = select('client'),
     model = select('model'),
@@ -114,8 +116,8 @@ const initial = buildConfig(client, model)
       cfg = config()
     document.querySelector<HTMLElement>('#auth-label')!.hidden = c.slug !== 'claude-code'
     const guide = document.querySelector<HTMLAnchorElement>('#guide')!
-    guide.href = '/setup/' + c.slug + '/' + m.slug + '/'
-    guide.textContent = '查看 ' + c.name + ' 详细步骤 →'
+    guide.href = withBase('/setup/' + c.slug + '/' + m.slug + '/')
+    guide.textContent = '查看 ' + c.name + ' 完整接入步骤 →'
     root.querySelector('#scope')!.textContent = c.scope
     root.querySelector('[data-label]')!.textContent = [
       c.location,
@@ -151,7 +153,6 @@ const initial = buildConfig(client, model)
       }),
   )
   key.addEventListener('paste', (e) => {
-    // Password inputs otherwise silently discard pasted line breaks.
     const text = e.clipboardData?.getData('text/plain')
     if (!text || !validKey(text)) {
       e.preventDefault()

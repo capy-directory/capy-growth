@@ -1,5 +1,5 @@
 {
-  "name": "卡皮词元",
-  "defaultSiteUrl": "https://docs.capy.top",
+  "defaultSiteUrl": "https://capy.top",
+  "basePath": "/token",
   "apiOrigin": "https://api.capy.top"
 }

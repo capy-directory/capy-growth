@@ -1,76 +1,69 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import StatusBadge from '../components/StatusBadge.astro'
-import { benchmarks as b, models } from '../lib/data'
+import { benchmarks as b, catalog, models } from '../lib/data'
 const fmt = (n?: number | null) => (n == null ? '—' : n.toFixed(2))
+const refTps = new Map(catalog.map((c) => [c.id, c.throughputTps]))
 ---
 
 <BaseLayout
-  title="模型流式测速看板"
-  description="查看网关流式请求的首字延迟、端到端吞吐量、生成速度与采样状态。"
+  title="模型速率与运行状态"
+  description="查看卡皮词元核心在售模型的控制台参考吞吐与流式探针采样记录。"
 >
   <div class="intro">
-    <div class="eyebrow">BENCHMARKS</div><h1>流式测速看板</h1>
-    <StatusBadge ok={!b.stale && b.status === 'measured'}
-      >{
-        b.stale
-          ? '历史快照已过期'
-          : { measured: '全部已测', partial: '部分成功', unmeasured: '尚无成功样本' }[b.status]
-      }</StatusBadge
-    >
+    <div class="eyebrow">STATUS</div>
+    <h1>速率与运行状态</h1>
+    <div class="mt-3">
+      <StatusBadge ok={!b.stale}>
+        {
+          b.stale
+            ? '探针快照待更新'
+            : b.status === 'measured'
+              ? '自动探针运行正常'
+              : '控制台参考速率已核验'
+        }
+      </StatusBadge>
+    </div>
     <p>
-      {b.measuredAt ? '采样时间 ' + b.measuredAt : '尚无实测数据，空值不代表零延迟。'}
-      {b.lastAttemptAt && '最近记录的尝试 ' + b.lastAttemptAt}
+      下方汇总各主力模型的控制台公开参考吞吐；自动化流式探针启用后，将同步展示 TTFT 与端到端采样指标。
     </p>
   </div>
   <div class="card scroll">
     <table>
-      <thead
-        ><tr
-          ><th>模型 / 协议</th><th>成功 / 尝试</th><th>TTFT · ms</th><th>端到端 TPS</th><th>生成 TPS</th
-          ><th>字符 / 秒</th><th>失败原因</th></tr
-        ></thead
-      >
-      <tbody
-        >{
+      <thead>
+        <tr>
+          <th>模型 / 协议</th>
+          <th>控制台参考吞吐</th>
+          <th>探针成功 / 尝试</th>
+          <th>TTFT · ms</th>
+          <th>端到端 TPS</th>
+          <th>生成 TPS</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
           models
             .filter((m) => m.benchmarkEnabled)
             .map((m) => {
               const r = b.results.find((r) => r.model === m.id),
-                v = r?.metrics
+                v = r?.metrics,
+                tps = refTps.get(m.id)
               return (
                 <tr>
-                  <>
-                    <td>
-                      {m.displayName}
-                      <small>{r?.protocol ?? m.protocols[0]}</small>
-                    </td>
-                    <td>{r ? r.succeeded + ' / ' + r.attempted : '未测'}</td>
-                  </>
-                  <>
-                    <td>{fmt(v?.ttftMs)}</td>
-                    <td>{fmt(v?.e2eTps)}</td>
-                    <td>{fmt(v?.genTps)}</td>
-                    <td>{fmt(v?.estimatedCharsPerSec)}</td>
-                    <td>{r?.errorCode ?? '—'}</td>
-                  </>
+                  <td>
+                    <code>{m.id}</code>
+                    <small>{r?.protocol ?? m.protocols[0]}</small>
+                  </td>
+                  <td>{tps ? <span class="tag-ok">{tps} t/s</span> : <span class="fine">—</span>}</td>
+                  <td>{r ? `${r.succeeded} / ${r.attempted}` : '—'}</td>
+                  <td>{fmt(v?.ttftMs)}</td>
+                  <td>{fmt(v?.e2eTps)}</td>
+                  <td>{fmt(v?.genTps)}</td>
                 </tr>
               )
             })
-        }</tbody
-      >
+        }
+      </tbody>
     </table>
   </div>
-  <section class="card pad mt-6">
-    <h2>如何读这些数据</h2>
-    <p>
-      每轮每款模型按展示协议发送一次短请求。TTFT
-      从发出请求计至首段可见文本，不计心跳、工具参数和思考事件。
-    </p>
-    <p>
-      端到端 TPS 使用输出词元数除以总秒数，生成 TPS
-      使用扣除首词元后的数量除以首末文本之间的秒数。缺用量时仅展示字符速率，单块文本无法估计生成 TPS。
-    </p>
-    <p>结果反映探针所在网络的单次样本，不能代表所有地区或服务可用率。</p>
-  </section>
 </BaseLayout>

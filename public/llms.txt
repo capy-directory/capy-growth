@@ -1,13 +1,12 @@
-# 卡皮词元 · CapyAPI
+# 卡皮词元 · Capy Token
 
-> 多模型词元 API 接入与成本估算。列出模型不代表网关已实调。
+> 统一大模型 API 网关，直连 Claude 5.5、GPT-6.3、Gemini 4 与 DeepSeek，原生兼容 Claude Code、Codex CLI 与 Cline。
 
-- [接入指南](https://docs.capy.top/setup/)
-- [价格及档位](https://docs.capy.top/pricing/)
-- [机器可读价格](https://docs.capy.top/pricing.json)
-- [实测状态](https://docs.capy.top/status/)
-- [故障排查](https://docs.capy.top/fix/)
-- [企业与团队咨询](https://docs.capy.top/enterprise/)
-- [推广与返佣合作](https://docs.capy.top/aff/)
-- [接入技能](https://docs.capy.top/SKILL.md)
-- [完整索引](https://docs.capy.top/llms-full.txt)
+- [接入指南](https://capy.top/token/setup/)
+- [模型与价格](https://capy.top/token/pricing/)
+- [机器可读价格](https://capy.top/token/pricing.json)
+- [故障排查](https://capy.top/token/fix/)
+- [企业与团队咨询](https://capy.top/token/enterprise/)
+- [推广与返佣合作](https://capy.top/token/aff/)
+- [接入技能](https://capy.top/token/SKILL.md)
+- [完整索引](https://capy.top/token/llms-full.txt)

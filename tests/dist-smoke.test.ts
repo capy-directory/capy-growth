@@ -6,10 +6,16 @@ import { pathToFileURL } from 'node:url'
 import { JSDOM } from 'jsdom'
 import { inspectPage, paths, sitemap, verify } from '../scripts/verify-dist'
 import { getCompatibleSetupPairs, isCompatible, defaultSetupPair, models, clients } from '../src/lib/data'
-import { siteOrigin } from '../src/lib/url-safety'
+import { siteBase, siteOrigin, withBase } from '../src/lib/url-safety'
 import { load } from 'cheerio'
 
-const read = (file: string) => readFileSync(resolve('dist', file.replace(/^\//, '')), 'utf8')
+const base = siteBase()
+const toDist = (file: string) => {
+  const clean = file.startsWith(base + '/') ? file.slice(base.length) : file
+  return clean.replace(/^\//, '')
+}
+const read = (file: string) => readFileSync(resolve('dist', toDist(file)), 'utf8')
+
 test('exact HTML inventory, canonical and sitemap sets, JSON-LD, discovery, 404, robots and local assets', () => {
   verify()
   assert.deepEqual(sitemap(), new Set(paths))
@@ -18,7 +24,7 @@ test('exact HTML inventory, canonical and sitemap sets, JSON-LD, discovery, 404,
   for (const mutated of [
     read(shard).replace(siteOrigin(), siteOrigin() + '.invalid'),
     read(shard).replace(/<url>.*?<\/url>/, ''),
-    read(shard).replace('</urlset>', `<url><loc>${siteOrigin()}/extra/</loc></url></urlset>`),
+    read(shard).replace('</urlset>', `<url><loc>${siteOrigin()}${base}/extra/</loc></url></urlset>`),
     read(shard).replace('<url><loc>', '<url><extra><loc>').replace('</loc></url>', '</loc></extra></url>'),
     read(shard).replace('<loc>', '<loc xmlns="https://evil.example/ns">'),
   ]) {
@@ -30,6 +36,7 @@ test('exact HTML inventory, canonical and sitemap sets, JSON-LD, discovery, 404,
     )
   }
 })
+
 test('fails closed on injected script, external font, foreign canonical, duplicate title, base tag and robots directives', () => {
   const home = read('index.html')
   for (const text of [
@@ -50,10 +57,11 @@ test('fails closed on injected script, external font, foreign canonical, duplica
     ),
     home.replace('WebPage', '</script><script>'),
     home.replace('WebPage', '<unsafe>'),
-    home.replace(siteOrigin() + '/', siteOrigin() + '.invalid/'),
+    home.replaceAll(siteOrigin() + base + '/', siteOrigin() + '.invalid' + base + '/'),
   ])
-    assert.throws(() => inspectPage(text, '/'))
+    assert.throws(() => inspectPage(text, withBase('/')))
 })
+
 test('every setup has matching server-rendered client, model, protocol and independent steps', () => {
   const homeDom = load(read('index.html'))
   const def = defaultSetupPair()
@@ -79,16 +87,21 @@ test('every setup has matching server-rendered client, model, protocol and indep
     )
   }
 })
-async function mount(path: string) {
-  const dom = new JSDOM(read(path + 'index.html'), { url: siteOrigin() + path })
+
+async function mount(relPath: string, scriptMatch?: RegExp) {
+  const fullPath = withBase(relPath)
+  const dom = new JSDOM(read(relPath + 'index.html'), { url: siteOrigin() + fullPath })
   const win = dom.window
   Object.assign(globalThis, { document: win.document, addEventListener: win.addEventListener.bind(win) })
-  const src = win.document
-    .querySelector<HTMLScriptElement>('script[type=module][src]')!
-    .getAttribute('src')!
-  await import(pathToFileURL(resolve('dist', src.slice(1))).href)
+  const scripts = Array.from(win.document.querySelectorAll<HTMLScriptElement>('script[type=module][src]'))
+  const target =
+    (scriptMatch ? scripts.find((s) => scriptMatch.test(s.getAttribute('src') || '')) : scripts[0]) ??
+    scripts[0]
+  const src = target.getAttribute('src')!
+  await import(pathToFileURL(resolve('dist', toDist(src))).href)
   return win
 }
+
 test('built builder keeps input local, clears old key on invalid paste, switches compatible clients and authentication', async (t) => {
   const copied: string[] = []
   const send = t.mock.method(globalThis, 'fetch', async () => {
@@ -102,7 +115,7 @@ test('built builder keeps input local, clears old key on invalid paste, switches
       },
     },
   })
-  const w = await mount('/')
+  const w = await mount('/', /QuickstartBuilder/)
   const get = (selector: string) => w.document.querySelector<HTMLInputElement>(selector)!
   const key = get('#key')
   const marker = 'test-' + String(123456789)
@@ -132,7 +145,6 @@ test('built builder keeps input local, clears old key on invalid paste, switches
   get('[data-field="2"]').click()
   assert.deepEqual(copied, [marker])
 
-  // Invalid paste must clear previous key so stale key cannot be copied accidentally
   const pasteEvt = new w.Event('paste', { cancelable: true }) as Event & {
     clipboardData?: { getData: (t: string) => string }
   }
@@ -148,14 +160,15 @@ test('built builder keeps input local, clears old key on invalid paste, switches
   assert(get('[data-field="2"]').disabled)
   assert.equal(w.localStorage.length + w.sessionStorage.length, 0)
   assert.equal(w.document.cookie, '')
-  assert.equal(w.location.href, siteOrigin() + '/')
+  assert.equal(w.location.href, siteOrigin() + withBase('/'))
   assert.equal(send.mock.callCount(), 0)
   w.dispatchEvent(new w.Event('pagehide'))
   assert.equal(key.value, '')
   w.close()
 })
-test('built calculator updates the estimate and rejects invalid volumes', async () => {
-  const w = await mount('/pricing/')
+
+test('built calculator updates fixed and tiered range estimates and rejects invalid volumes', async () => {
+  const w = await mount('/pricing/', /CostCalculator/)
   const get = (id: string) => w.document.getElementById(id) as HTMLInputElement
   const update = (id: string, s: string) => {
     get(id).value = s
@@ -165,24 +178,13 @@ test('built calculator updates the estimate and rejects invalid volumes', async 
   assert.equal(get('estimate').textContent, '—')
   update('in', '0')
   update('out', '0')
-  if (models[0].capyPricing.pricingStatus === 'pending_sync') {
-    assert.equal(get('estimate').textContent, '$0.00')
-    update('in', '5')
-    update('factor', '0.5')
-    assert.equal(get('estimate').textContent, '$5.00')
-  } else if (
-    models[0].capyPricing.pricingStatus === 'reference' &&
-    models[0].capyPricing.comparable &&
-    models[0].capyPricing.inputPer1MUsd !== null
-  ) {
-    assert.equal(get('estimate').textContent, '$0.00')
-    update('in', '5')
-    const expected = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      maximumFractionDigits: 6,
-    }).format(5 * models[0].capyPricing.inputPer1MUsd)
-    assert.equal(get('estimate').textContent, expected)
-  }
+  assert.equal(get('estimate').textContent, '$0.00')
+  update('in', '5')
+  assert.equal(get('estimate').textContent, '$4.20')
+  // Tiered model shows clean min-max range instead of blank dash
+  update('plan', 'gpt-6.3-astra')
+  update('in', '10')
+  update('out', '2')
+  assert.equal(get('estimate').textContent, '$24.00 – $42.00')
   w.close()
 })

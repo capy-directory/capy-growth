@@ -23,7 +23,11 @@ export interface WorkerEnv {
   METRICS_ADMIN_TOKEN?: string
 }
 
-const ALLOWED_ORIGINS = new Set(['https://docs.capy.top', 'https://capy-growth.pages.dev'])
+const ALLOWED_ORIGINS = new Set([
+  'https://capy.top',
+  'https://docs.capy.top',
+  'https://capy-growth.pages.dev',
+])
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -109,17 +113,28 @@ export async function handleRequest(
   send = fetch,
 ): Promise<Response> {
   const url = new URL(request.url)
+  const pathname = url.pathname.startsWith('/token/api/')
+    ? url.pathname.slice('/token'.length)
+    : url.pathname
 
-  if (url.pathname === '/api/health' && request.method === 'GET') {
+  // Permanently consolidate legacy docs.capy.top traffic to https://capy.top/token/*
+  if (url.hostname === 'docs.capy.top' && !pathname.startsWith('/api/')) {
+    const cleanPath = url.pathname.startsWith('/token/')
+      ? url.pathname
+      : `/token${url.pathname === '/' ? '/' : url.pathname}`
+    return Response.redirect(`https://capy.top${cleanPath}`, 301)
+  }
+
+  if (pathname === '/api/health' && request.method === 'GET') {
     return json({
       ok: true,
-      service: 'capy-growth',
+      service: 'capy-token',
       hasKv: Boolean(env.CAPY_GROWTH_KV),
       hasWebhook: Boolean(env.INQUIRY_WEBHOOK_URL),
     })
   }
 
-  if (url.pathname === '/api/inquiry') {
+  if (pathname === '/api/inquiry') {
     if (request.method !== 'POST') return json({ ok: false, error: 'Method not allowed' }, 405)
     if (!isAllowedOrigin(request)) return json({ ok: false, error: 'Forbidden origin' }, 403)
     const ct = request.headers.get('content-type') ?? ''
@@ -144,7 +159,8 @@ export async function handleRequest(
     const day = now.toISOString().slice(0, 10)
     const hourBucket = now.toISOString().slice(0, 13)
     if (env.CAPY_GROWTH_KV) {
-      const ip = request.headers.get('cf-connecting-ip') ?? 'unknown'
+      const ip =
+        request.headers.get('x-real-client-ip') ?? request.headers.get('cf-connecting-ip') ?? 'unknown'
       const ipHash = (await sha256Hex(ip + ':' + hourBucket)).slice(0, 16)
       const rlKey = `rl:inq:${hourBucket}:${ipHash}`
       const used = Number.parseInt((await env.CAPY_GROWTH_KV.get(rlKey)) ?? '0', 10)
@@ -180,7 +196,7 @@ export async function handleRequest(
     )
   }
 
-  if (url.pathname === '/api/track') {
+  if (pathname === '/api/track') {
     if (request.method !== 'POST') return new Response(null, { status: 405 })
     if (!isAllowedOrigin(request)) return new Response(null, { status: 403 })
     const rawText = await request.text()
@@ -200,7 +216,7 @@ export async function handleRequest(
     return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } })
   }
 
-  if (url.pathname === '/api/metrics' && request.method === 'GET') {
+  if (pathname === '/api/metrics' && request.method === 'GET') {
     const token = env.METRICS_ADMIN_TOKEN
     const auth = request.headers.get('authorization') ?? ''
     const supplied = auth.startsWith('Bearer ') ? auth.slice(7) : ''
@@ -221,6 +237,13 @@ export async function handleRequest(
       if (raw) funnel[k.name] = Number.parseInt(raw, 10) || 0
     }
     return json({ ok: true, count: inquiries.length, inquiries, funnel })
+  }
+
+  // Strip /token prefix if served directly on pages.dev with subpath URLs
+  if (url.pathname === '/token' || url.pathname.startsWith('/token/')) {
+    const stripped = url.pathname.slice('/token'.length) || '/'
+    const rewritten = new URL(stripped + url.search, url.origin)
+    return env.ASSETS.fetch(new Request(rewritten.toString(), request))
   }
 
   return env.ASSETS.fetch(request)

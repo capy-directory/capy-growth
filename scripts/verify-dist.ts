@@ -5,17 +5,18 @@ import assert from 'node:assert/strict'
 import { load } from 'cheerio'
 import { JSDOM } from 'jsdom'
 import { getCompatibleSetupPairs, errors, clients, models } from '../src/lib/data'
-import { siteOrigin, safeJsonLd, canonical } from '../src/lib/url-safety'
+import { siteBase, siteOrigin, siteRoot, withBase, safeJsonLd, canonical } from '../src/lib/url-safety'
 import { renderAgents } from '../src/lib/agent-render'
 import { buildConfig } from '../src/lib/config-builder'
 
 const SITEMAP_NS = 'http://www.sitemaps.org/schemas/sitemap/0.9'
+const base = siteBase()
 
 function check(ok: unknown, message: string): asserts ok {
   if (!ok) throw new assert.AssertionError({ message })
 }
 
-export const paths = [
+export const relPaths = [
   '/',
   '/setup/',
   '/pricing/',
@@ -26,16 +27,29 @@ export const paths = [
   ...getCompatibleSetupPairs().map((p) => p.path),
   ...errors.map((e) => '/fix/' + e.slug + '/'),
 ]
-const read = (path: string) => readFileSync(join('dist', path), 'utf8')
+export const paths = relPaths.map((p) => withBase(p))
+
+function toDistRel(urlPath: string) {
+  const stripped = urlPath.startsWith(base + '/')
+    ? urlPath.slice(base.length)
+    : urlPath === base
+      ? '/'
+      : urlPath
+  return stripped.replace(/^\//, '')
+}
+
+const read = (filePath: string) => readFileSync(join('dist', toDistRel(filePath)), 'utf8')
 const origin = siteOrigin()
+
 function checkedUrl(raw: string) {
   const url = new URL(raw)
   check(
     url.origin === origin && raw === canonical(origin, url.pathname),
-    'Wrong host or noncanonical URL',
+    'Wrong host or noncanonical URL: ' + raw,
   )
   return url.pathname
 }
+
 export function sitemap(readFile = read) {
   function locations(file: string, index: boolean) {
     const xml = readFile(file)
@@ -61,12 +75,13 @@ export function sitemap(readFile = read) {
     }
   }
   const pages = locations('sitemap-index.xml', true).flatMap((path) => {
-    check(/^\/sitemap-\d+\.xml$/.test(path), 'Unexpected sitemap shard path: ' + path)
-    return locations(path.slice(1), false)
+    check(new RegExp(`^${base}/sitemap-\\d+\\.xml$`).test(path), 'Unexpected sitemap shard path: ' + path)
+    return locations(toDistRel(path), false)
   })
   assert.equal(new Set(pages).size, pages.length, 'Duplicate sitemap entries')
   return new Set(pages)
 }
+
 export function inspectPage(raw: string, path: string) {
   const $ = load(raw)
   assert.equal($('base').length, 0, path + ' must not contain <base>')
@@ -80,7 +95,7 @@ export function inspectPage(raw: string, path: string) {
   const title = $('title').text().trim(),
     description = $('meta[name=description]').attr('content')?.trim()
   const href = $('link[rel=canonical]').attr('href')!
-  check(title && description && checkedUrl(href) === path, 'Invalid title/description/canonical')
+  check(title && description && checkedUrl(href) === path, 'Invalid title/description/canonical on ' + path)
   const json = $('script[type="application/ld+json"]').text()
   const ld = JSON.parse(json)
   check(
@@ -101,11 +116,12 @@ export function inspectPage(raw: string, path: string) {
         .filter(Boolean),
     )
   const hasNoindex = robotDirectives.includes('noindex') || robotDirectives.includes('none')
-  assert.equal(hasNoindex, path === '/404.html', path + ' robots directive mismatch')
+  assert.equal(hasNoindex, path === withBase('/404.html'), path + ' robots directive mismatch')
 
   assert.doesNotMatch(raw, /fonts\.(?:googleapis|gstatic)\.com|cherrystudio:\/\//i)
   assert.equal(raw.match(/<\/script\s*>/gi)?.length, $('script').length)
 
+  const astroSrcRe = new RegExp(`^${base}/_astro/[A-Za-z0-9._-]+\\.js$`)
   let inlineCopyModules = 0
   $('script').each((_, el) => {
     const type = ($(el).attr('type') ?? '').trim().toLowerCase()
@@ -115,7 +131,7 @@ export function inspectPage(raw: string, path: string) {
       check(!src, 'JSON-LD script must not have src')
       return
     }
-    if (type === 'module' && !!src && /^\/_astro\/[A-Za-z0-9._-]+\.js$/.test(src) && body === '') {
+    if (type === 'module' && !!src && astroSrcRe.test(src) && body === '') {
       return
     }
     const codeBlockExact =
@@ -132,42 +148,49 @@ export function inspectPage(raw: string, path: string) {
 
   $('script[src],link[rel=stylesheet],img').each((_, el) => {
     const src = $(el).attr('src') || $(el).attr('href')!
-    check(/^\/(?!\/)/.test(src), 'Non-local asset: ' + src)
+    check(src.startsWith(base + '/'), 'Non-local or unprefixed asset: ' + src)
     check(read(src).length > 0, 'Empty local asset: ' + src)
   })
   return { title, description, $ }
 }
+
 export function verify() {
   const files = readdirSync('dist', { recursive: true, encoding: 'utf8' }).map((f) =>
     f.replaceAll('\\', '/'),
   )
-  const expected = new Set([...paths.map((p) => p.slice(1) + 'index.html'), '404.html'])
+  const expected = new Set([...relPaths.map((p) => p.slice(1) + 'index.html'), '404.html'])
   assert.deepEqual(new Set(files.filter((f) => f.endsWith('.html'))), expected)
   const urls = new Set<string>(),
     titles = new Set<string>(),
     descriptions = new Set<string>()
-  for (const path of [...paths, '/404.html']) {
-    const { title, description, $ } = inspectPage(
-      read(
-        path === '/' ? 'index.html' : path === '/404.html' ? '404.html' : path.slice(1) + 'index.html',
-      ),
-      path,
-    )
-    check(!titles.has(title) && !descriptions.has(description), 'Duplicated page metadata')
+  for (const path of [...paths, withBase('/404.html')]) {
+    const distFile =
+      path === withBase('/')
+        ? 'index.html'
+        : path === withBase('/404.html')
+          ? '404.html'
+          : toDistRel(path) + 'index.html'
+    const { title, description, $ } = inspectPage(read(distFile), path)
+    check(!titles.has(title) && !descriptions.has(description), 'Duplicated page metadata on ' + path)
     titles.add(title)
     descriptions.add(description)
-    if (path !== '/404.html') urls.add(checkedUrl($('link[rel=canonical]').attr('href')!))
+    if (path !== withBase('/404.html')) urls.add(checkedUrl($('link[rel=canonical]').attr('href')!))
     $('a[href^="/"]').each((_, a) => {
       const href = $(a).attr('href')!
+      check(href.startsWith(base + '/'), 'Local link missing base path: ' + href)
+      const rel = toDistRel(href)
       check(
-        files.includes(href.slice(1) + (href.endsWith('/') ? 'index.html' : '')),
+        files.includes(rel + (href.endsWith('/') ? 'index.html' : '')),
         'Broken local link ' + href,
       )
     })
-    const pair = getCompatibleSetupPairs().find((p) => p.path === path)
+    const pair = getCompatibleSetupPairs().find((p) => withBase(p.path) === path)
     if (pair) {
       const cfg = buildConfig(pair.client, pair.model)
-      check($('details').text().includes(cfg.curl) && $('details').text().includes(cfg.curlPS), 'Missing curl verification snippet')
+      check(
+        $('details').text().includes(cfg.curl) && $('details').text().includes(cfg.curlPS),
+        'Missing curl verification snippet',
+      )
     }
   }
   for (const file of files.filter((f) => /\.(css|js)$/.test(f)))
@@ -175,7 +198,7 @@ export function verify() {
   assert.deepEqual(sitemap(), urls)
   assert.equal(
     read('robots.txt').trim(),
-    `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap-index.xml`,
+    `User-agent: *\nAllow: /\nSitemap: ${siteRoot(origin)}/sitemap-index.xml`,
   )
   for (const [name, content] of Object.entries(renderAgents(origin, models, clients))) {
     check(read(name) === content && Boolean(content.trim()), 'Discovery file mismatch: ' + name)
@@ -183,4 +206,5 @@ export function verify() {
   }
   console.log(`Verified ${urls.size} canonical URLs, 404, robots, sitemap and discovery files`)
 }
+
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) verify()

@@ -36,7 +36,7 @@
       "仅在当地法规、供应商条款及数据处理要求均允许时，评估获授权的备选服务。"
     ],
     "client": "cursor",
-    "model": "gpt-6-luna"
+    "model": "gpt-6.1-sol"
   },
   {
     "slug": "claude-code-529-overloaded-timeout",
@@ -88,7 +88,7 @@
       "设置总超时与有限重试，连续失败时暂停该通道，避免引发更多排队。"
     ],
     "client": "open-webui",
-    "model": "deepseek-v4-pro"
+    "model": "deepseek-v4.1-flash"
   },
   {
     "slug": "roo-code-archived-migration",

@@ -2,11 +2,11 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { clients, errors, models } from '../src/lib/data'
-import { siteOrigin } from '../src/lib/url-safety'
+import { siteRoot } from '../src/lib/url-safety'
 
 const REPO_URL = 'https://github.com/capy-directory/capy-growth'
 
-export function renderCampaignPack(origin = siteOrigin()) {
+export function renderCampaignPack(origin = siteRoot()) {
   const xThread = `# X / Twitter 英文开发者即发帖（工具价值向）
 
 1/ Tired of hitting 429 rate limits, card declines, or broken wire protocols when switching between Claude Code, Codex CLI, and Cline?

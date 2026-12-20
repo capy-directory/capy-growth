@@ -10,10 +10,10 @@
 4. **Cherry Studio** 的 `cherrystudio://` Deep Link 会把解码数据进日志和内部 URL 参数，直接塞真实 Key 有泄露风险。
 
 干脆把这些踩坑点整理成了一个开源、纯静态、国内直连秒开的免费配置生成器和报错排查站（附带零依赖测速 CLI `capy-bench`）：
-- 30 秒配置生成器（纯前端内存拼接，不存 localStorage、不发网络请求）：https://docs.capy.top/
-- 34 组协议兼容接入指南：https://docs.capy.top/setup/
-- 月度 Token 成本计算器（已实查 2026-12-20 公开价，对比 Anthropic / OpenAI / Google / DeepSeek 官方原价）：https://docs.capy.top/pricing/
-- 常见 429 / 529 / 403 / Roo Code 归档迁移排查：https://docs.capy.top/fix/
+- 30 秒配置生成器（纯前端内存拼接，不存 localStorage、不发网络请求）：https://capy.top/token/
+- 34 组协议兼容接入指南：https://capy.top/token/setup/
+- 月度 Token 成本计算器（已实查 2026-12-20 公开价，对比 Anthropic / OpenAI / Google / DeepSeek 官方原价）：https://capy.top/token/pricing/
+- 常见 429 / 529 / 403 / Roo Code 归档迁移排查：https://capy.top/token/fix/
 - 开源仓库与本地流式测速工具 `capy-bench`：https://github.com/capy-directory/capy-growth
 
 顺便贴几个 2026-12-20 实查 **卡皮词元（api.capy.top，77 款在售模型）** 的公开参考价（1 Ⓥ = $1.00 参考换算）：
@@ -22,6 +22,6 @@
 - **GPT-6.2 Sol / GPT-6.3 Astra**：GPT-Pro 20x 阶梯价低至 Ⓥ 0.30 / 1.50 与 Ⓥ 1.20 / 6.00（约 1.5–3 折）
 - **Gemini 4 Carbon**：Ⓥ 1.30 / 6.50（企业号池，控制台参考 81.7 t/s）
 
-如果团队月消耗比较高（$500+/月）需要多模型聚合、专属分组费率或 1 对 1 接入排错，可以直接在站内留言沟通：https://docs.capy.top/enterprise/
+如果团队月消耗比较高（$500+/月）需要多模型聚合、专属分组费率或 1 对 1 接入排错，可以直接在站内留言沟通：https://capy.top/token/enterprise/
 
 欢迎大家提 PR 或吐槽还有哪些客户端坑没覆盖到！

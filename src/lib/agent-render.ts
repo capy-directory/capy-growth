@@ -1,20 +1,19 @@
 import type { Client, Model } from './types'
 import { isCompatible } from './data'
-import { apiOrigin, siteOrigin } from './url-safety'
+import { apiOrigin, siteRoot } from './url-safety'
 import { endpoints } from './config-builder'
 
 const json = (value: unknown) => JSON.stringify(value, null, 2) + '\n'
 export function renderAgents(site: string, models: Model[], clients: Client[]): Record<string, string> {
-  const root = siteOrigin(site),
+  const root = siteRoot(site),
     api = apiOrigin()
-  const index = `# 卡皮词元 · CapyAPI
+  const index = `# 卡皮词元 · Capy Token
 
-> 多模型词元 API 接入与成本估算。列出模型不代表网关已实调。
+> 统一大模型 API 网关，直连 Claude 5.5、GPT-6.3、Gemini 4 与 DeepSeek，原生兼容 Claude Code、Codex CLI 与 Cline。
 
 - [接入指南](${root}/setup/)
-- [价格及档位](${root}/pricing/)
+- [模型与价格](${root}/pricing/)
 - [机器可读价格](${root}/pricing.json)
-- [实测状态](${root}/status/)
 - [故障排查](${root}/fix/)
 - [企业与团队咨询](${root}/enterprise/)
 - [推广与返佣合作](${root}/aff/)
@@ -87,7 +86,7 @@ ${routes}
     'pricing.json': json({ unit: 'USD per 1M tokens unless per_call', models: entries }),
     '.well-known/agent.json': json({
       kind: 'custom-discovery',
-      name: 'CapyAPI',
+      name: 'Capy Token',
       description: '自定义发现清单，非 A2A Agent Card',
       apiOrigin: api,
       docs: root + '/',

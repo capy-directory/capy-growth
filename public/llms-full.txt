@@ -1,16 +1,15 @@
-# 卡皮词元 · CapyAPI
+# 卡皮词元 · Capy Token
 
-> 多模型词元 API 接入与成本估算。列出模型不代表网关已实调。
+> 统一大模型 API 网关，直连 Claude 5.5、GPT-6.3、Gemini 4 与 DeepSeek，原生兼容 Claude Code、Codex CLI 与 Cline。
 
-- [接入指南](https://docs.capy.top/setup/)
-- [价格及档位](https://docs.capy.top/pricing/)
-- [机器可读价格](https://docs.capy.top/pricing.json)
-- [实测状态](https://docs.capy.top/status/)
-- [故障排查](https://docs.capy.top/fix/)
-- [企业与团队咨询](https://docs.capy.top/enterprise/)
-- [推广与返佣合作](https://docs.capy.top/aff/)
-- [接入技能](https://docs.capy.top/SKILL.md)
-- [完整索引](https://docs.capy.top/llms-full.txt)
+- [接入指南](https://capy.top/token/setup/)
+- [模型与价格](https://capy.top/token/pricing/)
+- [机器可读价格](https://capy.top/token/pricing.json)
+- [故障排查](https://capy.top/token/fix/)
+- [企业与团队咨询](https://capy.top/token/enterprise/)
+- [推广与返佣合作](https://capy.top/token/aff/)
+- [接入技能](https://capy.top/token/SKILL.md)
+- [完整索引](https://capy.top/token/llms-full.txt)
 
 ## 协议
 
@@ -20,52 +19,52 @@
 
 ## Cursor (Grok Build) · openai-chat · docs_verified
 
-- [gpt-6.3-astra](https://docs.capy.top/setup/cursor/gpt-6-3-astra/) · listed
-- [gpt-6.2-sol](https://docs.capy.top/setup/cursor/gpt-6-2-sol/) · listed
-- [gpt-6-luna](https://docs.capy.top/setup/cursor/gpt-6-luna/) · pending_gateway_verification
-- [deepseek-v4-pro](https://docs.capy.top/setup/cursor/deepseek-v4-pro/) · pending_gateway_verification
+- [gpt-6.3-astra](https://capy.top/token/setup/cursor/gpt-6-3-astra/) · listed
+- [gpt-6.2-sol](https://capy.top/token/setup/cursor/gpt-6-2-sol/) · listed
+- [gpt-6.1-sol](https://capy.top/token/setup/cursor/gpt-6-1-sol/) · listed
+- [deepseek-v4.1-flash](https://capy.top/token/setup/cursor/deepseek-v4-1-flash/) · listed
 
 ## Claude Code · anthropic-messages · docs_verified
 
-- [claude-sonnet-5-5](https://docs.capy.top/setup/claude-code/claude-sonnet-5-5/) · listed
-- [claude-opus-5-5](https://docs.capy.top/setup/claude-code/claude-opus-5-5/) · listed
-- [claude-haiku-5-5](https://docs.capy.top/setup/claude-code/claude-haiku-5-5/) · listed
+- [claude-sonnet-5-5](https://capy.top/token/setup/claude-code/claude-sonnet-5-5/) · listed
+- [claude-opus-5-5](https://capy.top/token/setup/claude-code/claude-opus-5-5/) · listed
+- [claude-haiku-5-5](https://capy.top/token/setup/claude-code/claude-haiku-5-5/) · listed
 
 ## Codex CLI · openai-responses · docs_verified
 
-- [gpt-6.3-astra](https://docs.capy.top/setup/codex-cli/gpt-6-3-astra/) · listed
-- [gpt-6.2-sol](https://docs.capy.top/setup/codex-cli/gpt-6-2-sol/) · listed
-- [gpt-6-luna](https://docs.capy.top/setup/codex-cli/gpt-6-luna/) · pending_gateway_verification
+- [gpt-6.3-astra](https://capy.top/token/setup/codex-cli/gpt-6-3-astra/) · listed
+- [gpt-6.2-sol](https://capy.top/token/setup/codex-cli/gpt-6-2-sol/) · listed
+- [gpt-6.1-sol](https://capy.top/token/setup/codex-cli/gpt-6-1-sol/) · listed
 
 ## Cline · openai-chat · docs_verified
 
-- [claude-sonnet-5-5](https://docs.capy.top/setup/cline/claude-sonnet-5-5/) · listed
-- [claude-opus-5-5](https://docs.capy.top/setup/cline/claude-opus-5-5/) · listed
-- [claude-haiku-5-5](https://docs.capy.top/setup/cline/claude-haiku-5-5/) · listed
-- [gpt-6.3-astra](https://docs.capy.top/setup/cline/gpt-6-3-astra/) · listed
-- [gpt-6.2-sol](https://docs.capy.top/setup/cline/gpt-6-2-sol/) · listed
-- [gpt-6-luna](https://docs.capy.top/setup/cline/gpt-6-luna/) · pending_gateway_verification
-- [gemini-4-carbon](https://docs.capy.top/setup/cline/gemini-4-carbon/) · listed
-- [deepseek-v4-pro](https://docs.capy.top/setup/cline/deepseek-v4-pro/) · pending_gateway_verification
+- [claude-sonnet-5-5](https://capy.top/token/setup/cline/claude-sonnet-5-5/) · listed
+- [claude-opus-5-5](https://capy.top/token/setup/cline/claude-opus-5-5/) · listed
+- [claude-haiku-5-5](https://capy.top/token/setup/cline/claude-haiku-5-5/) · listed
+- [gpt-6.3-astra](https://capy.top/token/setup/cline/gpt-6-3-astra/) · listed
+- [gpt-6.2-sol](https://capy.top/token/setup/cline/gpt-6-2-sol/) · listed
+- [gpt-6.1-sol](https://capy.top/token/setup/cline/gpt-6-1-sol/) · listed
+- [gemini-4-carbon](https://capy.top/token/setup/cline/gemini-4-carbon/) · listed
+- [deepseek-v4.1-flash](https://capy.top/token/setup/cline/deepseek-v4-1-flash/) · listed
 
 ## Cherry Studio · openai-chat · docs_verified
 
-- [claude-sonnet-5-5](https://docs.capy.top/setup/cherry-studio/claude-sonnet-5-5/) · listed
-- [claude-opus-5-5](https://docs.capy.top/setup/cherry-studio/claude-opus-5-5/) · listed
-- [claude-haiku-5-5](https://docs.capy.top/setup/cherry-studio/claude-haiku-5-5/) · listed
-- [gpt-6.3-astra](https://docs.capy.top/setup/cherry-studio/gpt-6-3-astra/) · listed
-- [gpt-6.2-sol](https://docs.capy.top/setup/cherry-studio/gpt-6-2-sol/) · listed
-- [gpt-6-luna](https://docs.capy.top/setup/cherry-studio/gpt-6-luna/) · pending_gateway_verification
-- [gemini-4-carbon](https://docs.capy.top/setup/cherry-studio/gemini-4-carbon/) · listed
-- [deepseek-v4-pro](https://docs.capy.top/setup/cherry-studio/deepseek-v4-pro/) · pending_gateway_verification
+- [claude-sonnet-5-5](https://capy.top/token/setup/cherry-studio/claude-sonnet-5-5/) · listed
+- [claude-opus-5-5](https://capy.top/token/setup/cherry-studio/claude-opus-5-5/) · listed
+- [claude-haiku-5-5](https://capy.top/token/setup/cherry-studio/claude-haiku-5-5/) · listed
+- [gpt-6.3-astra](https://capy.top/token/setup/cherry-studio/gpt-6-3-astra/) · listed
+- [gpt-6.2-sol](https://capy.top/token/setup/cherry-studio/gpt-6-2-sol/) · listed
+- [gpt-6.1-sol](https://capy.top/token/setup/cherry-studio/gpt-6-1-sol/) · listed
+- [gemini-4-carbon](https://capy.top/token/setup/cherry-studio/gemini-4-carbon/) · listed
+- [deepseek-v4.1-flash](https://capy.top/token/setup/cherry-studio/deepseek-v4-1-flash/) · listed
 
 ## Open WebUI · openai-chat · docs_verified
 
-- [claude-sonnet-5-5](https://docs.capy.top/setup/open-webui/claude-sonnet-5-5/) · listed
-- [claude-opus-5-5](https://docs.capy.top/setup/open-webui/claude-opus-5-5/) · listed
-- [claude-haiku-5-5](https://docs.capy.top/setup/open-webui/claude-haiku-5-5/) · listed
-- [gpt-6.3-astra](https://docs.capy.top/setup/open-webui/gpt-6-3-astra/) · listed
-- [gpt-6.2-sol](https://docs.capy.top/setup/open-webui/gpt-6-2-sol/) · listed
-- [gpt-6-luna](https://docs.capy.top/setup/open-webui/gpt-6-luna/) · pending_gateway_verification
-- [gemini-4-carbon](https://docs.capy.top/setup/open-webui/gemini-4-carbon/) · listed
-- [deepseek-v4-pro](https://docs.capy.top/setup/open-webui/deepseek-v4-pro/) · pending_gateway_verification
+- [claude-sonnet-5-5](https://capy.top/token/setup/open-webui/claude-sonnet-5-5/) · listed
+- [claude-opus-5-5](https://capy.top/token/setup/open-webui/claude-opus-5-5/) · listed
+- [claude-haiku-5-5](https://capy.top/token/setup/open-webui/claude-haiku-5-5/) · listed
+- [gpt-6.3-astra](https://capy.top/token/setup/open-webui/gpt-6-3-astra/) · listed
+- [gpt-6.2-sol](https://capy.top/token/setup/open-webui/gpt-6-2-sol/) · listed
+- [gpt-6.1-sol](https://capy.top/token/setup/open-webui/gpt-6-1-sol/) · listed
+- [gemini-4-carbon](https://capy.top/token/setup/open-webui/gemini-4-carbon/) · listed
+- [deepseek-v4.1-flash](https://capy.top/token/setup/open-webui/deepseek-v4-1-flash/) · listed

@@ -1,12 +1,12 @@
 {
   "kind": "custom-discovery",
-  "name": "CapyAPI",
+  "name": "Capy Token",
   "description": "自定义发现清单，非 A2A Agent Card",
   "apiOrigin": "https://api.capy.top",
-  "docs": "https://docs.capy.top/",
-  "index": "https://docs.capy.top/llms.txt",
-  "skill": "https://docs.capy.top/SKILL.md",
-  "pricing": "https://docs.capy.top/pricing.json",
+  "docs": "https://capy.top/token/",
+  "index": "https://capy.top/token/llms.txt",
+  "skill": "https://capy.top/token/SKILL.md",
+  "pricing": "https://capy.top/token/pricing.json",
   "endpoints": {
     "openai-chat": "/v1/chat/completions",
     "openai-responses": "/v1/responses",

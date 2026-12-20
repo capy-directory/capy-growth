@@ -1,0 +1,137 @@
+---
+import { catalog } from '../lib/data'
+import { withBase } from '../lib/url-safety'
+interface Props {
+  defaultLimit?: number
+  heading?: string
+}
+const { defaultLimit = 0, heading = '在售模型与实时参考价' } = Astro.props
+const vendors = ['Anthropic', 'OpenAI', 'Google', 'DeepSeek', '智谱', 'Moonshot', '阿里巴巴']
+const fmtNum = (n: number) => (Number.isInteger(n) ? String(n) : String(Number(n.toFixed(4))))
+const fmtRange = (min?: number, max?: number) => {
+  if (typeof min !== 'number' || typeof max !== 'number') return '—'
+  return min === max ? `Ⓥ ${fmtNum(min)}` : `Ⓥ ${fmtNum(min)}–${fmtNum(max)}`
+}
+---
+
+<section class="card" data-catalog-root data-default-limit={String(defaultLimit)}>
+  <div class="catalog-toolbar">
+    <div class="filter-pills" role="group" aria-label="按厂商筛选模型">
+      <button type="button" class="pill-btn" data-vendor-filter="all" aria-pressed="true">
+        全部 ({catalog.length})
+      </button>
+      {
+        vendors.map((v) => (
+          <button type="button" class="pill-btn" data-vendor-filter={v} aria-pressed="false">
+            {v}
+          </button>
+        ))
+      }
+      <button type="button" class="pill-btn" data-vendor-filter="image" aria-pressed="false">
+        生图
+      </button>
+    </div>
+    <input
+      type="search"
+      class="catalog-search"
+      data-catalog-search
+      placeholder="搜索模型，如 sonnet / astra / deepseek"
+      aria-label="搜索模型"
+    />
+  </div>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>模型 ID</th>
+          <th>通道分组</th>
+          <th>输入 / 1M</th>
+          <th>输出 / 1M</th>
+          <th>折扣与速率</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          catalog.map((item) => {
+            const setupHref = item.setupSlug
+              ? withBase(
+                  `/setup/${item.vendor === 'OpenAI' ? 'codex-cli' : 'cline'}/${item.setupSlug}/`,
+                )
+              : 'https://api.capy.top/pricing'
+            return (
+              <tr
+                data-model-id={item.id}
+                data-vendor={item.vendor}
+                data-category={item.category}
+                data-search={`${item.id} ${item.vendor} ${item.group} ${item.discountLabel ?? ''}`}
+              >
+                <td>
+                  <div class="model-id-cell">
+                    <code>{item.id}</code>
+                    <button type="button" class="copy-mini" data-copy-text={item.id}>
+                      复制
+                    </button>
+                  </div>
+                  <small>
+                    {item.vendor}
+                    {item.score ? ` · 能力指数 ${item.score}` : ''}
+                  </small>
+                </td>
+                <td>
+                  <span class="tag-muted">{item.group}</span>
+                </td>
+                <td>
+                  {item.billing === 'per_call'
+                    ? `${fmtRange(item.callMin, item.callMax)} / 次`
+                    : fmtRange(item.inputMin, item.inputMax)}
+                  {item.cachePrice !== null && <small>缓存 Ⓥ {fmtNum(item.cachePrice)}</small>}
+                </td>
+                <td>
+                  {item.billing === 'per_call'
+                    ? '按次计费'
+                    : fmtRange(item.outputMin, item.outputMax)}
+                  {item.billing === 'offpeak' && <small>谷时 / 高峰两档</small>}
+                  {item.billing === 'tiered' && <small>按上下文档位阶梯</small>}
+                </td>
+                <td>
+                  <div class="flex flex-wrap gap-1.5">
+                    {item.discountLabel && <span class="tag-accent">{item.discountLabel}</span>}
+                    {item.throughputTps && <span class="tag-ok">{item.throughputTps} t/s</span>}
+                    {!item.discountLabel && !item.throughputTps && <span class="fine">标准按量</span>}
+                  </div>
+                </td>
+                <td>
+                  {item.setupSlug ? (
+                    <a class="accent" href={setupHref}>
+                      接入 →
+                    </a>
+                  ) : (
+                    <a class="accent" href="https://api.capy.top/pricing" rel="noreferrer">
+                      控制台 ↗
+                    </a>
+                  )}
+                </td>
+              </tr>
+            )
+          })
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="catalog-footer">
+    <span class="fine" data-catalog-count>{heading} · 共 {catalog.length} 款</span>
+    <div class="flex items-center gap-3">
+      {
+        defaultLimit > 0 && (
+          <button type="button" class="btn-secondary" data-catalog-expand>
+            展开全部 {catalog.length} 款在售模型
+          </button>
+        )
+      }
+      <a class="accent" href="https://api.capy.top/pricing" rel="noreferrer">
+        在控制台查看全部 77 款模型 ↗
+      </a>
+    </div>
+  </div>
+</section>

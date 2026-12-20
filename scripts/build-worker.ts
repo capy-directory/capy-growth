@@ -21,5 +21,14 @@ await Promise.all([
     platform: 'browser',
     minify: true,
   }),
+  build({
+    entryPoints: [resolve('src/lib/shell-client.ts')],
+    outfile: resolve('dist/_astro/shell-client.js'),
+    bundle: true,
+    format: 'esm',
+    target: 'es2022',
+    platform: 'browser',
+    minify: true,
+  }),
 ])
-console.log('Built dist/_worker.js and dist/_astro/inquiry-client.js')
+console.log('Built dist/_worker.js, dist/_astro/inquiry-client.js and dist/_astro/shell-client.js')

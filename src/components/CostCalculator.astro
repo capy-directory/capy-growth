@@ -1,12 +1,19 @@
 ---
-import { models } from '../lib/data'
+import { catalog } from '../lib/data'
+const chatModels = catalog.filter((m) => m.category === 'chat')
 ---
 
-<section class="card calculator">
+<section class="card calculator" aria-label="月度用量成本估算">
   <div class="controls">
     <label
-      >估算模型<select id="plan"
-        >{models.map((m) => <option value={m.id}>{m.displayName}</option>)}</select
+      >选择模型<select id="plan"
+        >{
+          chatModels.map((m) => (
+            <option value={m.id}>
+              {m.id} · {m.vendor}
+            </option>
+          ))
+        }</select
       ></label
     >
     <div class="row">
@@ -31,24 +38,23 @@ import { models } from '../lib/data'
         /></label
       >
     </div>
-    <label id="simulate"
-      >自定义倍率模拟 <span id="multiple"></span>
+    <label id="simulate" hidden>
+      自定义倍率 <span id="multiple"></span>
       <input id="factor" type="range" min="0" max="3" step="0.05" value="1" />
     </label>
     <p id="basis" class="fine"></p>
   </div>
   <div class="estimate" aria-live="polite">
-    <span id="method">自定义倍率模拟</span>
+    <span id="method">月度预估费用</span>
     <strong id="estimate">—</strong>
-    <p id="official"></p><p id="difference"></p>
-    <p class="fine">
-      按单一档位估算，未计缓存、工具和税费。控制台实查价按 1 Ⓥ = $1.00 公开参考换算，实际结算以 api.capy.top 分组费率为准。
-    </p>
+    <p id="official"></p>
+    <p id="difference"></p>
+    <p class="fine">按 1 Ⓥ = $1.00 公开参考换算，未含缓存命中折扣；实际结算以 api.capy.top 控制台明细为准。</p>
   </div>
 </section>
 <script>
-  import { models } from '../lib/data'
-  import { calculate } from '../lib/cost-calculator'
+  import { catalog, models } from '../lib/data'
+  import { calculate, estimateCatalogRange } from '../lib/cost-calculator'
   const el = (id: string) => document.getElementById(id)!
   const num = (id: string) => (el(id) as HTMLInputElement).valueAsNumber
   const usd = new Intl.NumberFormat('en-US', {
@@ -57,24 +63,51 @@ import { models } from '../lib/data'
     maximumFractionDigits: 6,
   })
   function update() {
-    const m = models.find((m) => m.id === (el('plan') as HTMLSelectElement).value)!
-    el('basis').textContent = `${m.officialPricing.tierNote} · ${m.capyPricing.note}`
+    const id = (el('plan') as HTMLSelectElement).value
+    const item = catalog.find((c) => c.id === id)!
+    const flagship = models.find((m) => m.id === id)
     el('multiple').textContent = num('factor').toFixed(2) + ' × 官方参考价'
     try {
-      const r = calculate(m, num('in'), num('out'), num('factor'))
-      el('simulate').hidden = r.mode !== 'simulation'
-      el('method').textContent = {
-        simulation: '自定义倍率模拟 · 每月',
-        incomparable: '阶梯/非固定计费（不可单一折算）',
-        reference: '卡皮控制台实查价 · 每月',
-        synced: '卡皮同步价估算 · 每月',
-      }[r.mode]
-      el('estimate').textContent = r.estimate === null ? '—' : usd.format(r.estimate)
-      el('official').textContent = '官方参考月费 ' + usd.format(r.official)
-      el('difference').textContent =
-        r.difference === null
-          ? m.capyPricing.note
-          : '较参考价' + (r.difference >= 0 ? '少 ' : '多 ') + usd.format(Math.abs(r.difference))
+      const range = estimateCatalogRange(item, num('in'), num('out'))
+      if (!range) throw new RangeError('Unsupported')
+      el('simulate').hidden = true
+      if (!range.isRange) {
+        el('method').textContent = `${item.group} · 固定词元月费`
+        el('estimate').textContent = usd.format(range.min)
+        if (flagship) {
+          const r = calculate(flagship, num('in'), num('out'), num('factor'))
+          el('official').textContent = '官方标准档月费 ' + usd.format(r.official)
+          const saved = r.official - range.min
+          el('difference').textContent =
+            saved >= 0
+              ? `每月预计省 ${usd.format(saved)}（${item.discountLabel ?? '低于官方参考价'}）`
+              : `与官方差额 ${usd.format(Math.abs(saved))}`
+          el('basis').textContent = `${flagship.officialPricing.tierNote} · ${item.group}${item.throughputTps ? ` · ${item.throughputTps} t/s` : ''}`
+        } else {
+          el('official').textContent = `单价：输入 Ⓥ ${item.inputMin} / 输出 Ⓥ ${item.outputMin}（每百万词元）`
+          el('difference').textContent = item.discountLabel ? `折扣参考：${item.discountLabel}` : '按实际词元用量扣费'
+          el('basis').textContent = `${item.group}${item.cachePrice !== null ? ` · 缓存 Ⓥ ${item.cachePrice}` : ''}`
+        }
+      } else {
+        el('method').textContent =
+          item.billing === 'offpeak' ? `${item.group} · 谷时–高峰区间月费` : `${item.group} · 阶梯档位区间月费`
+        el('estimate').textContent = `${usd.format(range.min)} – ${usd.format(range.max)}`
+        if (flagship) {
+          const official = flagship.officialPricing.inputPer1MUsd * num('in') + flagship.officialPricing.outputPer1MUsd * num('out')
+          el('official').textContent = '官方标准档月费 ' + usd.format(official)
+          const saveMin = official - range.max
+          const saveMax = official - range.min
+          el('difference').textContent =
+            saveMin > 0
+              ? `预计每月省 ${usd.format(saveMin)} – ${usd.format(saveMax)}`
+              : `按上下文长度或时段在区间内计费`
+          el('basis').textContent = `${flagship.capyPricing.note}`
+        } else {
+          el('official').textContent = `输入 Ⓥ ${item.inputMin}–${item.inputMax} · 输出 Ⓥ ${item.outputMin}–${item.outputMax}`
+          el('difference').textContent = item.discountLabel ? `折扣参考：${item.discountLabel}` : '按实际档位自动计费'
+          el('basis').textContent = `${item.group}${item.throughputTps ? ` · ${item.throughputTps} t/s` : ''}`
+        }
+      }
     } catch {
       el('estimate').textContent = '—'
       el('method').textContent = '请检查用量'

@@ -1,83 +1,89 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
+import ModelCatalog from '../components/ModelCatalog.astro'
 import QuickstartBuilder from '../components/QuickstartBuilder.astro'
 import ConversionBanner from '../components/ConversionBanner.astro'
-import { clients, models, getCompatibleSetupPairs } from '../lib/data'
+import { clients, getCompatibleSetupPairs } from '../lib/data'
+import { withBase } from '../lib/url-safety'
+
+const pairsCount = getCompatibleSetupPairs().length
 const links = [
-  ['/setup/', '接入指南', `查看 ${getCompatibleSetupPairs().length} 组兼容配置，按客户端逐步操作。`],
-  ['/pricing/', '词元成本计算器', '用每月输入与输出量，估算不同模型的成本。'],
-  ['/fix/', '排查常见报错', '从状态码、账单和客户端设置定位问题。'],
+  [withBase('/pricing/'), '模型价目与成本估算', '检索全部 45 款对话与生图模型，按月度输入/输出直接算账单。'],
+  [withBase('/setup/'), '客户端接入指南', `${clients.length} 款主流客户端 × ${pairsCount} 组原生协议配置，复制即用。`],
+  [withBase('/fix/'), '高频报错与迁移', '快速排查 429 限流、529 过载、403 权限与 Roo Code 停运迁移。'],
 ]
 ---
 
 <BaseLayout
-  title="多模型 API 快速接入"
-  description="为开发者生成兼容的多模型 API 接入配置，复制终端命令、核算词元成本并排查常见报错。"
+  title="让 Agent 放开干，统一大模型 API"
+  description="卡皮词元（Capy Token）：统一接口直连 Claude 5.5、GPT-6.3、Gemini 4 与 DeepSeek，Claude 约官方 4.2 折，原生兼容 Claude Code、Codex CLI 与 Cline。"
 >
-  <div class="hero">
-    <div>
-      <div class="eyebrow">CAPY API &nbsp; / &nbsp; 快速开始</div>
-      <h1>接入模型，<em>从一条命令开始。</em></h1>
-      <p>选择客户端和模型，生成本地配置。先设置终端环境变量，再用 curl 验证连接。</p>
-    </div>
-    <div class="stamp" aria-hidden="true">
-      <img src="/favicon.svg" width="110" height="110" alt="" /><i></i>
-    </div>
-  </div>
-  <div class="card mb-6">
-    <div class="sectionhead mt-0">
-      <h2>2026-12-20 实查公开价格速览</h2>
-      <span>实查自 api.capy.top/pricing · 共 77 款在售模型</span>
-    </div>
-    <div class="grid md:grid-cols-3 gap-4 mt-3">
-      <div>
-        <div class="eyebrow">CLAUDE-KIRO · 约 4.2 折</div>
-        <p class="mt-1">
-          <strong>Claude Sonnet 5.5</strong> Ⓥ 0.84 / 4.20 · <strong>Opus 5.5</strong> Ⓥ 1.68 / 8.40
-        </p>
-        <p class="fine">控制台参考吞吐 137.8–149.4 t/s（1 Ⓥ = $1.00 参考换算）</p>
-      </div>
-      <div>
-        <div class="eyebrow">GPT-PRO 20X · 阶梯约 1.5–3 折</div>
-        <p class="mt-1">
-          <strong>GPT-6.2 Sol</strong> Ⓥ 0.30–0.60 起 · <strong>GPT-6.3 Astra</strong> Ⓥ 1.20–2.40 起
-        </p>
-        <p class="fine">原生支持 Codex CLI /v1/responses 与 OpenAI Chat</p>
-      </div>
-      <div>
-        <div class="eyebrow">企业号池 · 直连即用</div>
-        <p class="mt-1">
-          <strong>Gemini 4 Carbon</strong> Ⓥ 1.30 / 6.50 · <strong>DeepSeek V4.1 Flash</strong> 谷时 Ⓥ 0.30 / 1.20
-        </p>
-        <p class="fine">
-          <a class="accent" href="/pricing/">查看完整价格与月费估算 →</a>
-          {' · '}
-          <a class="accent" href="/enterprise/">团队大额咨询 →</a>
-        </p>
+  <section class="hero">
+    <div class="eyebrow">CAPY TOKEN · 统一大模型词元接口</div>
+    <h1>让 Agent 放开干，<em>成本省一半。</em></h1>
+    <p class="lead">
+      一个 API Key 直连 Claude 5.5、GPT-6.3 Astra、Gemini 4 与 DeepSeek。原生兼容 Claude Code、Codex CLI 与 Cline，无需多头开户与换卡。
+    </p>
+    <div class="hero-actions">
+      <a
+        class="button"
+        href="https://api.capy.top/register?utm_source=capy_token&utm_medium=hero"
+        rel="noreferrer"
+      >
+        进入控制台获取 Key →
+      </a>
+      <a class="btn-secondary" href={withBase('/enterprise/')}>企业与大额询价</a>
+      <div class="endpoint-pill">
+        <code>https://api.capy.top/v1</code>
+        <button type="button" data-copy-text="https://api.capy.top/v1">复制 Base URL</button>
       </div>
     </div>
-  </div>
+  </section>
+
+  <section class="kpi-strip" aria-label="核心公开指标">
+    <div class="kpi-cell">
+      <b>77 款</b>
+      <span>控制台在售模型（35 对话 / 10 生图）</span>
+    </div>
+    <div class="kpi-cell">
+      <b>约 4.2 折</b>
+      <span>Claude Sonnet 5.5 / Opus 5.5 固定价</span>
+    </div>
+    <div class="kpi-cell">
+      <b>149.4 t/s</b>
+      <span>Claude Sonnet 5.5 控制台参考吞吐</span>
+    </div>
+    <div class="kpi-cell">
+      <b>1 Ⓥ = $1</b>
+      <span>按实际词元扣费，明细实时可查</span>
+    </div>
+  </section>
+
   <div class="sectionhead">
-    <h2>30 秒接入配置器</h2><span>{clients.length} 款客户端 · {models.length} 款模型</span>
+    <h2>在售模型与实时参考价</h2>
+    <span>点击模型 ID 直接复制 · 数据核验自 api.capy.top/pricing</span>
+  </div>
+  <ModelCatalog defaultLimit={12} heading="主力在售模型" />
+
+  <div class="sectionhead mt-10">
+    <h2>10 秒生成客户端配置</h2>
+    <span>OpenAI Chat · Responses · Anthropic Messages 原生协议</span>
   </div>
   <QuickstartBuilder />
-  <div class="grid md:grid-cols-3 gap-4 mt-6">
+
+  <div class="grid md:grid-cols-3 gap-4 mt-8">
     {
       links.map(([href, name, text]) => (
         <a class="card tile" href={href}>
-          <>
-            <b>
-              {name}
-              <span>↗</span>
-            </b>
-            <p>{text}</p>
-          </>
+          <b>
+            {name}
+            <span>→</span>
+          </b>
+          <p>{text}</p>
         </a>
       ))
     }
   </div>
+
   <ConversionBanner campaign="home" />
-  <p class="fine mt-6">
-    配置基于客户端文档。网关可用性请以实调为准，发送请求前请确认权限、费用及数据处理要求。
-  </p>
 </BaseLayout>

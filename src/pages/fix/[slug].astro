@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import ConversionBanner from '../../components/ConversionBanner.astro'
 import { errors, getCompatibleSetupPairs } from '../../lib/data'
+import { withBase } from '../../lib/url-safety'
 export function getStaticPaths() {
   return errors.map((e) => ({ params: { slug: e.slug }, props: { e } }))
 }
@@ -16,21 +17,24 @@ const choices =
 <BaseLayout title={e.title + ' · ' + e.summary} description={e.summary + '。' + e.steps[0]}>
   <article class="reading">
     <div class="intro">
-      <a href="/fix/" class="eyebrow">← 故障排查</a><h1>{e.title}</h1><p>{e.summary}</p>
+      <a href={withBase('/fix/')} class="eyebrow">← 故障排查</a>
+      <h1>{e.title}</h1>
+      <p>{e.summary}</p>
     </div>
     <section class="card pad">
-      <h2>先查官方信息</h2><ol>{e.steps.map((s) => <li>{s}</li>)}</ol><a
-        class="accent"
-        href={e.sourceUrl}>查看官方说明 ↗</a>
+      <h2>排查步骤</h2>
+      <ol>{e.steps.map((s) => <li>{s}</li>)}</ol>
+      <a class="accent" href={e.sourceUrl} rel="noreferrer">查看官方文档 ↗</a>
     </section>
-    <section class="card pad mt-5">
-      <h2>合规迁移与容灾参考</h2><p>
-        仅在符合服务条款、地区和数据处理要求的前提下，为已授权业务配置独立凭证。先保存原配置，验证一个低风险请求后再切换，异常时恢复原设置。
+    <section class="card pad mt-4">
+      <h2>合规切换与容灾配置</h2>
+      <p>
+        在符合服务条款与数据处理要求的前提下，可先保留原配置并用低风险短请求验证备用端点，确认流式响应正常后再切换主力工作流。
       </p>
       <div class="chips">
         {
           choices.map((p) => (
-            <a href={p.path}>
+            <a href={withBase(p.path)}>
               {p.client.name} · {p.model.displayName} →
             </a>
           ))
@@ -39,8 +43,8 @@ const choices =
     </section>
     <ConversionBanner
       campaign={`fix-${e.slug}`}
-      heading="需要平滑切换或团队容灾方案？"
-      summary="个人开发者可直接前往控制台获取多模型统一词元端点；线上业务遇到 429/529 或并发瓶颈，欢迎预约 1 对 1 接入支持。"
+      heading="线上业务遇到 429 / 529 限流或需要平滑迁移？"
+      summary="个人开发者可直接注册使用统一词元接口；团队高并发业务可提交 1 对 1 接入咨询。"
     />
   </article>
 </BaseLayout>
