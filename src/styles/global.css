@@ -342,7 +342,36 @@ h1 em {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  margin-top: 1.6rem;
+  margin-top: 1.4rem;
+}
+.savings-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 1.25rem;
+}
+.savings-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.savings-chip strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.savings-chip del {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.savings-chip b {
+  color: var(--accent);
+  font-weight: 700;
 }
 .endpoint-pill {
   display: inline-flex;

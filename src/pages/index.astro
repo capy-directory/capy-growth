@@ -2,13 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 import ModelCatalog from '../components/ModelCatalog.astro'
 import QuickstartBuilder from '../components/QuickstartBuilder.astro'
-import ConversionBanner from '../components/ConversionBanner.astro'
+import InquiryForm from '../components/InquiryForm.astro'
 import { clients, getCompatibleSetupPairs } from '../lib/data'
 import { withBase } from '../lib/url-safety'
 
 const pairsCount = getCompatibleSetupPairs().length
 const links = [
-  [withBase('/pricing/'), '模型价目与成本估算', '检索全部 45 款对话与生图模型，按月度输入/输出直接算账单。'],
+  [withBase('/pricing/'), '月度成本估算器', '输入每月词元用量，对比官方原价与卡皮固定/阶梯月费。'],
   [withBase('/setup/'), '客户端接入指南', `${clients.length} 款主流客户端 × ${pairsCount} 组原生协议配置，复制即用。`],
   [withBase('/fix/'), '高频报错与迁移', '快速排查 429 限流、529 过载、403 权限与 Roo Code 停运迁移。'],
 ]
@@ -24,6 +24,26 @@ const links = [
     <p class="lead">
       一个 API Key 直连 Claude 5.5、GPT-6.3 Astra、Gemini 4 与 DeepSeek。原生兼容 Claude Code、Codex CLI 与 Cline，无需多头开户与换卡。
     </p>
+    <div class="savings-bar" aria-label="核心模型价格对比">
+      <div class="savings-chip">
+        <strong>Claude Sonnet 5.5</strong>
+        <del>$2 / $10</del>
+        <b>Ⓥ 0.84 / 4.20</b>
+        <span class="tag-accent">省 58%</span>
+      </div>
+      <div class="savings-chip">
+        <strong>Claude Opus 5.5</strong>
+        <del>$4 / $20</del>
+        <b>Ⓥ 1.68 / 8.40</b>
+        <span class="tag-accent">省 58%</span>
+      </div>
+      <div class="savings-chip">
+        <strong>GPT-6.2 Sol</strong>
+        <del>$2 / $10</del>
+        <b>Ⓥ 0.30–0.60 起</b>
+        <span class="tag-accent">约 1.5–3 折</span>
+      </div>
+    </div>
     <div class="hero-actions">
       <a
         class="button"
@@ -32,7 +52,7 @@ const links = [
       >
         进入控制台获取 Key →
       </a>
-      <a class="btn-secondary" href={withBase('/enterprise/')}>企业与大额询价</a>
+      <a class="btn-secondary" href="#inquiry">团队大额询价</a>
       <div class="endpoint-pill">
         <code>https://api.capy.top/v1</code>
         <button type="button" data-copy-text="https://api.capy.top/v1">复制 Base URL</button>
@@ -85,5 +105,16 @@ const links = [
     }
   </div>
 
-  <ConversionBanner campaign="home" />
+  <div id="inquiry" class="mt-10 scroll-mt-20">
+    <div class="sectionhead">
+      <h2>团队大额采购与 1 对 1 接入咨询</h2>
+      <span>月消耗 $500+ 专属分组折扣 · <a class="accent" href={withBase('/aff/')}>开发者返佣合作 →</a></span>
+    </div>
+    <InquiryForm
+      defaultIntent="enterprise"
+      defaultBudget="500_2000"
+      title="不用跳转，直接留联系方式获取专属报价或测试额度"
+      subtitle="提交后立即生成咨询单号，工作日 2 小时内直接联系；个人按量使用可直接点击右上角进入控制台。"
+    />
+  </div>
 </BaseLayout>
