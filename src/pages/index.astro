@@ -6,18 +6,37 @@ import ImageShowcase from '../components/ImageShowcase.astro'
 import QuickstartBuilder from '../components/QuickstartBuilder.astro'
 import InquiryForm from '../components/InquiryForm.astro'
 import Metrics from '../components/Metrics.astro'
-import { catalog, clients, errors, getCompatibleSetupPairs } from '../lib/data'
+import { catalog, clients, errors, getCompatibleSetupPairs, models } from '../lib/data'
+import { price } from '../lib/catalog-display'
 import { withBase } from '../lib/url-safety'
 
 const pairs = getCompatibleSetupPairs()
+const chats = catalog.filter((m) => m.category === 'chat')
 const images = catalog.filter((m) => m.category === 'image')
+const officialComparedCount = chats.filter((c) => models.some((m) => m.id === c.id)).length
 const sonnet = catalog.find((m) => m.id === 'claude-sonnet-5-5')!
+const opus = catalog.find((m) => m.id === 'claude-opus-5-5')!
+const gptSol = catalog.find((m) => m.id === 'gpt-6.2-sol')!
+const claudeOffer =
+  sonnet.discountLabel && sonnet.discountLabel === opus.discountLabel
+    ? `Claude Sonnet 5.5 / Opus 5.5 固定 ${sonnet.discountLabel}`
+    : `Claude Sonnet 5.5 ${sonnet.discountLabel ?? '固定价'}`
+const jpgImgs = images.filter((m) => m.group.includes('JPG'))
+const pngImgs = images.filter((m) => m.group.includes('PNG'))
+const jpgRange = price(
+  Math.min(...jpgImgs.map((m) => m.callMin!)),
+  Math.max(...jpgImgs.map((m) => m.callMax!)),
+)
+const pngRange = price(
+  Math.min(...pngImgs.map((m) => m.callMin!)),
+  Math.max(...pngImgs.map((m) => m.callMax!)),
+)
 const family = sonnet.id.replace(/-sonnet-(\d+)-(\d+)$/, ' $1.$2').toUpperCase()
 const pillars = [
   [
     'MODEL API',
     '价目表与成本估算',
-    `按月度输入/输出词元量实时核算 ${catalog.length} 款模型账单，直接对比官方差额。`,
+    `按月度输入/输出词元量估算 ${chats.length} 款对话模型账单（其中 ${officialComparedCount} 款含官方标准档差额对比）。`,
     '/pricing/',
     '进入估算器',
   ],
@@ -54,7 +73,7 @@ const pillars = [
       <div class="eyebrow">CAPY TOKEN &nbsp; / &nbsp; UNIFIED INFERENCE API</div>
       <h1>一个统一接口，<br /><span>直连 <em>{catalog.length} 款</em>一线模型</span></h1>
       <p>
-        单把 API Key 原生贯通 OpenAI Chat、Responses 与 Anthropic Messages 协议。Claude 5.5 固定约 4.2 折，GPT-6.2 / 6.3 阶梯 1.5–3 折，直接对接 Claude Code、Codex CLI 与自动化 Agent。
+        单把 API Key 原生贯通 OpenAI Chat、Responses 与 Anthropic Messages 协议。{claudeOffer}，GPT-6.2 Sol {gptSol.discountLabel}，直接对接 Claude Code、Codex CLI 与自动化 Agent。
       </p>
       <div class="hero-actions">
         <a
@@ -115,8 +134,8 @@ const pillars = [
   </section>
   <section class="section-block" id="media">
     <div class="sectionhead">
-      <div><div class="section-kicker">03 / IMAGE API</div><h2>10 款按次生图模型，同接口出图</h2></div><span
-        >JPG Ⓥ 0.06–0.08 / 次 · PNG Ⓥ 0.10–0.12 / 次（下方为风格展示素材，非在线实时生成）</span>
+      <div><div class="section-kicker">03 / IMAGE API</div><h2>{images.length} 款按次生图模型，同接口出图</h2></div><span
+        >JPG {jpgRange} / 次 · PNG {pngRange} / 次（下方为风格展示素材，非在线实时生成）</span>
     </div>
     <ImageShowcase />
   </section>
