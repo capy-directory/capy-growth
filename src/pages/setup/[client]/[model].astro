@@ -3,8 +3,8 @@ import BaseLayout from '../../../layouts/BaseLayout.astro'
 import QuickstartBuilder from '../../../components/QuickstartBuilder.astro'
 import ConversionBanner from '../../../components/ConversionBanner.astro'
 import StatusBadge from '../../../components/StatusBadge.astro'
-import { getCompatibleSetupPairs, availabilityLabel, catalog } from '../../../lib/data'
-import { price } from '../../../lib/catalog-display'
+import { getCompatibleSetupPairs, availabilityLabel, catalog, models } from '../../../lib/data'
+import { displayPricing, price } from '../../../lib/catalog-display'
 import CodeBlock from '../../../components/CodeBlock.astro'
 import { endpoints, buildConfig } from '../../../lib/config-builder'
 import { withBase } from '../../../lib/url-safety'
@@ -16,6 +16,7 @@ export function getStaticPaths() {
 }
 const { client: c, model: m } = Astro.props
 const entry = catalog.find((item) => item.id === m.id)!
+const shown = displayPricing(entry, models)
 const commands = buildConfig(c, m)
 const title = `${c.name} 接入 ${m.displayName}`
 const desc = `在 ${c.location} 配置 ${m.id}，使用 ${c.primaryProtocol} 接入卡皮词元并验证流式响应。`
@@ -33,8 +34,8 @@ const desc = `在 ${c.location} 配置 ${m.id}，使用 ${c.primaryProtocol} 接
       >
       <span class="tag-muted">{c.primaryProtocol}</span>
       <span
-        >输入 {price(entry.inputMin, entry.inputMax)} · 输出 {price(entry.outputMin, entry.outputMax)} / 1M</span
-      ><span class="accent">{entry.discountLabel}</span>
+        >输入 {price(shown.inputMin, shown.inputMax)} · 输出 {price(shown.outputMin, shown.outputMax)} / 1M</span
+      >{shown.discountLabel && <span class="accent">{shown.discountLabel}</span>}
     </div>
   </div>
   <QuickstartBuilder client={c} model={m} />
@@ -89,9 +90,12 @@ const desc = `在 ${c.location} 配置 ${m.id}，使用 ${c.primaryProtocol} 接
     summary="在控制台创建专属 API Key，粘贴上方配置即可开始调用；团队批量接入或并发需求欢迎直接联系。"
   />
   <p class="fine mt-4">
-    {m.capyPricing.note} · 参考档位 · {m.officialPricing.tierNote} · <a
-      class="accent"
-      href={withBase('/pricing/')}>计算月度成本 →</a
+    {
+      shown.comparison
+        ? `${shown.group} · ${shown.label} · 输入 ${price(shown.inputMin, shown.inputMax)} / 输出 ${price(shown.outputMin, shown.outputMax)}`
+        : m.capyPricing.note
+    } · 参考档位 · {m.officialPricing.tierNote} · <a class="accent" href={withBase('/pricing/')}
+      >计算月度成本 →</a
     >
   </p>
 </BaseLayout>

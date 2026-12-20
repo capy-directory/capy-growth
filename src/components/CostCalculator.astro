@@ -70,7 +70,7 @@ const chatModels = catalog.filter(canEstimate)
 </section>
 <script>
   import { catalog, models } from '../lib/data'
-  import { price, billingLabels } from '../lib/catalog-display'
+  import { billingLabels, displayPricing, price } from '../lib/catalog-display'
   import { calculate, comparableFixed, estimateCatalogRange } from '../lib/cost-calculator'
   const el = (id: string) => document.getElementById(id)!
   const num = (id: string) => (el(id) as HTMLInputElement).valueAsNumber
@@ -98,13 +98,14 @@ const chatModels = catalog.filter(canEstimate)
         flagship?.capyPricing.note ??
         `每百万词元输入 ${price(item.inputMin, item.inputMax)} · 输出 ${price(item.outputMin, item.outputMax)}`
       if (flagship && comparableFixed(item, flagship)) {
+        const shown = displayPricing(item, models)
         const { official, estimate, difference } = calculate(flagship, input, output)
         if (estimate !== null && difference !== null) {
           if (flagship.capyPricing.pricingStatus === 'live_synced') {
             el('method').textContent = item.group + ' · 同步固定价月费'
           }
           el('estimate').textContent = usd.format(estimate)
-          el('basis').textContent += ' · ' + flagship.officialPricing.tierNote
+          el('basis').textContent = `${shown.group} · ${shown.label} · 每百万词元输入 ${price(shown.inputMin, shown.inputMax)} · 输出 ${price(shown.outputMin, shown.outputMax)} · ${flagship.officialPricing.tierNote}`
           el('official').textContent = '官方标准档月费 ' + usd.format(official)
           el('difference').textContent =
             difference === 0
