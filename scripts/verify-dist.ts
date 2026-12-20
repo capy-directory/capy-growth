@@ -21,6 +21,8 @@ export const paths = [
   '/pricing/',
   '/status/',
   '/fix/',
+  '/enterprise/',
+  '/aff/',
   ...getCompatibleSetupPairs().map((p) => p.path),
   ...errors.map((e) => '/fix/' + e.slug + '/'),
 ]

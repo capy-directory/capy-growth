@@ -7,6 +7,8 @@
 - [机器可读价格](https://docs.capy.top/pricing.json)
 - [实测状态](https://docs.capy.top/status/)
 - [故障排查](https://docs.capy.top/fix/)
+- [企业与团队咨询](https://docs.capy.top/enterprise/)
+- [推广与返佣合作](https://docs.capy.top/aff/)
 - [接入技能](https://docs.capy.top/SKILL.md)
 - [完整索引](https://docs.capy.top/llms-full.txt)
 

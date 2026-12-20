@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import CostCalculator from '../components/CostCalculator.astro'
+import ConversionBanner from '../components/ConversionBanner.astro'
 import { models } from '../lib/data'
 ---
 
@@ -58,4 +59,9 @@ import { models } from '../lib/data'
       >
     </table>
   </div>
+  <ConversionBanner
+    campaign="pricing"
+    heading="月消耗 $500+？申请团队专属分组费率"
+    summary="个人按量充值即开即用；月度高频 Agent 研发团队与企业客户可直接提交咨询，获取对应模型组合的专属报价与并发保障。"
+  />
 </BaseLayout>

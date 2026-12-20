@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "1.0",
+  "northStar": {
+    "primaryMetrics": [
+      "inbound_inquiries",
+      "first_api_call_activations",
+      "paid_recharges_count",
+      "gross_revenue_usd",
+      "day30_repeat_recharge_rate"
+    ],
+    "sprint14DayTargets": {
+      "startDate": "2026-12-20",
+      "endDate": "2027-01-03",
+      "inboundInquiries": 10,
+      "paidCustomers": 5,
+      "b2bTeamDeals": 1
+    }
+  },
+  "channels": [
+    {
+      "id": "docs-pseo-inbound",
+      "name": "docs.capy.top pSEO 接入/救急页 + 主动咨询表单",
+      "status": "active",
+      "inquiries": 0,
+      "activations": 0,
+      "paidOrders": 0,
+      "revenueUsd": 0,
+      "stopLossRule": "上线 IndexNow 收录满 14 天仍 0 询盘则重写首屏价值主张与 CTA 位置"
+    },
+    {
+      "id": "hot-event-campaigns",
+      "name": "官方宕机/新模型实测热点内容包（X / V2EX / Linux.do / 即刻 / 小红书）",
+      "status": "ready",
+      "inquiries": 0,
+      "activations": 0,
+      "paidOrders": 0,
+      "revenueUsd": 0,
+      "stopLossRule": "连续发布 5 篇实测帖仍 0 有效咨询则更换痛点切入角度与目标社区"
+    },
+    {
+      "id": "open-source-capy-bench",
+      "name": "开源测速工具 capy-bench（GitHub + npm）",
+      "status": "ready",
+      "inquiries": 0,
+      "activations": 0,
+      "paidOrders": 0,
+      "revenueUsd": 0,
+      "stopLossRule": "发布 14 天内点击回流 < 20 次则停止迭代 CLI，转投入高转化社区"
+    },
+    {
+      "id": "capy-top-synergy",
+      "name": "capy.top 主站存量 AI Founder 导流（经 Muse 发版）",
+      "status": "pending_muse",
+      "inquiries": 0,
+      "activations": 0,
+      "paidOrders": 0,
+      "revenueUsd": 0,
+      "stopLossRule": "上线 7 天内点击率 < 0.5% 则优化 /token/ 与文档站首屏承接"
+    }
+  ],
+  "rules": {
+    "positive": [],
+    "negative": [
+      {
+        "date": "2026-12-20",
+        "finding": "首版 docs.capy.top 仅完成静态文档与技术验收，无主动咨询表单、无真实价格/测速证明、无外部索引分发，无法直接产生客户咨询与进账。",
+        "action": "补齐 Cloudflare Edge 询盘落库 API（/api/inquiry）、/enterprise/ 与 /aff/ 转化页、匿名漏斗统计（/api/track）、IndexNow 推送、热点监控出稿引擎与开源 capy-bench CLI。"
+      }
+    ]
+  }
+}

@@ -16,6 +16,8 @@ export function renderAgents(site: string, models: Model[], clients: Client[]): 
 - [机器可读价格](${root}/pricing.json)
 - [实测状态](${root}/status/)
 - [故障排查](${root}/fix/)
+- [企业与团队咨询](${root}/enterprise/)
+- [推广与返佣合作](${root}/aff/)
 - [接入技能](${root}/SKILL.md)
 - [完整索引](${root}/llms-full.txt)
 `

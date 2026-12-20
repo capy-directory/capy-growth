@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import QuickstartBuilder from '../components/QuickstartBuilder.astro'
+import ConversionBanner from '../components/ConversionBanner.astro'
 import { clients, models, getCompatibleSetupPairs } from '../lib/data'
 const links = [
   ['/setup/', '接入指南', `查看 ${getCompatibleSetupPairs().length} 组兼容配置，按客户端逐步操作。`],
@@ -42,6 +43,7 @@ const links = [
       ))
     }
   </div>
+  <ConversionBanner campaign="home" />
   <p class="fine mt-6">
     配置基于客户端文档。网关可用性请以实调为准，发送请求前请确认权限、费用及数据处理要求。
   </p>

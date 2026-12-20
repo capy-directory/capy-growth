@@ -1,0 +1,71 @@
+---
+import { budgetLabels, channelLabels, type BudgetTier, type InquiryIntent } from '../lib/inquiry-core'
+interface Props {
+  defaultIntent: InquiryIntent
+  defaultBudget: BudgetTier
+  title: string
+  subtitle: string
+}
+const { defaultIntent, defaultBudget, title, subtitle } = Astro.props
+---
+
+<section class="card pad" data-inquiry-root data-intent={defaultIntent}>
+  <h2>{title}</h2>
+  <p>{subtitle}</p>
+  <div class="grid md:grid-cols-2 gap-4 mt-4">
+    <label>
+      联系方式类型
+      <select id="inq-channel">
+        {
+          Object.entries(channelLabels).map(([val, label]) => (
+            <option value={val}>{label}</option>
+          ))
+        }
+      </select>
+    </label>
+    <label>
+      联系账号 / 邮箱
+      <input
+        id="inq-contact"
+        type="text"
+        autocomplete="off"
+        placeholder="微信号 / 工作邮箱 / @telegram"
+        maxlength="120"
+      />
+    </label>
+    <label>
+      预计月消耗 / 合作档位
+      <select id="inq-budget">
+        {
+          Object.entries(budgetLabels).map(([val, label]) => (
+            <option value={val} selected={val === defaultBudget}>
+              {label}
+            </option>
+          ))
+        }
+      </select>
+    </label>
+    <label>
+      主要客户端与模型（可选）
+      <input
+        id="inq-case"
+        type="text"
+        autocomplete="off"
+        placeholder="例如：Claude Code + Codex 团队 15 人，需要高并发"
+        maxlength="400"
+      />
+    </label>
+  </div>
+  <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true">
+    <label>Website<input id="inq-hp" type="text" tabindex="-1" autocomplete="off" /></label>
+  </div>
+  <div class="flex flex-wrap items-center gap-4 mt-4">
+    <button type="button" class="button" id="inq-submit">提交 1 对 1 咨询</button>
+    <a class="accent" href="https://api.capy.top/register?utm_source=docs_capy&utm_medium=inquiry_page" rel="noreferrer"
+      >或直接前往控制台自助注册 ↗</a
+    >
+  </div>
+  <p id="inq-status" class="fine mt-3" role="status" aria-live="polite"></p>
+  <p class="fine mt-2">安全提示：请勿在咨询表单中填写任何 API Key 或账号密码，仅留联系渠道与用量需求即可。</p>
+</section>
+<script is:inline type="module" src="/_astro/inquiry-client.js"></script>

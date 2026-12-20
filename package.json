@@ -9,15 +9,18 @@
   "scripts": {
     "dev": "astro dev",
     "validate-data": "tsx scripts/validate-data.ts",
-    "test": "tsx --test tests/data-and-agent.test.ts tests/config-builder.test.ts tests/cost-calculator.test.ts tests/sse-and-benchmark.test.ts tests/pricing-sync.test.ts tests/secret-scanner.test.ts",
+    "test": "tsx --test tests/data-and-agent.test.ts tests/config-builder.test.ts tests/cost-calculator.test.ts tests/sse-and-benchmark.test.ts tests/pricing-sync.test.ts tests/secret-scanner.test.ts tests/growth-funnel.test.ts",
     "generate-agent-files": "tsx scripts/generate-agent-files.ts",
     "typecheck": "tsc --noEmit && astro check",
-    "build": "astro build",
+    "build": "astro build && tsx scripts/build-worker.ts",
     "verify-dist": "tsx scripts/verify-dist.ts",
     "dist-smoke": "tsx --test tests/dist-smoke.test.ts",
     "check-secrets": "tsx scripts/check-secrets.ts",
     "sync-pricing": "tsx scripts/sync-pricing.ts",
     "run-benchmark": "tsx scripts/run-benchmark.ts",
+    "monitor-events": "tsx scripts/monitor-hot-events.ts",
+    "gen-campaigns": "tsx scripts/generate-content-pack.ts",
+    "submit-indexnow": "tsx scripts/submit-indexnow.ts",
     "check": "npm run validate-data && npm test && npm run check-secrets && npm run generate-agent-files -- --verify && npm run typecheck && npm run build && npm run verify-dist && npm run dist-smoke && npm run check-secrets"
   },
   "dependencies": {

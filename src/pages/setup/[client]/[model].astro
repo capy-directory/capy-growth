@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro'
 import QuickstartBuilder from '../../../components/QuickstartBuilder.astro'
+import ConversionBanner from '../../../components/ConversionBanner.astro'
 import StatusBadge from '../../../components/StatusBadge.astro'
 import { getCompatibleSetupPairs, availabilityLabel } from '../../../lib/data'
 import CodeBlock from '../../../components/CodeBlock.astro'
@@ -76,6 +77,11 @@ const desc = `在 ${c.location} 配置 ${m.id}，使用 ${c.primaryProtocol} 测
       />
     </div>
   </details>
+  <ConversionBanner
+    campaign={`setup-${c.slug}-${m.slug}`}
+    heading={`立即用 ${c.name} 跑通 ${m.displayName}`}
+    summary="自助注册后在控制台生成专用 API Key，复制上方配置即可 30 秒首调；团队批量接入或大额用量欢迎直接提交 1 对 1 咨询。"
+  />
   <p class="fine mt-5">
     以上步骤针对本页标题组合，切换后请打开对应详细步骤。厂商参考档位 · {m.officialPricing.tierNote} · <a
       class="accent"

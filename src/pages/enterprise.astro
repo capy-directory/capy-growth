@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import InquiryForm from '../components/InquiryForm.astro'
+---
+
+<BaseLayout
+  title="企业与团队高并发词元方案 · 1对1咨询"
+  description="面向 AI 研发团队与高频 Agent 工作流，提供多模型统一词元路由、专属分组折扣、并发保障与 1 对 1 接入支持。"
+>
+  <div class="intro">
+    <div class="eyebrow">ENTERPRISE &amp; TEAMS</div>
+    <h1>团队高并发词元方案与 1 对 1 咨询</h1>
+    <p>
+      适合月消耗 $500+ 的 AI 创业团队、自动化工作流与重度 Claude Code / Codex / Cline 开发者。留下一条联系方式，直接沟通并发配额、分组费率与接入排错。
+    </p>
+  </div>
+
+  <div class="grid md:grid-cols-3 gap-4 mb-6">
+    <section class="card pad">
+      <h2>专属分组费率</h2>
+      <p>按团队实际月度词元消耗评估专属分组倍率，明码账单与用量明细实时可查。</p>
+    </section>
+    <section class="card pad">
+      <h2>多协议高稳调度</h2>
+      <p>统一覆盖 OpenAI Chat、Responses 与 Anthropic Messages 协议，降低单通道限流中断风险。</p>
+    </section>
+    <section class="card pad">
+      <h2>1 对 1 接入护航</h2>
+      <p>针对自托管 Open WebUI、团队统一网关及 CI Agent 场景提供直接排查与上线支持。</p>
+    </section>
+  </div>
+
+  <InquiryForm
+    defaultIntent="enterprise"
+    defaultBudget="500_2000"
+    title="留下联系方式，获取专属报价或测试配额"
+    subtitle="提交后立即生成咨询单号并入库，我们在工作日 2 小时内联系您。"
+  />
+</BaseLayout>

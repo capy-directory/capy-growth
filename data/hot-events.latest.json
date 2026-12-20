@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.0",
+  "checkedAt": "2026-12-20T07:48:06.457Z",
+  "consecutiveNoChangeRuns": 0,
+  "consecutiveFailureRuns": 0,
+  "pausedByCircuitBreaker": false,
+  "activeAlerts": 1,
+  "events": [
+    {
+      "providerId": "openai",
+      "providerName": "OpenAI",
+      "indicator": "none",
+      "description": "All Systems Operational",
+      "activeIncidentCount": 0,
+      "topIncidentTitle": null,
+      "alertRecommended": false,
+      "fixSlug": "openai-429-insufficient-quota",
+      "recommendedSetupPath": "/setup/codex-cli/gpt-6-2-sol/",
+      "reachable": true
+    },
+    {
+      "providerId": "anthropic",
+      "providerName": "Anthropic Claude",
+      "indicator": "minor",
+      "description": "Partially Degraded Service",
+      "activeIncidentCount": 1,
+      "topIncidentTitle": "Some users unable to sign in with Apple on the Claude iOS app",
+      "alertRecommended": true,
+      "fixSlug": "claude-code-529-overloaded-timeout",
+      "recommendedSetupPath": "/setup/claude-code/claude-sonnet-5-5/",
+      "reachable": true
+    },
+    {
+      "providerId": "deepseek",
+      "providerName": "DeepSeek",
+      "indicator": "unreachable",
+      "description": "本次探针无法访问官方状态页",
+      "activeIncidentCount": 0,
+      "topIncidentTitle": null,
+      "alertRecommended": false,
+      "fixSlug": "deepseek-api-server-busy-timeout",
+      "recommendedSetupPath": "/setup/cline/deepseek-v4-pro/",
+      "reachable": false
+    }
+  ]
+}

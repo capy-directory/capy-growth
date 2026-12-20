@@ -1,0 +1,24 @@
+{
+  "name": "capy-bench",
+  "version": "0.1.0",
+  "description": "Zero-dependency streaming TTFT & TPS latency benchmark CLI for OpenAI Chat, OpenAI Responses, and Anthropic Messages compatible APIs.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "capy-bench": "./bin/capy-bench.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": [
+    "llm",
+    "benchmark",
+    "ttft",
+    "tps",
+    "openai",
+    "anthropic",
+    "claude-code",
+    "codex"
+  ],
+  "homepage": "https://docs.capy.top/"
+}
