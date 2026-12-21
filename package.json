@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "validate-data": "tsx scripts/validate-data.ts",
-    "test": "tsx --test tests/data-and-agent.test.ts tests/config-builder.test.ts tests/cost-calculator.test.ts tests/sse-and-benchmark.test.ts tests/pricing-sync.test.ts tests/secret-scanner.test.ts tests/growth-funnel.test.ts",
+    "test": "tsx --test tests/data-and-agent.test.ts tests/config-builder.test.ts tests/cost-calculator.test.ts tests/sse-and-benchmark.test.ts tests/pricing-sync.test.ts tests/secret-scanner.test.ts tests/growth-funnel.test.ts tests/token-router.test.ts",
     "generate-agent-files": "tsx scripts/generate-agent-files.ts",
     "typecheck": "tsc --noEmit && astro check",
     "build": "astro build && tsx scripts/build-worker.ts",

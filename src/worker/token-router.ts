@@ -3,8 +3,11 @@
 //   capy.top/token/*
 // Never intercepts any other path on capy.top (main site stays 100% untouched).
 const UPSTREAM = 'https://capy-growth.pages.dev'
-const HTML_FRESH_MS = 5 * 60 * 1000 // 5 min fresh at edge
-const HTML_STALE_SEC = 24 * 60 * 60 // 24 h stale-while-revalidate window at edge
+const HTML_EDGE_TTL_SEC = 300
+const HTML_FRESH_MS = HTML_EDGE_TTL_SEC * 1000
+const HTML_FALLBACK_MS = 3600 * 1000
+const HTML_EDGE_CACHE_CONTROL = `public, max-age=60, s-maxage=${HTML_EDGE_TTL_SEC}`
+const HTML_CLIENT_CACHE_CONTROL = 'public, max-age=60'
 const DISCOVERY_CACHE_CONTROL = 'public, max-age=300'
 const DISCOVERY_FILES = new Set([
   '/pricing.json',
@@ -81,82 +84,48 @@ async function fetchUpstream(
   return fetch(targetUrl, init)
 }
 
-function buildEdgeAndClientResponse(
-  upstream: Response,
-  stripped: string,
-  cacheState: 'MISS' | 'HIT' | 'STALE',
-): { edgeCopy: Response | null; clientResp: Response } {
-  const respHeaders = new Headers(upstream.headers)
-  rewriteLocation(respHeaders)
+function isHtml(response: Response): boolean {
+  return response.headers.get('content-type')?.toLowerCase().includes('text/html') ?? false
+}
 
-  const contentType = (respHeaders.get('content-type') || '').toLowerCase()
-  const isHtml = contentType.includes('text/html')
+function cacheControls(response: Response, stripped: string) {
+  if (response.status !== 200) return null
+  if (isHtml(response)) return { edge: HTML_EDGE_CACHE_CONTROL, client: HTML_CLIENT_CACHE_CONTROL }
 
-  if (stripped.startsWith('/api/')) {
-    respHeaders.set('cache-control', 'no-store')
-    return {
-      edgeCopy: null,
-      clientResp: new Response(upstream.body, {
-        status: upstream.status,
-        statusText: upstream.statusText,
-        headers: respHeaders,
-      }),
-    }
-  }
-
-  const canCache = upstream.status === 200 && (isStaticAsset(stripped) || isHtml)
-  if (!canCache) {
-    respHeaders.set('x-token-cache', 'BYPASS')
-    return {
-      edgeCopy: null,
-      clientResp: new Response(upstream.body, {
-        status: upstream.status,
-        statusText: upstream.statusText,
-        headers: respHeaders,
-      }),
-    }
-  }
-
-  // Strip Set-Cookie / Vary quirks so Cloudflare Edge Cache stores cleanly
-  respHeaders.delete('set-cookie')
-  respHeaders.set('x-capy-cached-at', String(Date.now()))
-
-  let edgeCacheControl: string
-  let clientCacheControl: string
+  let policy: string
   if (isImmutableAsset(stripped)) {
-    edgeCacheControl = 'public, max-age=31536000, s-maxage=31536000, immutable'
-    clientCacheControl = edgeCacheControl
+    policy = 'public, max-age=31536000, s-maxage=31536000, immutable'
   } else if (DISCOVERY_FILES.has(stripped)) {
-    edgeCacheControl = DISCOVERY_CACHE_CONTROL
-    clientCacheControl = edgeCacheControl
+    policy = DISCOVERY_CACHE_CONTROL
   } else if (isStaticAsset(stripped)) {
-    edgeCacheControl = 'public, max-age=604800, s-maxage=604800, stale-while-revalidate=86400'
-    clientCacheControl = edgeCacheControl
+    policy = 'public, max-age=604800, s-maxage=604800, stale-while-revalidate=86400'
   } else {
-    edgeCacheControl = `public, max-age=60, s-maxage=${HTML_STALE_SEC}, stale-while-revalidate=600`
-    clientCacheControl = 'public, max-age=60, stale-while-revalidate=600'
+    return null
   }
+  return { edge: policy, client: policy }
+}
 
-  const [edgeStream, clientStream] = upstream.body ? upstream.body.tee() : [null, null]
+function discardBody(response: Response): void {
+  // A tee branch's cancellation can wait for its sibling to finish reading.
+  void response.body?.cancel().catch(() => {})
+}
 
-  const edgeHeaders = new Headers(respHeaders)
-  edgeHeaders.set('cache-control', edgeCacheControl)
-  const edgeCopy = new Response(edgeStream, {
-    status: upstream.status,
-    statusText: upstream.statusText,
-    headers: edgeHeaders,
+function cachedResponse(cached: Response, head: boolean, state: 'HIT' | 'STALE'): Response {
+  const headers = new Headers(cached.headers)
+  if (isHtml(cached)) headers.set('cache-control', HTML_CLIENT_CACHE_CONTROL)
+  headers.set('x-token-cache', state)
+  if (head) discardBody(cached)
+  return new Response(head ? null : cached.body, {
+    status: cached.status,
+    statusText: cached.statusText,
+    headers,
   })
+}
 
-  const clientHeaders = new Headers(respHeaders)
-  clientHeaders.set('cache-control', clientCacheControl)
-  clientHeaders.set('x-token-cache', cacheState)
-  const clientResp = new Response(clientStream, {
-    status: upstream.status,
-    statusText: upstream.statusText,
-    headers: clientHeaders,
-  })
-
-  return { edgeCopy, clientResp }
+function htmlAgeMs(cached: Response): number {
+  const cachedAt = Number(cached.headers.get('x-capy-cached-at'))
+  const age = Date.now() - cachedAt
+  return cachedAt > 0 && age >= 0 ? age : Infinity
 }
 
 export default {
@@ -180,59 +149,70 @@ export default {
       ? new Request(`https://capy.top/token${stripped}${cleanSearch}`, { method: 'GET' })
       : null
 
+    const head = request.method === 'HEAD'
+    let stale: Response | undefined
     if (edgeCache && cacheKey) {
       const cached = await edgeCache.match(cacheKey)
-      // Ignore discovery responses stored under the previous seven-day policy.
-      if (
-        cached &&
-        (!DISCOVERY_FILES.has(stripped) ||
-          cached.headers.get('cache-control') === DISCOVERY_CACHE_CONTROL)
-      ) {
-        const cachedAt = Number(cached.headers.get('x-capy-cached-at') || '0')
-        const isHtml = (cached.headers.get('content-type') || '').toLowerCase().includes('text/html')
-        const isStale = isHtml && cachedAt > 0 && Date.now() - cachedAt > HTML_FRESH_MS
-
-        if (isStale && ctx) {
-          ctx.waitUntil(
-            (async () => {
-              try {
-                const fresh = await fetchUpstream(request, target.toString(), true)
-                const { edgeCopy } = buildEdgeAndClientResponse(fresh, stripped, 'MISS')
-                if (edgeCopy) await edgeCache.put(cacheKey, edgeCopy)
-              } catch {
-                // Keep serving cached copy on transient upstream error.
-              }
-            })(),
-          )
+      if (cached) {
+        const policy = cached.headers.get('cache-control')
+        if (isHtml(cached)) {
+          // Legacy HTML must never be served, even during an upstream outage.
+          if (policy === HTML_EDGE_CACHE_CONTROL) {
+            const age = htmlAgeMs(cached)
+            if (age <= HTML_FRESH_MS) return cachedResponse(cached, head, 'HIT')
+            if (age <= HTML_FALLBACK_MS) stale = cached
+          }
+        } else if (!DISCOVERY_FILES.has(stripped) || policy === DISCOVERY_CACHE_CONTROL) {
+          return cachedResponse(cached, head, 'HIT')
         }
-
-        const hitHeaders = new Headers(cached.headers)
-        if (isHtml) hitHeaders.set('cache-control', 'public, max-age=60, stale-while-revalidate=600')
-        hitHeaders.set('x-token-cache', isStale ? 'STALE' : 'HIT')
-        return new Response(request.method === 'HEAD' ? null : cached.body, {
-          status: cached.status,
-          statusText: cached.statusText,
-          headers: hitHeaders,
-        })
+        if (!stale) discardBody(cached)
       }
     }
 
-    const upstream = await fetchUpstream(request, target.toString(), cacheable)
-    const { edgeCopy, clientResp } = buildEdgeAndClientResponse(upstream, stripped, 'MISS')
-
-    if (edgeCache && cacheKey && edgeCopy) {
-      const putPromise = edgeCache.put(cacheKey, edgeCopy)
-      if (ctx) ctx.waitUntil(putPromise)
-      else await putPromise
+    // Recheck the age after the fetch so a slow origin cannot extend the fallback window.
+    let upstream: Response
+    try {
+      upstream = await fetchUpstream(request, target.toString(), cacheable)
+    } catch (error) {
+      if (stale && htmlAgeMs(stale) <= HTML_FALLBACK_MS) return cachedResponse(stale, head, 'STALE')
+      if (stale) discardBody(stale)
+      throw error
+    }
+    if (stale) {
+      if (upstream.status >= 500 && htmlAgeMs(stale) <= HTML_FALLBACK_MS) {
+        discardBody(upstream)
+        return cachedResponse(stale, head, 'STALE')
+      }
+      discardBody(stale)
     }
 
-    if (request.method === 'HEAD') {
-      return new Response(null, {
-        status: clientResp.status,
-        statusText: clientResp.statusText,
-        headers: clientResp.headers,
-      })
+    const headers = new Headers(upstream.headers)
+    rewriteLocation(headers)
+    const controls = cacheable && cacheControls(upstream, stripped)
+    if (stripped.startsWith('/api/')) {
+      headers.set('cache-control', 'no-store')
+    } else if (!controls) {
+      headers.set('x-token-cache', 'BYPASS')
+    } else {
+      headers.delete('set-cookie')
+      headers.set('x-capy-cached-at', String(Date.now()))
+      if (edgeCache && cacheKey) {
+        headers.set('cache-control', controls.edge)
+        // HEAD can hand the entire GET body to the cache. Only split when both copies are read.
+        const edgeBody = head ? upstream.body : upstream.clone().body
+        const putPromise = edgeCache.put(cacheKey, new Response(edgeBody, { headers }))
+        if (ctx) ctx.waitUntil(putPromise)
+        else await putPromise
+      }
+      headers.set('cache-control', controls.client)
+      headers.set('x-token-cache', 'MISS')
     }
-    return clientResp
+
+    if (head && !(controls && edgeCache && cacheKey)) discardBody(upstream)
+    return new Response(head ? null : upstream.body, {
+      status: upstream.status,
+      statusText: upstream.statusText,
+      headers,
+    })
   },
 }
