@@ -3,10 +3,12 @@ import { test, type TestContext } from 'node:test'
 import router from '../src/worker/token-router'
 
 const htmlPolicy = 'public, max-age=60, s-maxage=300'
+const fallbackPolicy = 'public, max-age=60, s-maxage=3600'
 const legacyPolicy = 'public, max-age=60, s-maxage=86400, stale-while-revalidate=600'
 const staticPolicy = 'public, max-age=604800, s-maxage=604800, stale-while-revalidate=86400'
 const clientPolicy = 'public, max-age=60'
 const site = 'https://capy.top/token'
+const fallbackSite = 'https://capy.top/__stale_fallback/token'
 
 function fixture(t: TestContext) {
   const env = {
@@ -14,10 +16,14 @@ function fixture(t: TestContext) {
     price: '0.84',
     status: 200,
     fail: false,
+    failFallbackLookup: false,
+    varyStar: false,
     delay: 0,
     calls: [] as string[],
+    lookups: [] as string[],
     matches: [] as Response[],
-    entries: new Map<string, { headers: Headers; text: string }>(),
+    puts: [] as Response[],
+    entries: new Map<string, { headers: Headers; text: string; storedAt: number }>(),
     upstream: [] as Response[],
   }
   t.mock.method(Date, 'now', () => env.now)
@@ -31,22 +37,36 @@ function fixture(t: TestContext) {
       status: env.status,
       headers: { 'content-type': html ? 'text/html; charset=utf-8' : 'application/json' },
     })
+    if (env.varyStar) response.headers.set('vary', '*')
     env.upstream.push(response)
     return response
   })
   const cache = {
     async match(key: Request) {
+      env.lookups.push(key.url)
+      if (env.failFallbackLookup && key.url.startsWith(fallbackSite))
+        throw new Error('cache unavailable')
       const entry = env.entries.get(key.url)
       if (!entry) return undefined
-      // Simulate expiry for discovery files, but expose stale HTML to exercise the worker guard.
-      const age = env.now - Number(entry.headers.get('x-capy-cached-at'))
-      if (entry.headers.get('cache-control') === 'public, max-age=300' && age > 300_000) return undefined
+      // The edge expires entries independently of the worker's x-capy-cached-at guard.
+      const policy = entry.headers.get('cache-control') ?? ''
+      const ttl = /\bs-maxage=(\d+)/i.exec(policy) ?? /\bmax-age=(\d+)/i.exec(policy)
+      if (!ttl || env.now - entry.storedAt >= Number(ttl[1]) * 1000) {
+        env.entries.delete(key.url)
+        return undefined
+      }
       const cached = new Response(entry.text, { headers: entry.headers })
       env.matches.push(cached)
       return cached
     },
     async put(key: Request, response: Response) {
-      env.entries.set(key.url, { headers: response.headers, text: await response.text() })
+      env.puts.push(response)
+      if (response.headers.get('vary') === '*') throw new TypeError('Vary: *')
+      env.entries.set(key.url, {
+        headers: new Headers(response.headers),
+        text: await response.text(),
+        storedAt: env.now,
+      })
     },
   }
   const original = Object.getOwnPropertyDescriptor(globalThis, 'caches')
@@ -54,35 +74,43 @@ function fixture(t: TestContext) {
   t.after(() => {
     if (original) Object.defineProperty(globalThis, 'caches', original)
     else Reflect.deleteProperty(globalThis, 'caches')
+    for (const source of ['upstream', 'matches', 'puts'] as const) {
+      env[source].forEach((response, index) => {
+        assert.ok(response.bodyUsed, `unread ${source} body #${index}`)
+      })
+    }
   })
 
   async function get(path = '/', method = 'GET') {
-    const pending: Promise<unknown>[] = []
-    const response = await router.fetch(new Request(site + path, { method }), undefined, {
-      waitUntil: (promise) => pending.push(promise),
+    return router.fetch(new Request(site + path, { method }), undefined, {
+      waitUntil: () => assert.fail('cache writes must complete before returning'),
     })
-    await Promise.all(pending)
-    return response
   }
   return { env, get }
 }
 
-test('HTML uses a 300s edge TTL, 60s browser TTL and hits through the exact fresh boundary', async (t) => {
+test('HTML stores independent 300s and 3600s copies and hits at 299s during an outage', async (t) => {
   const { env, get } = fixture(t)
   const first = await get()
   assert.equal(first.headers.get('x-token-cache'), 'MISS')
   assert.equal(first.headers.get('cache-control'), clientPolicy)
   assert.equal(await first.text(), '<p>0.84</p>')
   assert.equal(env.entries.get(site + '/')!.headers.get('cache-control'), htmlPolicy)
-  env.now += 300_000
+  const fallback = env.entries.get(fallbackSite + '/')!
+  assert.equal(fallback.headers.get('cache-control'), fallbackPolicy)
+  assert.equal(fallback.headers.get('x-capy-cached-at'), String(env.now))
+  assert.equal(fallback.text, '<p>0.84</p>')
+  env.now += 299_000
+  env.status = 503
   const hit = await get('/?card=1')
   assert.equal(hit.headers.get('x-token-cache'), 'HIT')
   assert.equal(hit.headers.get('cache-control'), clientPolicy)
   assert.equal(await hit.text(), '<p>0.84</p>')
   assert.deepEqual(env.calls, ['/'])
+  assert.deepEqual(env.lookups, [site + '/', site + '/'])
 })
 
-for (const age of [300_001, 23 * 3600_000]) {
+for (const age of [300_000, 301_000, 23 * 3600_000]) {
   test(`first HTML request at age ${age}ms reflects the new pricing.json version`, async (t) => {
     const { env, get } = fixture(t)
     const pages = ['/pricing/', '/', '/setup/', '/setup/codex-cli/gpt-6-3-astra/']
@@ -96,11 +124,12 @@ for (const age of [300_001, 23 * 3600_000]) {
       const fresh = await get(path)
       assert.equal(fresh.headers.get('x-token-cache'), 'MISS')
       assert.equal(await fresh.text(), `<p>${pricing.price}</p>`)
+      assert.equal(env.entries.get(fallbackSite + path)!.text, '<p>0.86</p>')
       const hit = await get(path)
       assert.equal(hit.headers.get('x-token-cache'), 'HIT')
       assert.equal(await hit.text(), '<p>0.86</p>')
     }
-    assert.ok(env.matches.every((r) => r.bodyUsed))
+    assert.ok(env.lookups.every((url) => !url.startsWith(fallbackSite)))
   })
 }
 
@@ -109,6 +138,7 @@ test('legacy 24h entries and missing timestamps cannot supply hits or error fall
   await (await get()).text()
   const old = env.entries.get(site + '/')!
   old.headers.set('cache-control', legacyPolicy)
+  env.entries.delete(fallbackSite + '/')
   env.price = '0.86'
   env.status = 502
   const failed = await get()
@@ -119,12 +149,50 @@ test('legacy 24h entries and missing timestamps cannot supply hits or error fall
   const current = env.entries.get(site + '/')!
   assert.equal(current.headers.get('cache-control'), htmlPolicy)
   current.headers.delete('x-capy-cached-at')
+  env.entries.get(fallbackSite + '/')!.headers.delete('x-capy-cached-at')
   env.fail = true
   await assert.rejects(get(), /offline/)
-  assert.ok(env.matches.every((r) => r.bodyUsed))
+  assert.deepEqual(
+    env.matches.map((r) => r.headers.get('cache-control')),
+    [legacyPolicy, legacyPolicy, htmlPolicy, fallbackPolicy],
+  )
 })
 
-test('only 5xx and fetch failures may use stale HTML up to one hour from cache insertion', async (t) => {
+for (const age of [301, 3599, 3601]) {
+  for (const failure of ['503', 'offline']) {
+    test(`HTML at ${age}s with upstream ${failure} observes the independent fallback TTL`, async (t) => {
+      const { env, get } = fixture(t)
+      const path = '/pricing/?plan=pro'
+      await (await get(path)).text()
+      env.now += age * 1000
+      env.price = '0.86'
+      env.status = 503
+      env.fail = failure === 'offline'
+      if (age < 3600) {
+        const stale = await get(path)
+        assert.equal(stale.status, 200)
+        assert.equal(stale.headers.get('x-token-cache'), 'STALE')
+        assert.equal(stale.headers.get('cache-control'), clientPolicy)
+        assert.equal(await stale.text(), '<p>0.84</p>')
+        assert.equal(env.matches.length, 1)
+      } else if (env.fail) {
+        await assert.rejects(get(path), /offline/)
+      } else {
+        const failed = await get(path)
+        assert.equal(failed.status, 503)
+        assert.equal(failed.headers.get('x-token-cache'), 'BYPASS')
+        assert.equal(await failed.text(), '<p>0.86</p>')
+      }
+      assert.deepEqual(env.calls, ['/pricing/', '/pricing/'])
+      assert.deepEqual(env.lookups, [site + path, site + path, fallbackSite + path])
+      assert.equal(env.entries.has(site + path), false)
+      assert.equal(env.entries.has(fallbackSite + path), age < 3600)
+      assert.equal(env.puts.length, 2)
+    })
+  }
+}
+
+test('404 skips fallback and a slow failure cannot extend the one-hour window', async (t) => {
   const { env, get } = fixture(t)
   await (await get()).text()
   env.now += 301_000
@@ -132,24 +200,39 @@ test('only 5xx and fetch failures may use stale HTML up to one hour from cache i
   const missing = await get()
   assert.equal(missing.status, 404)
   await missing.text()
-  env.status = 502
-  const stale = await get()
-  assert.equal(stale.headers.get('x-token-cache'), 'STALE')
-  assert.equal(stale.headers.get('cache-control'), clientPolicy)
-  assert.equal(await stale.text(), '<p>0.84</p>')
-  assert.ok(env.upstream.at(-1)!.bodyUsed)
-  env.now += 3600_000 - 301_000
+  assert.deepEqual(env.lookups, [site + '/', site + '/'])
   env.fail = true
-  const fallback = await get()
-  assert.equal(fallback.headers.get('x-token-cache'), 'STALE')
-  assert.equal(await fallback.text(), '<p>0.84</p>')
-  env.delay = 1
+  env.delay = 3300_000
   await assert.rejects(get(), /offline/)
-  env.fail = false
-  const expired = await get()
-  assert.equal(expired.status, 502)
-  await expired.text()
-  assert.ok(env.matches.every((r) => r.bodyUsed))
+  assert.equal(env.matches.length, 0)
+})
+
+test('fallback lookup failure preserves the original 503 body or fetch exception', async (t) => {
+  const { env, get } = fixture(t)
+  env.failFallbackLookup = true
+  env.status = 503
+  const failed = await get()
+  assert.equal(failed.status, 503)
+  assert.equal(await failed.text(), '<p>0.84</p>')
+  const head = await get('/', 'HEAD')
+  assert.equal(head.status, 503)
+  assert.equal(head.body, null)
+  env.fail = true
+  await assert.rejects(get(), /offline/)
+  assert.equal(env.lookups.filter((url) => url === fallbackSite + '/').length, 3)
+})
+
+test('a returned copy with an expired timestamp is discarded even before edge eviction', async (t) => {
+  const { env, get } = fixture(t)
+  await (await get()).text()
+  for (const entry of env.entries.values()) {
+    entry.headers.set('x-capy-cached-at', String(env.now - 3601_000))
+  }
+  env.status = 503
+  const failed = await get()
+  assert.equal(failed.status, 503)
+  await failed.text()
+  assert.equal(env.matches.length, 2)
 })
 
 test('HEAD populates GET without returning a body and releases unused cache and error streams', async (t) => {
@@ -163,8 +246,45 @@ test('HEAD populates GET without returning a body and releases unused cache and 
   const stale = await get('/', 'HEAD')
   assert.equal(stale.headers.get('x-token-cache'), 'STALE')
   assert.equal(stale.body, null)
-  assert.ok(env.matches.every((r) => r.bodyUsed))
-  assert.ok(env.upstream.every((r) => r.bodyUsed))
+  env.now += 3300_000
+  const expired = await get('/', 'HEAD')
+  assert.equal(expired.status, 502)
+  assert.equal(expired.body, null)
+})
+
+for (const method of ['GET', 'HEAD']) {
+  test(`${method} releases every rejected Vary: * write and preserves the client response`, async (t) => {
+    const { env, get } = fixture(t)
+    env.varyStar = true
+    for (const path of ['/', '/pricing.json']) {
+      const client = await get(path, method)
+      assert.equal(client.headers.get('x-token-cache'), 'MISS')
+      assert.ok(env.puts.every((response) => response.bodyUsed))
+      if (method === 'HEAD') assert.equal(client.body, null)
+      else if (path === '/') assert.equal(await client.text(), '<p>0.84</p>')
+      else assert.deepEqual(await client.json(), { price: '0.84' })
+    }
+    assert.equal(env.puts.length, 3)
+    assert.equal(env.entries.size, 0)
+  })
+}
+
+test('static, discovery, API and non-read requests never consult HTML fallback on errors', async (t) => {
+  const { env, get } = fixture(t)
+  env.status = 503
+  for (const path of ['/brand/logo.svg', '/pricing.json', '/_astro/main.js', '/api/status/']) {
+    const failed = await get(path)
+    assert.equal(failed.status, 503)
+    await failed.text()
+  }
+  env.fail = true
+  await assert.rejects(get('/api/status/'), /offline/)
+  await assert.rejects(get('/', 'POST'), /offline/)
+  assert.deepEqual(env.lookups, [
+    site + '/brand/logo.svg',
+    site + '/pricing.json',
+    site + '/_astro/main.js',
+  ])
 })
 
 test('discovery, static and immutable assets retain their TTLs, and API requests bypass cache', async (t) => {
@@ -188,6 +308,7 @@ test('discovery, static and immutable assets retain their TTLs, and API requests
     assert.equal(hit.headers.get('x-token-cache'), 'HIT')
     assert.equal(await hit.text(), await first.text())
   }
+  assert.equal(env.entries.size, policies.size)
   env.entries.get(site + '/pricing.json')!.headers.set('cache-control', staticPolicy)
   env.price = '0.86'
   assert.deepEqual(await (await get('/pricing.json')).json(), { price: '0.86' })

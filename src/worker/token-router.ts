@@ -5,8 +5,10 @@
 const UPSTREAM = 'https://capy-growth.pages.dev'
 const HTML_EDGE_TTL_SEC = 300
 const HTML_FRESH_MS = HTML_EDGE_TTL_SEC * 1000
-const HTML_FALLBACK_MS = 3600 * 1000
+const HTML_FALLBACK_TTL_SEC = 3600
+const HTML_FALLBACK_MS = HTML_FALLBACK_TTL_SEC * 1000
 const HTML_EDGE_CACHE_CONTROL = `public, max-age=60, s-maxage=${HTML_EDGE_TTL_SEC}`
+const HTML_FALLBACK_CACHE_CONTROL = `public, max-age=60, s-maxage=${HTML_FALLBACK_TTL_SEC}`
 const HTML_CLIENT_CACHE_CONTROL = 'public, max-age=60'
 const DISCOVERY_CACHE_CONTROL = 'public, max-age=300'
 const DISCOVERY_FILES = new Set([
@@ -105,16 +107,29 @@ function cacheControls(response: Response, stripped: string) {
   return { edge: policy, client: policy }
 }
 
-function discardBody(response: Response): void {
-  // A tee branch's cancellation can wait for its sibling to finish reading.
-  void response.body?.cancel().catch(() => {})
+async function discardBody(response: Response): Promise<void> {
+  try {
+    await response.body?.cancel()
+  } catch {
+    // The cache may already have locked or consumed the stream.
+  }
 }
 
-function cachedResponse(cached: Response, head: boolean, state: 'HIT' | 'STALE'): Response {
+async function safeCachePut(cache: Cache, key: Request, response: Response, head: boolean) {
+  try {
+    await cache.put(key, response)
+  } catch {
+    // Cancel immediately. For GET, the tee's cancellation promise can wait for the client.
+    const cleanup = discardBody(response)
+    if (head) await cleanup
+  }
+}
+
+async function cachedResponse(cached: Response, head: boolean, state: 'HIT' | 'STALE') {
   const headers = new Headers(cached.headers)
   if (isHtml(cached)) headers.set('cache-control', HTML_CLIENT_CACHE_CONTROL)
   headers.set('x-token-cache', state)
-  if (head) discardBody(cached)
+  if (head) await discardBody(cached)
   return new Response(head ? null : cached.body, {
     status: cached.status,
     statusText: cached.statusText,
@@ -129,7 +144,7 @@ function htmlAgeMs(cached: Response): number {
 }
 
 export default {
-  async fetch(request: Request, _env?: unknown, ctx?: WorkerCtx): Promise<Response> {
+  async fetch(request: Request, _env?: unknown, _ctx?: WorkerCtx): Promise<Response> {
     const url = new URL(request.url)
 
     // Serve /token, /token/, and legacy /token/?card=1 directly with HTTP 200 (zero redirect hops).
@@ -150,40 +165,58 @@ export default {
       : null
 
     const head = request.method === 'HEAD'
-    let stale: Response | undefined
     if (edgeCache && cacheKey) {
       const cached = await edgeCache.match(cacheKey)
       if (cached) {
-        const policy = cached.headers.get('cache-control')
-        if (isHtml(cached)) {
-          // Legacy HTML must never be served, even during an upstream outage.
-          if (policy === HTML_EDGE_CACHE_CONTROL) {
-            const age = htmlAgeMs(cached)
-            if (age <= HTML_FRESH_MS) return cachedResponse(cached, head, 'HIT')
-            if (age <= HTML_FALLBACK_MS) stale = cached
-          }
-        } else if (!DISCOVERY_FILES.has(stripped) || policy === DISCOVERY_CACHE_CONTROL) {
+        const controls = cacheControls(cached, stripped)
+        if (
+          controls &&
+          cached.headers.get('cache-control') === controls.edge &&
+          (!isHtml(cached) || htmlAgeMs(cached) < HTML_FRESH_MS)
+        ) {
           return cachedResponse(cached, head, 'HIT')
         }
-        if (!stale) discardBody(cached)
+        await discardBody(cached)
       }
     }
 
-    // Recheck the age after the fetch so a slow origin cannot extend the fallback window.
+    const fallbackKey =
+      edgeCache && !isStaticAsset(stripped)
+        ? new Request(`https://capy.top/__stale_fallback/token${stripped}${cleanSearch}`, {
+            method: 'GET',
+          })
+        : null
+
+    async function matchFallback() {
+      if (!edgeCache || !fallbackKey) return
+      // A failed lookup must preserve the original upstream error or readable 5xx response.
+      const cached = await edgeCache.match(fallbackKey).catch(() => undefined)
+      if (!cached) return
+      if (
+        cached.status === 200 &&
+        isHtml(cached) &&
+        cached.headers.get('cache-control') === HTML_FALLBACK_CACHE_CONTROL &&
+        htmlAgeMs(cached) <= HTML_FALLBACK_MS
+      ) {
+        return cached
+      }
+      await discardBody(cached)
+    }
+
     let upstream: Response
     try {
       upstream = await fetchUpstream(request, target.toString(), cacheable)
     } catch (error) {
-      if (stale && htmlAgeMs(stale) <= HTML_FALLBACK_MS) return cachedResponse(stale, head, 'STALE')
-      if (stale) discardBody(stale)
+      const stale = await matchFallback()
+      if (stale) return cachedResponse(stale, head, 'STALE')
       throw error
     }
-    if (stale) {
-      if (upstream.status >= 500 && htmlAgeMs(stale) <= HTML_FALLBACK_MS) {
-        discardBody(upstream)
+    if (upstream.status >= 500) {
+      const stale = await matchFallback()
+      if (stale) {
+        await discardBody(upstream)
         return cachedResponse(stale, head, 'STALE')
       }
-      discardBody(stale)
     }
 
     const headers = new Headers(upstream.headers)
@@ -198,17 +231,22 @@ export default {
       headers.set('x-capy-cached-at', String(Date.now()))
       if (edgeCache && cacheKey) {
         headers.set('cache-control', controls.edge)
-        // HEAD can hand the entire GET body to the cache. Only split when both copies are read.
-        const edgeBody = head ? upstream.body : upstream.clone().body
-        const putPromise = edgeCache.put(cacheKey, new Response(edgeBody, { headers }))
-        if (ctx) ctx.waitUntil(putPromise)
-        else await putPromise
+        const primary = new Response(upstream.clone().body, { headers })
+        const writes = [safeCachePut(edgeCache, cacheKey, primary, head)]
+        if (fallbackKey && isHtml(upstream)) {
+          headers.set('cache-control', HTML_FALLBACK_CACHE_CONTROL)
+          const fallback = new Response(upstream.clone().body, { headers })
+          writes.push(safeCachePut(edgeCache, fallbackKey, fallback, head))
+        }
+        // Start all tee branches together, including cancellation of the unused HEAD body.
+        if (head) writes.push(discardBody(upstream))
+        await Promise.all(writes)
       }
       headers.set('cache-control', controls.client)
       headers.set('x-token-cache', 'MISS')
     }
 
-    if (head && !(controls && edgeCache && cacheKey)) discardBody(upstream)
+    if (head && !(controls && edgeCache && cacheKey)) await discardBody(upstream)
     return new Response(head ? null : upstream.body, {
       status: upstream.status,
       statusText: upstream.statusText,
