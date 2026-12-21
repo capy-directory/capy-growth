@@ -28,8 +28,8 @@ const successes = b.results.reduce((total, row) => total + row.succeeded, 0)
       <h1>参考吞吐与探针快照</h1>
       <p>
         {
-          state === 'unmeasured' ? '还没有实测数据。' : ''
-        }控制台提供的速度仅供参考，无法反映当前可用性。横线表示暂无数据。
+          state === 'unmeasured' ? '当前尚未执行定时探针采样；' : ''
+        }控制台参考吞吐仅反映历史速率，不代表实时可用性，「—」表示暂无数据。
       </p>
     </div>
     <div class="metadata" data-state={state}>

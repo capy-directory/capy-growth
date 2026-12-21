@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": [
+    "/_astro/*",
+    "/fonts/*",
+    "/brand/*",
+    "/favicon.svg",
+    "/robots.txt",
+    "/sitemap-*.xml",
+    "/llms.txt",
+    "/llms-full.txt",
+    "/pricing.json",
+    "/SKILL.md",
+    "/.well-known/*"
+  ]
+}

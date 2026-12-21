@@ -12,21 +12,22 @@ import InquiryForm from '../components/InquiryForm.astro'
     <div class="hero-copy">
       <h1>团队高并发与<br />私有化网关</h1>
       <p>
-        每月用量达到
-        $500？告诉我们常用模型和高峰时的请求量，我们会为团队报价，协助测试并发上限。每笔调用都能核对用量和费用。
+        月消耗达到 $500
+        的团队，可按常用模型与峰值并发申请专属费率。工程师一对一协助压测与分批上线，每笔调用明细实时可查。
       </p>
       <div class="hero-actions">
         <a class="button" href="#inquiry">提交团队需求</a>
         <a class="hero-link" href={withBase('/pricing/')}>先估算月度成本</a>
       </div>
     </div>
-    <figure class="visual-bleed node">
+    <figure class="hardware-showcase hardware-showcase-hero">
       <img
         src={withBase('/brand/hardware-node.webp')}
+        alt="卡皮词元私有化网关硬件设备"
         width="960"
         height="720"
         fetchpriority="high"
-        alt="私有网关算力节点架构示意"
+        decoding="async"
       />
     </figure>
   </section>

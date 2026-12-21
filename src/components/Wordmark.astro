@@ -1,5 +1,9 @@
 ---
 import { withBase } from '../lib/url-safety'
+interface Props {
+  eager?: boolean
+}
+const { eager = false } = Astro.props
 ---
 
 <a class="nav-logo" href={withBase('/')} aria-label="Capy Token 卡皮词元首页">
@@ -9,6 +13,9 @@ import { withBase } from '../lib/url-safety'
     alt="capy."
     width="86"
     height="24"
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+    decoding="async"
   />
   <img
     class="wordmark wordmark-light"
@@ -16,6 +23,8 @@ import { withBase } from '../lib/url-safety'
     alt="capy."
     width="86"
     height="24"
+    loading="lazy"
+    decoding="async"
   />
   <span class="brand-sub">TOKEN</span>
 </a>

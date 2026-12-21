@@ -8,7 +8,7 @@ export default defineConfig({
   site: siteOrigin(),
   base,
   output: 'static',
-  build: { format: 'directory', inlineStylesheets: 'never' },
+  build: { format: 'directory', inlineStylesheets: 'always' },
   trailingSlash: 'always',
   integrations: [
     sitemap({

@@ -12,12 +12,11 @@ const byId = new Map(catalog.map((m) => [m.id, displayPricing(m, models)]))
 const featured = ['claude-sonnet-5-5', 'claude-opus-5-5', 'gpt-6.3-astra', 'deepseek-v4.1-flash'].map(
   (id) => byId.get(id)!,
 )
-const [sonnet, opus] = featured
-const gptSol = byId.get('gpt-6.2-sol')!
-const claudeOffer =
-  sonnet.label === opus.label
-    ? `Claude Sonnet 5.5 与 Opus 5.5 ${sonnet.offer}`
-    : `Claude Sonnet 5.5 ${sonnet.offer}，Opus 5.5 ${opus.offer}`
+const [sonnet] = featured
+const claudeHighlight =
+  sonnet.comparison?.discounted && sonnet.discountLabel
+    ? `主力 Claude 固定价${sonnet.discountLabel}`
+    : '公开单价实时可查'
 const vendors = ['Anthropic', 'OpenAI', 'Google', 'DeepSeek'].filter((v) =>
   catalog.some((m) => m.vendor === v),
 )
@@ -45,7 +44,9 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
   <section class="token-hero backdrop">
     <div class="hero-copy">
       <h1>一个 API Key，<br />用遍 <em>{catalog.length} 款</em>主流大模型。</h1>
-      <p>兼容 OpenAI 与 Anthropic 协议，{claudeOffer}，GPT-6.2 Sol {gptSol.offer}。</p>
+      <p>
+        兼容 OpenAI 与 Anthropic 协议，即插即用 AI 编程工具，{claudeHighlight}。
+      </p>
       <div class="hero-actions">
         <a
           class="button"
@@ -81,7 +82,7 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
     <div class="sectionhead">
       <div>
         <h2>热门模型透明价目</h2>
-        <p>卡皮公开价按用量计费。对话按百万词元计价，1 Ⓥ = $1.00 为参考换算。</p>
+        <p>公开透明、按量计费。对话模型按百万词元计价，1 Ⓥ = $1.00 为参考换算。</p>
       </div>
       <a class="accent" href={withBase('/pricing/')}>浏览全部 {catalog.length} 款与月费估算</a>
     </div>
@@ -125,8 +126,13 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
             </dl>
             <div class="flagship-foot">
               <small>
-                {m.comparison && `卡皮${m.comparison.source} · `}
-                {m.throughputTps == null ? '暂无吞吐参考' : `控制台参考吞吐 ${m.throughputTps} t/s`}
+                {m.comparison && `卡皮${m.comparison.source}`}
+                {m.comparison && m.throughputTps != null && ' · '}
+                {m.throughputTps != null
+                  ? `控制台参考吞吐 ${m.throughputTps} t/s`
+                  : !m.comparison
+                    ? `${m.group} · 按量计费`
+                    : ''}
               </small>
               <a class="accent" href={withBase(setupPath(m, pairs)!)} aria-label={'配置指南 · ' + m.id}>
                 配置指南
@@ -167,36 +173,38 @@ const formats = ['JPG', 'PNG'].flatMap((format) => {
     <div class="pillars">
       <div>
         <h3>成本直观透明</h3><p>
-          用每月输入和输出量估算账单。支持对照的固定价模型，还能看到与官方标准档的差额。
+          公开每百万词元输入、输出与缓存单价。支持对照的固定价模型直对官方标准档，可按月用量实时估算账单。
         </p>
       </div>
       <div>
-        <h3>常用工具零改造</h3><p>
-          支持 OpenAI Chat、Responses 和 Anthropic
-          Messages。选好工具和模型，复制配置，再用示例命令验证连接。
+        <h3>主流工具即插即用</h3><p>
+          原生支持 OpenAI Chat、Responses 与 Anthropic
+          Messages。选好工具和模型，复制配置即可接入 Claude Code、Codex 与 Cline。
         </p>
       </div>
       <div>
-        <h3>按量起步，随时扩容</h3><p>
-          个人可自助注册、按量使用。团队每月用量达到 $500，可申请专属费率，评估更高并发和私有化部署。
+        <h3>个人按量，随用随扩</h3><p>
+          无需多平台开户或频繁换卡，个人自助注册即可按实际词元调用，业务放量时平滑扩容至专属配额。
         </p>
       </div>
     </div>
   </section>
   <section class="section-block closing-stage" id="inquiry" aria-labelledby="closing-heading">
     <div class="closing-copy">
-      <figure class="visual-bleed node">
+      <figure class="hardware-showcase hardware-showcase-compact">
         <img
           src={withBase('/brand/hardware-node.webp')}
+          alt="卡皮词元私有化网关硬件设备"
           width="960"
           height="720"
-          alt="金属机架与琥珀色算力节点"
+          loading="lazy"
+          decoding="async"
         />
       </figure>
       <h2 id="closing-heading">团队高并发与私有化部署</h2>
       <p>
-        每月用量达到 $500
-        的团队，可以按常用模型和实际用量申请专属报价。工程师会一对一协助压测，确认并发上限和分批上线计划。
+        月消耗达到 $500
+        的团队，可按常用模型与峰值并发定制专属报价。工程师一对一协助压测，确认并发上限与分批上线计划。
       </p>
       <div class="closing-links">
         <a class="accent" href={withBase('/enterprise/')}>了解企业方案</a>

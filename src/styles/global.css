@@ -591,6 +591,7 @@ button:disabled {
   margin-inline: auto;
   margin-top: 24px;
   color: var(--muted);
+  text-wrap: balance;
 }
 .hero-actions {
   margin-top: 22px;
@@ -635,46 +636,73 @@ button:disabled {
 .partner p {
   margin-inline: auto;
 }
-.visual-bleed {
+.hardware-showcase {
   position: relative;
-  mix-blend-mode: lighten;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #090a0d;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 24px 56px -28px rgba(0, 0, 0, 0.85);
 }
-.visual-bleed img {
+.hardware-showcase img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   object-fit: cover;
+  object-position: 50% 48%;
+  transition: transform 520ms var(--ease-out);
 }
-
-.visual-bleed::after {
+.hardware-showcase::after {
   content: '';
   position: absolute;
+  inset: 0;
+  border-radius: inherit;
   pointer-events: none;
-  inset: -1px;
-  background: radial-gradient(ellipse 50% 50%, transparent 64%, #07080a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 0 38px 8px rgba(7, 8, 10, 0.56),
+    inset 0 -18px 28px -12px rgba(255, 138, 36, 0.14);
 }
-/* Follow the CNC enclosure's bevels on paper backgrounds; retain the ambient photo in dark mode. */
-[data-theme='light'] .visual-bleed {
-  mix-blend-mode: normal;
-  filter: drop-shadow(0 22px 16px rgba(32, 22, 12, 0.25));
+.hardware-showcase-compact {
+  max-width: 440px;
+  margin: 0 0 28px;
 }
-[data-theme='light'] .visual-bleed img {
-  clip-path: polygon(
-    14% 36%,
-    15.2% 34%,
-    55.6% 26%,
-    85.6% 39.7%,
-    86.9% 41.5%,
-    86.2% 62.7%,
-    85% 65%,
-    43.6% 76.6%,
-    41% 76%,
-    15.6% 58.6%,
-    14.5% 56.6%
-  );
+.hardware-showcase-hero {
+  max-width: 520px;
+  justify-self: end;
 }
-[data-theme='light'] .visual-bleed::after {
-  content: none;
+[data-theme='light'] .hardware-showcase {
+  background: #0b0c10;
+  border-color: rgba(18, 20, 23, 0.14);
+  box-shadow:
+    0 22px 48px -24px rgba(18, 20, 23, 0.34),
+    0 4px 12px -4px rgba(18, 20, 23, 0.12);
+}
+[data-theme='light'] .hardware-showcase::after {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 32px 6px rgba(7, 8, 10, 0.44),
+    inset 0 -16px 24px -12px rgba(255, 138, 36, 0.12);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hardware-showcase {
+    transition: border-color var(--dur-base) var(--ease-out);
+  }
+  .hardware-showcase:hover {
+    border-color: rgba(255, 138, 36, 0.28);
+  }
+  [data-theme='light'] .hardware-showcase:hover {
+    border-color: rgba(173, 72, 0, 0.42);
+  }
+  .hardware-showcase:hover img {
+    transform: scale(1.018);
+  }
 }
 
 .vendor-wall,
@@ -876,10 +904,6 @@ button:disabled {
   grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
   align-items: center;
   gap: clamp(30px, 6vw, 96px);
-}
-.closing-copy .node {
-  max-width: 390px;
-  margin: -48px auto 10px;
 }
 .closing-copy h2 {
   font-size: clamp(26px, 2.4vw, 36px);
@@ -2335,12 +2359,13 @@ progress::-moz-progress-bar {
     border: 0;
     border-top: 1px solid var(--line);
   }
-  .closing-copy .node {
-    margin-top: 0;
+  .hardware-showcase-compact,
+  .hardware-showcase-hero {
+    max-width: 100%;
+    justify-self: stretch;
   }
-  .visual-bleed {
-    width: min(100%, 520px);
-    margin-inline: auto;
+  .hardware-showcase-compact {
+    margin-bottom: 22px;
   }
   .split-canvas {
     gap: 0;
@@ -2567,6 +2592,9 @@ progress::-moz-progress-bar {
   }
 }
 @media (max-width: 620px) {
+  .hardware-showcase {
+    border-radius: 14px;
+  }
   :root {
     --gutter: 22px;
     --space: 80px;

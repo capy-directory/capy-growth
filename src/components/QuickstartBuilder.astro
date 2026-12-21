@@ -50,7 +50,7 @@ const initial = buildConfig(client, model)
       >
     </label>
     <div class="key-field">
-      <label for="key">API Key <small>可选，仅用于单独复制</small></label>
+      <label for="key">API Key <small>可选，仅本地填入方便复制</small></label>
       <div class="key">
         <input
           type="password"
@@ -74,7 +74,7 @@ const initial = buildConfig(client, model)
       }
     </div>
     <div class="builder-note">
-      <p class="fine" id="privacy">密钥仅存于浏览器内存，不上传。预览使用占位符。</p>
+      <p class="fine" id="privacy">密钥仅留存于当前浏览器内存，不会上传；右侧预览始终使用占位符。</p>
       <small id="feedback" role="status"></small>
     </div>
     <a class="accent" id="guide" href={withBase(`/setup/${client.slug}/${model.slug}/`)}

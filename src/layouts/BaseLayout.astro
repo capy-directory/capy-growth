@@ -47,13 +47,6 @@ const nav = [
       type="font/woff2"
       crossorigin
     />
-    <link
-      rel="preload"
-      href={withBase('/fonts/jetbrainsmono-400-6.woff2')}
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
     <link rel="icon" href={withBase('/brand/capy-mark.svg')} type="image/svg+xml" />
     <link rel="canonical" href={url} />
     <link rel="alternate" type="text/plain" href={withBase('/llms.txt')} title="Capy Token llms.txt" />
@@ -69,7 +62,7 @@ const nav = [
     <a class="skip" href="#main">跳到正文</a>
     <header class="site-nav">
       <div class="nav-inner">
-        <Wordmark />
+        <Wordmark eager />
         <nav class="nav-pages" id="navigation" aria-label="主导航">
           {
             nav.map(([href, label]) => (
